@@ -92,3 +92,8 @@ experiments/alpha_engine_venv/
 # model/training artifacts that are regenerated
 experiments/**/*.pkl
 experiments/**/*.joblib
+
+# analytics databases (binary — do not commit)
+*.duckdb
+/data/
+/src/data/

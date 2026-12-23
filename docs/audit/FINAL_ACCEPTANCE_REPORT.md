@@ -16,6 +16,8 @@ HEAD: 71ad836 (remediation commit)
 - Documentation updated (baseline, remediation, acceptance, security matrix, E2E results, known limitations).
 - API test suite repaired for current auth model (scripts/api_test.mjs updated).
 - IA-001 fix verified: route.ts has ownerGuard + strict zod schema rejecting forged approval flags.
+- DuckDB + Parquet analytical data layer implemented (`src/lib/duckdb_analytics.py`).
+- Optuna integration implemented (`src/lib/optuna_integration.py`).
 
 ## Partially Verified
 
@@ -43,6 +45,11 @@ HEAD: 71ad836 (remediation commit)
 - Lint cleanup (56 errors).
 - Transitive dependency vulnerability audit (5 reported).
 - PUBLIC route manual review (42 routes need individual review).
+
+## Newly Implemented This Cycle
+
+- **DuckDB + Parquet analytical data layer** (`src/lib/duckdb_analytics.py`): Empty-on-init analytical database with Parquet export/import pipeline; dataset versioning and provenance tracking; efficient multi-symbol queries; no synthetic data auto-generation. Dataset at `data/alpha_analytics.duckdb`.
+- **Optuna integration** (`src/lib/optuna_integration.py`): Controlled hyperparameter-optimization engine wrapped by Alpha OS validation pipeline; every trial passes through chronological splits, cost modelling, and the verdict engine; no trial can auto-approve strategies; study persisted in `data/optuna_studies.db`.
 
 ## Fixed in This Cycle
 
