@@ -32,6 +32,12 @@ ALLOWED_DECISIONS = {"ADAPT", "REUSE", "REFERENCE_ONLY", "REJECT"}
 ALLOWED_TEST_STATUS = {"VERIFIED", "FAILED", "NOT_TESTED"}
 
 
+def file_sha256(p: Path) -> str:
+    """Line-ending-insensitive digest: the manifest hashes content, not the
+    CRLF/LF transport form, so a clean clone matches a Windows working copy."""
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def load_csv(name: str) -> list[dict]:
     with (ROOT / name).open(encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
@@ -158,7 +164,7 @@ def test_sources_exist_syntax_valid_and_chart_only():
         assert p.exists(), r["local_path"]
         ast.parse(p.read_text(encoding="utf-8"))
         assert r["syntax_valid"] == "Yes"
-        assert hashlib.sha256(p.read_bytes()).hexdigest() == r["sha256"]
+        assert file_sha256(p) == r["sha256"]
     for r in ind:
         assert r["chart_only_verified"] == "Yes"
         assert r["order_calls_in_source"] == "0"
@@ -173,7 +179,7 @@ def test_source_manifest_matches_files():
     for r in sources[:20] + sources[-20:]:
         p = ROOT / r["local_path"]
         assert p.exists()
-        assert hashlib.sha256(p.read_bytes()).hexdigest() == r["sha256"]
+        assert file_sha256(p) == r["sha256"]
     lic = [r for r in manifest if r["resource_type"] == "license_file"]
     assert len(lic) >= 4
     assert any(r["local_path"] == "vendor/quantdinger/LICENSE" for r in lic)
