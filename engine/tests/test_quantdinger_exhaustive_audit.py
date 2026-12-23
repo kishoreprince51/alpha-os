@@ -8,8 +8,19 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "qd_catalog_cache"
+
+# The scraped catalog cache is a local audit artifact and is intentionally NOT
+# committed (see .gitignore). Tests that compare against it skip on a clean
+# clone instead of failing; they still run wherever the cache is present.
+CACHE_AVAILABLE = CACHE.is_dir() and any(CACHE.glob("strategies-page-*.html"))
+cache_required = pytest.mark.skipif(
+    not CACHE_AVAILABLE,
+    reason="local QuantDinger catalog cache not present (audit artifact, not committed)",
+)
 
 ALLOWED_STATUSES = {
     "PRESENT_AND_TESTED", "PRESENT_BUT_NOT_TESTED", "PARTIALLY_IMPLEMENTED",
@@ -40,6 +51,7 @@ def cached_ids(kind: str) -> set[str]:
     return ids
 
 
+@cache_required
 def test_strategy_master_inventory_complete():
     rows = load_csv("QUANTDINGER_STRATEGY_MASTER_INVENTORY.csv")
     assert len(rows) == 205
@@ -51,6 +63,7 @@ def test_strategy_master_inventory_complete():
     assert {r["catalog_id"] for r in data["records"]} == set(ids)
 
 
+@cache_required
 def test_indicator_master_inventory_complete():
     rows = load_csv("QUANTDINGER_INDICATOR_MASTER_INVENTORY.csv")
     assert len(rows) == 444
@@ -62,6 +75,7 @@ def test_indicator_master_inventory_complete():
     assert {r["catalog_id"] for r in data["records"]} == set(ids)
 
 
+@cache_required
 def test_all_catalog_pages_and_details_captured():
     assert len(list(CACHE.glob("strategies-page-*.html"))) == 11
     assert len(list(CACHE.glob("indicators-page-*.html"))) == 23
