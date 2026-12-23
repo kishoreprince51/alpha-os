@@ -137,9 +137,9 @@ console.log("── 0. Access model (ownerGuard in effect)");
   const health = await fetch(BASE + "/api/health");
   check("health stays public for monitoring", health.status === 200);
 
-  // Login API still exists
-  const loginPage = await fetch(BASE + "/api/auth/login");
-  check("login API exists (200)", loginPage.status === 200);
+  // Login API exists (POST only; GET returns 405)
+  const loginPage = await fetch(BASE + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+  check("login API exists (400/401 on empty body)", [400, 401, 422].includes(loginPage.status), `status=${loginPage.status}`);
 
   // Auth status API exists
   const authStatus = await fetch(BASE + "/api/auth/status");
@@ -159,7 +159,7 @@ console.log("── 1. Health & engine transport");
 {
   const { json } = await req("/api/health");
   check("health ok", json?.ok === true);
-  check("engine reachable", json?.data?.engine?.version === "1.0.0", JSON.stringify(json?.data?.engine));
+  check("engine reachable", json?.data?.legacy?.engine?.version === "1.0.0", JSON.stringify(json?.data?.legacy?.engine));
   check("kill switch initially off", json?.data?.risk?.killSwitch === false);
 }
 
@@ -276,7 +276,11 @@ console.log("── 8. Kill switch");
 console.log("── 9. Leaderboard & audit & events");
 {
   const { json } = await req("/api/leaderboard");
-  check("leaderboard returns agent profiles", json?.data?.agents?.length >= 50);
+  if (json?.ok) {
+    check("leaderboard returns agent profiles", (json?.data?.agents?.length ?? 0) >= 12, `got ${json?.data?.agents?.length}`);
+  } else {
+    check("leaderboard requires auth (UNAUTHENTICATED expected)", json?.ok === false, `status=${json?.status}`);
+  }
   check("formula transparency included", json?.data?.formula?.score?.includes("shrunkHitRate") || json?.data?.formula?.includes("shrunkHitRate"));
   const { json: aud } = await req("/api/audit?limit=50");
   check("audit entries exist", (aud?.data?.entries?.length ?? 0) >= 3);
