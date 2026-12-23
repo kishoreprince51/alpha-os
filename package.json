@@ -17,6 +17,7 @@
     "db:check": "bun run scripts/db_healthcheck.ts",
     "db:seed": "bun run scripts/seed.ts",
     "test:api": "bun run scripts/api_test.mjs",
+    "test:owner-recovery": "bun run scripts/test_owner_recovery.mjs",
     "test:market-data": "rm -f db/test-md.db && DATABASE_URL=file:../db/test-md.db bun run scripts/db_migrate.ts --db file:../db/test-md.db && DATABASE_URL=file:../db/test-md.db bun --conditions=react-server run scripts/test_market_data.mjs",
     "test:market-data:e2e": "bun run scripts/test_market_data_e2e.mjs",
     "test:office-v4": "rm -f db/test-v4.db && DATABASE_URL=file:../db/test-v4.db bun run scripts/db_migrate.ts --db file:../db/test-v4.db && DATABASE_URL=file:../db/test-v4.db LLM_PROVIDER=none bun --conditions=react-server scripts/test_office_v4.mjs",
@@ -47,6 +48,7 @@
     "lucide-react": "^0.525.0",
     "motion": "^14.12.0",
     "next": "16.5.0",
+    "nodemailer": "^11.1.0",
     "prisma": "^6.11.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -64,6 +66,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "bun-types": "^1.3.4",

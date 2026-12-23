@@ -598,12 +598,16 @@ model SchedulerState {
 // token hash are persisted. No secrets are ever stored in plaintext.
 
 model Owner {
-  id           String   @id @default("singleton")
-  passwordHash String // scrypt: salt$hash, hex
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  loginCount   Int      @default(0)
-  lastLoginAt  DateTime?
+  id                         String   @id @default("singleton")
+  passwordHash               String // scrypt: salt$hash, hex
+  recoveryEmail              String?
+  recoveryEmailVerifiedAt    DateTime?
+  recoveryTelegramChatId     String?
+  recoveryTelegramVerifiedAt DateTime?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+  loginCount                 Int      @default(0)
+  lastLoginAt                DateTime?
 }
 
 model AuthEvent {
@@ -614,6 +618,40 @@ model AuthEvent {
   ip        String?
 
   @@index([ts])
+}
+
+model RecoveryChallenge {
+  id             String   @id
+  ownerId        String
+  channel        String
+  purpose        String
+  destination    String?
+  secretHash     String
+  requestIpHash  String?
+  attempts       Int      @default(0)
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  verifiedAt     DateTime?
+  grantHash      String?
+  grantExpiresAt DateTime?
+
+  @@index([ownerId, channel, createdAt])
+  @@index([requestIpHash, channel, createdAt])
+  @@index([expiresAt])
+}
+
+model RecoveryAudit {
+  id        String   @id @default(cuid())
+  ownerId   String?
+  channel   String
+  purpose   String
+  event     String
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([ownerId, channel, event, createdAt])
+  @@index([ipHash, channel, event, createdAt])
 }
 
 // ─────────────────────────── Owner login sessions ───────────────────────────

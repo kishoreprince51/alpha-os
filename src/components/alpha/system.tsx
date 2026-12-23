@@ -126,6 +126,135 @@ export function EventCalendar() {
   );
 }
 
+type RecoveryStatus = {
+  email: { verified: boolean; masked: string | null; candidateConfigured: boolean };
+  telegram: { verified: boolean; chatIdMasked: string | null; configured: boolean };
+  emailSmtpConfigured: boolean;
+};
+
+function RecoveryMethods() {
+  const [status, setStatus] = React.useState<RecoveryStatus | null>(null);
+  const [email, setEmail] = React.useState("");
+  const [emailChallengeId, setEmailChallengeId] = React.useState("");
+  const [emailCode, setEmailCode] = React.useState("");
+  const [botLink, setBotLink] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const { toast } = useToast();
+
+  const load = React.useCallback(async () => {
+    setStatus(await api<RecoveryStatus>("/api/auth/recovery/settings"));
+  }, []);
+
+  React.useEffect(() => {
+    queueMicrotask(() => {
+      void load().catch((error: unknown) => {
+        toast({ title: "Could not load recovery settings", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+      });
+    });
+  }, [load, toast]);
+
+  const post = async <T,>(body: Record<string, unknown>) =>
+    api<T>("/api/auth/recovery/settings", { method: "POST", body: JSON.stringify(body) });
+
+  const requestEmail = async () => {
+    setBusy(true);
+    try {
+      const result = await post<{ challengeId: string }>({ action: "email_request", email });
+      setEmailChallengeId(result.challengeId);
+      toast({ title: "Verification email sent", description: "Check the destination inbox. The code expires in five minutes." });
+    } catch (error) {
+      toast({ title: "Email verification could not be sent", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyEmail = async () => {
+    setBusy(true);
+    try {
+      await post({ action: "email_verify", challengeId: emailChallengeId, code: emailCode });
+      setEmailChallengeId("");
+      setEmailCode("");
+      await load();
+      toast({ title: "Recovery email verified" });
+    } catch (error) {
+      toast({ title: "Email code was not accepted", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const checkSmtp = async () => {
+    setBusy(true);
+    try {
+      await post({ action: "email_health" });
+      toast({ title: "SMTP connection verified", description: "The server can authenticate with the configured SMTP service." });
+    } catch (error) {
+      toast({ title: "SMTP is unavailable", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pairTelegram = async () => {
+    setBusy(true);
+    try {
+      const result = await post<{ botLink: string }>({ action: "telegram_pair" });
+      setBotLink(result.botLink);
+      toast({ title: "Pairing challenge created", description: "Open the bot link and press Start before the challenge expires." });
+    } catch (error) {
+      toast({ title: "Telegram pairing could not start", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!status) return <Loading rows={2} />;
+  return (
+    <Card>
+      <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Recovery Methods</CardTitle></CardHeader>
+      <CardContent className="space-y-5 text-sm">
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-medium">Email OTP</div>
+              <div className="text-xs text-muted-foreground">
+                {status.email.verified ? `Verified: ${status.email.masked}` : "No verified recovery email"}
+                {!status.emailSmtpConfigured && " · SMTP is not configured"}
+              </div>
+            </div>
+            <Button size="sm" variant="outline" onClick={checkSmtp} disabled={busy}>Test SMTP</Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="owner@example.com" aria-label="Recovery email address" className="min-w-56 flex-1" />
+            <Button size="sm" onClick={requestEmail} disabled={busy || !email.trim()}>Send verification code</Button>
+          </div>
+          {emailChallengeId && (
+            <div className="flex flex-wrap gap-2">
+              <Input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 8))} placeholder="8-digit code" aria-label="Email verification code" className="max-w-48" />
+              <Button size="sm" variant="outline" onClick={verifyEmail} disabled={busy || emailCode.length !== 8}>Verify email</Button>
+            </div>
+          )}
+        </section>
+        <section className="space-y-3 border-t pt-4">
+          <div>
+            <div className="font-medium">Telegram Bot OTP</div>
+            <div className="text-xs text-muted-foreground">
+              {status.telegram.verified ? `Verified private chat: ${status.telegram.chatIdMasked}` : "No verified Telegram chat"}
+              {!status.telegram.configured && " · Recovery bot/webhook configuration is incomplete"}
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Create a dedicated bot with @BotFather, configure its token and the public HTTPS webhook, then create a pairing challenge. Open the generated bot link and press Start; only the private chat that completes the challenge is bound.
+          </p>
+          <Button size="sm" variant="outline" onClick={pairTelegram} disabled={busy}>Generate pairing link</Button>
+          {botLink && <p className="break-all text-xs"><a className="text-primary underline" href={botLink} target="_blank" rel="noreferrer">Open Telegram pairing link</a></p>}
+        </section>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function Settings() {
   const [data, setData] = React.useState<any>(null);
   const [provider, setProvider] = React.useState("zai");
@@ -182,6 +311,7 @@ export function Settings() {
           <SignOut />
         </CardContent>
       </Card>
+      <RecoveryMethods />
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Settings2 className="h-4 w-4" /> Committee LLM provider</CardTitle></CardHeader>
         <CardContent className="space-y-4 text-sm">

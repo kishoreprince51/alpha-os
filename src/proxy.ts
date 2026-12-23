@@ -66,6 +66,12 @@ function bucketKey(req: NextRequest, cls: string): string {
 }
 
 function rateClass(pathname: string): { cls: string; cap: number; refill: number } {
+  if (pathname.startsWith("/api/auth/recovery/telegram/webhook")) {
+    return { cls: "recovery-webhook", cap: 30, refill: 0.5 };
+  }
+  if (pathname.startsWith("/api/auth/recovery/")) {
+    return { cls: "auth-recovery", cap: 10, refill: 10 / 300 };
+  }
   if (pathname.startsWith("/api/committee/run") || pathname.startsWith("/api/scan")) {
     return { cls: "heavy", cap: 10, refill: 10 / 300 }; // 10 per 5 min
   }
