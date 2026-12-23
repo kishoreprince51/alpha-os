@@ -72,9 +72,11 @@ function Sparkline({ data, color, height = 34 }: { data: number[]; color?: strin
 export function MarketLab({
   onOpenRoom,
   standalone = false,
+  initialSymbol,
 }: {
   onOpenRoom?: (view: string) => void;
   standalone?: boolean;
+  initialSymbol?: string;
 }) {
   const [ov, setOv] = React.useState<any>(null);
   const [err, setErr] = React.useState<string | null>(null);
@@ -163,6 +165,15 @@ export function MarketLab({
       setModalLoading(false);
     }
   }, []);
+
+  React.useEffect(() => {
+    if (!initialSymbol) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void openSymbol(initialSymbol);
+    });
+    return () => { active = false; };
+  }, [initialSymbol, openSymbol]);
 
   React.useEffect(() => {
     if (!symbol) return;

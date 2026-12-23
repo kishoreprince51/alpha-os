@@ -14,6 +14,7 @@ The app enforces **single-owner authentication** on every page and protected API
 - **Sessions**: HttpOnly + SameSite=Lax cookies (Secure in production), signed with `AUTH_SESSION_SECRET`, stored as SHA-256 hashes in SQLite, expiring after 7 days idle with a 30-day hard cap, revoked on logout and on password change.
 - **Server-side enforcement**: `src/proxy.ts` gates every non-public route at the edge (pages redirect to `/login`, APIs answer 401); critical APIs re-check the session in the database (`ownerGuard()`), so revocation is immediate and a frontend bypass is impossible.
 - **Also enforced**: same-origin mutations only (CSRF defence), per-IP rate limits (committee/scan 10 per 5 min, CEO chat 15 per 5 min, global 5/s sustained), login throttling (8 attempts / 15 min), and `AuthEvent` audit rows for every login, logout, lockout and password change.
+- **Password recovery**: optional SMTP email OTP and Telegram Bot API OTP can be enabled from server-side environment settings. Recovery contacts must first be verified while signed in. Codes are eight digits, hashed at rest, single-use, expire after five minutes, and are rate limited. Configure steps and provider setup are in [OWNER_RECOVERY.md](OWNER_RECOVERY.md); recovery is unavailable until a provider is configured and verified.
 - **Secrets**: provider keys live only in `.env`/environment — never in the repo, client code, logs or LLM prompts. The Telegram bot token is stored server-side and always masked in APIs. `db/` is gitignored (it contains the token + audit history).
 - **Local-dev bypass**: `AUTH_DEV_BYPASS=1` skips the login, but only in non-production and only for loopback requests; it is refused on any other host or network path.
 
@@ -97,6 +98,7 @@ Browser (single SPA route) → Next.js 16 API routes (TypeScript)
 | `TESTING_REPORT.md` | Actual test results (pytest + API integration + browser E2E) |
 | `INVESTMENT_OFFICE_V4.md` | Owner finance, assignments, day-end reporting, CEO knowledge base — the Investment Office v4 delivery report |
 | `.env.example` | Configuration template (no real keys, ever) |
+| `OWNER_RECOVERY.md` | Owner recovery, free SMTP/Gmail, and Telegram BotFather setup |
 
 ## 6. Deterministic risk defaults (all user-editable)
 

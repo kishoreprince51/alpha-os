@@ -55,6 +55,27 @@ npm run dev
 
 The app enforces **single-owner authentication**. On first run open http://localhost:3000/login and create the owner password — there is **no default password**. Sessions last 7 days idle (30-day hard cap) and are revoked on logout or password change. If `AUTH_SESSION_SECRET` is missing, `install_windows.bat` / `start.ps1` generate it automatically; restart the app once after that so the edge gate is fully active. `AUTH_DEV_BYPASS=1` may skip the login for local development only (never in production, loopback only).
 
+## Owner password recovery (optional)
+
+Email and Telegram recovery are disabled until configured; there is no default
+recovery destination. Follow [OWNER_RECOVERY.md](OWNER_RECOVERY.md) to configure
+SMTP (including Gmail App Passwords) and/or a dedicated Telegram bot. Then sign
+in, open **Settings → Recovery Methods**, verify the email address and/or pair
+the private Telegram chat, and test SMTP. Keep all tokens and SMTP credentials
+in the root `.env` file, never in the browser or source control. Telegram pairing
+requires a publicly reachable HTTPS app URL; localhost alone cannot receive
+Telegram webhooks.
+
+The database update is additive. Use the included safe migration runner:
+
+```powershell
+bun run scripts\db_migrate.ts
+```
+
+It creates a verified backup before applying schema changes and checks SQLite
+integrity and guarded data counts afterward. Do not delete or recreate
+`db\custom.db` to enable recovery.
+
 ## Verifying the install
 
 | Check | Expected |

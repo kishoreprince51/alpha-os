@@ -1,5 +1,19 @@
 # IMPLEMENTATION_STATUS.md
 
+## Frontend redesign status — 2026-12-24
+
+| Phase | Status | Evidence |
+|---|---|---|
+| Frontend route/shell/API audit | PARTIAL COMPLETE | `docs/FRONTEND_AUDIT.md`, `docs/FRONTEND_PAGE_COVERAGE.md`; four URL pages and Workstation views inventoried; inner-view visual audit remains |
+| Shared design tokens and shell | IN PROGRESS | Blue/cyan primary tokens; persistent Workstation sidebar collapse; searchable command palette connected to navigation and instrument search |
+| Page-by-page visual redesign | NOT STARTED | See `docs/FRONTEND_IMPLEMENTATION_PLAN.md`; no claim that all views have been redesigned |
+| Responsive/accessibility review | NOT VERIFIED | Source-level changes only; browser testing remains |
+| Frontend QA and regression | IN PROGRESS | `docs/FRONTEND_QA_REPORT.md`, `docs/FRONTEND_REGRESSION_REPORT.md`; TypeScript and targeted lint passed on rerun, production build pending |
+
+Keep the existing Alpha OS backend contracts, deterministic trading/risk
+logic, and authentication implementation unchanged while completing later
+frontend phases.
+
 Updated: 2026-12-21. Legend: NOT STARTED / UNDER INVESTIGATION / READY FOR INTEGRATION / IN PROGRESS / IMPLEMENTED / TESTED / BLOCKED / DEFERRED.
 
 ## QuantDinger integration phases
