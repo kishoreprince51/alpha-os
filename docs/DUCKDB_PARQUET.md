@@ -1,114 +1,104 @@
 # DuckDB + Parquet Analytical Data Layer — Alpha OS
 
+Status (2026-12-23): **implemented and exercised against the project database.**
+Module: `src/lib/duckdb_analytics.py`. Tests: `engine/tests/test_duckdb_analytics.py` (11 tests).
+
 ## Overview
 
-Alpha OS uses a dual-database architecture:
+Alpha OS keeps two layers:
 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
-| Application DB | Prisma + SQLite | Transactional records, order state, user data, audit logs |
-| Analytical DB | DuckDB + Parquet | Historical data, factor datasets, backtest inputs/outputs, research |
+| Application DB | Prisma + SQLite (`db/custom.db`) | Transactional records, orders, audit, owner data |
+| Analytical DB | DuckDB + Parquet (`data/alpha_analytics.duckdb`, `data/parquet/`) | Historical OHLCV, instruments, factors, returns for research |
 
-The analytical layer **does not replace** the application database. It provides efficient multi-symbol, multi-timeframe queries for research workloads without loading entire historical datasets into RAM.
+The analytical layer does not replace the application database. It exports from
+SQLite into Parquet + DuckDB and answers multi-symbol research queries.
 
-## Upstream References
+## Dependencies
 
-- DuckDB: https://github.com/duckdb/duckdb (version 2.0.1, MIT license)
-- Parquet: Apache Parquet (Parquet format for columnar storage)
+- `duckdb>=1.1` in `engine/requirements.txt` (installed in `.venv`).
+- No `pyarrow` requirement: DataFrames are registered directly in DuckDB.
 
-## Installation
+## Data pipeline
 
-```bash
-# Install DuckDB into the project Python environment
-.venv/Scripts/python.exe -m pip install duckdb
-```
+1. **Read-only SQLite streaming**: `export_instruments_from_sqlite()` and
+   `sync_all_from_sqlite()` open `db/custom.db` read-only with `sqlite3`, read
+   Prisma `Instrument` and `PriceBar` rows, and write validated Parquet files
+   atomically (temporary file then `os.replace`) under `data/parquet/`.
+2. **Validation** (`validate_ohlcv_rows`): timestamp parsing, positive prices,
+   high/low/envelope invariants, non-negative volume, duplicate `(symbol, ts)`
+   detection. Malformed rows are counted and reported (`rejected_rows`); they
+   are never silently turned into synthetic data.
+3. **Incremental sync**: `_sync_state` stores a per-dataset watermark
+   (last timestamp + row count). Re-running sync only appends newer rows.
+4. **Provenance**: every export writes `_dataset_version` with dataset name,
+   version, record count, source labels, content fingerprint, rejected row
+   count and status. Sources such as `MOCK`, `UNOFFICIAL`, `DELAYED`, `LIVE`
+   stay attached per row; nothing is relabelled.
+5. **Missing datasets**: `get_recent_bars`, `get_symbols`, `get_universe_snapshot`,
+   `get_factor_dataset`, `get_daily_returns` return `[]` when the table or data
+   is absent. No fake rows are generated.
 
-DuckDB 2.0.1 was installed and verified in the project `.venv` on 2026-12-23.
-
-## Implementation
-
-### Module: `src/lib/duckdb_analytics.py`
-
-Key functions:
-
-| Function | Purpose |
-|----------|---------|
-| `init_analytics()` | Create DuckDB instance + empty schema tables |
-| `query(sql, params)` | Execute DuckDB SQL query |
-| `export_parquet(df, path, name)` | Export data to Parquet + register in DuckDB |
-| `get_recent_bars(symbol, lookback)` | Retrieve OHLCV bars (returns empty if no data — no synthetic data) |
-| `get_universe_snapshot()` | Instrument snapshot from analytical store |
-| `get_factor_dataset(factor, symbols)` | Factor data for research workloads |
-| `get_daily_returns(symbol, lookback)` | Daily percentage returns from stored prices |
-| `close()` | Close DuckDB connection |
-
-### Schema Tables (empty by design — populated via `export_parquet()`)
+## Schema
 
 | Table | Purpose |
 |-------|---------|
-| `_meta` | Initialisation metadata (created_at, source) |
-| `_dataset_version` | Dataset provenance (name, version, record_count, source) |
-| `OHLCV` | Historical OHLCV bars |
-| `Instrument` | Instrument metadata |
-| `FactorData` | Factor datasets (symbol, ts, factor_name, factor_value) |
+| `ohlcv_daily` | Daily OHLCV bars (`symbol, ts, open, high, low, close, volume, source`) |
+| `instruments` | Instrument master snapshot |
+| `factor_data` | Factor values (`symbol, ts, factor_name, factor_value`) |
+| `_dataset_version` | Dataset provenance/version/fingerprint |
+| `_sync_state` | Incremental sync watermark per dataset |
 
-### Context Manager
+Only allow-listed table identifiers are accepted; values are always bound with
+query parameters. `export_parquet` / `import_parquet` are the only Parquet
+entry points (atomic write, explicit registration).
 
-```python
-from src.lib.duckdb_analytics import AnalyticsSession
+## Concurrency, recovery and session
 
-with AnalyticsSession() as session:
-    result = session.execute("SELECT count(*) FROM Instrument").fetchone()
-```
+- Connections are thread-local; writes take a module-level lock.
+- `AnalyticsSession` is a context manager that opens and closes a session.
+- `verify_and_recover()` checks the DuckDB file/table health and rebuilds from
+  the Parquet exports when a table is missing or corrupt.
 
-## Data Quality
+## Real run evidence (2026-12-23)
 
-- No synthetic data is auto-generated. Empty tables return empty results.
-- All datasets record provenance (source, version, record_count) in `_dataset_version`.
-- Parquet files use zstd compression for efficient storage.
+Command: `.venv/Scripts/python.exe` calling `sync_all_from_sqlite()` against the
+project database `db/custom.db` (read-only).
 
-## Dataset Versioning
+- Instruments exported: **43**
+- `ohlcv_daily`: **21,471 accepted rows**, **40 malformed seeded MOCK rows
+  rejected and counted**, **43 symbols**
+- Dataset fingerprint (prefix): `b5842dbb…`
+- `verify_and_recover()` result: OK
 
-Every Parquet export updates `_dataset_version` with:
-- `dataset_name`: Logical name (e.g., "ohlcv_daily")
-- `version`: Schema version string
-- `record_count`: Number of records exported
-- `source`: Origin of the data ("alpha_os_analytics_export")
+The 40 rejected rows are pre-existing malformed `MOCK` bars in the seeded
+database. They stay out of the analytical tables and are recorded in
+provenance. They were not edited in the source database.
 
-## Performance
+## Test evidence
 
-- DuckDB is CPU-only; no GPU required.
-- Parquet compression (zstd) provides ~3-5x compression for OHLCV data.
-- Queries use columnar storage — multi-symbol, multi-timeframe reads are efficient.
-- No full-dataset RAM loading — queries scan only required columns.
+`engine/tests/test_duckdb_analytics.py` (11 tests, all passed in the combined
+`test_duckdb_analytics.py + test_optuna_integration.py` run: 23 passed):
 
-## Known Limitations
+- empty database initialisation
+- real historical data export from SQLite
+- Parquet round-trip integrity
+- multi-symbol queries
+- duplicate and malformed record handling
+- dataset versioning/provenance
+- concurrent operations (thread-safe writes)
+- verify/recovery path
+- missing-data behaviour returns empty results
 
-1. **Empty by default**: The analytical layer starts empty. Data must be explicitly exported from application sources via `export_parquet()`.
-2. **No SQLite ATTACH**: SQLite ATTACH syntax varies by DuckDB version and platform. The module avoids ATTACH and instead uses explicit Parquet export/import.
-3. **No Parquet auto-discovery**: The module does not auto-scan for Parquet files. Use `export_parquet()` to register datasets.
-4. **No corporate-action adjustment**: Corporate-action tracking is handled by the engine's price data layer, not the DuckDB analytical layer.
+## Limitations
 
-## Test Evidence
-
-- Module imports successfully: `from src.lib.duckdb_analytics import init_analytics, query, close`
-- `init_analytics()` creates DuckDB file at `data/alpha_analytics.duckdb` (12KB)
-- `query("SELECT count(*) FROM _meta")` returns `[[(2,)]]` (initialised_at + source)
-- `get_universe_snapshot()` returns `[]` (empty — no synthetic data)
-- No errors or exceptions during initialisation
-
-## Usage Example
-
-```python
-import pandas as pd
-from src.lib.duckdb_analytics import export_parquet, query, close
-
-# Export application OHLCV data to Parquet
-df = pd.read_sql("SELECT * FROM PriceBar", app_db_connection)
-export_parquet(df, "parquet/ohlcv_daily.parquet", "OHLCV")
-
-# Query from analytical layer
-bars = query("SELECT * FROM OHLCV WHERE symbol = 'RELIANCE' ORDER BY ts DESC LIMIT 10")
-
-close()
-```
+- Daily bars are the only timeframe exported from SQLite today; the `5m` rows
+  in `PriceBar` are not yet exported as a separate dataset.
+- Corporate-action adjustment is **not** applied inside DuckDB. Use
+  `engine/alpha/corporate_actions.py` (tested) to build adjusted research bars
+  before factor work; raw bars stay the source of truth.
+- DuckDB does not `ATTACH` the SQLite file; sync goes through explicit
+  Parquet export/import.
+- The analytical layer is a Python library; there is no HTTP/UI endpoint for it
+  yet. UI integration is not implemented.

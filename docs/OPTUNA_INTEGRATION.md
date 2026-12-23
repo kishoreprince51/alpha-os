@@ -1,157 +1,86 @@
 # Optuna Integration — Alpha OS
 
-## Overview
+Status (2026-12-23): **rewritten and verified.** Module: `src/lib/optuna_integration.py`.
+Tests: `engine/tests/test_optuna_integration.py` (12 tests).
 
-Alpha OS integrates Optuna as a **controlled hyperparameter-optimization engine** that feeds into the existing Alpha OS strategy validation pipeline. No trial can auto-approve a strategy for paper trading or live execution — every trial passes through the same validation gates that human review uses.
+Optuna is a controlled hyperparameter search that proposes research candidates.
+It cannot activate a strategy, change risk limits, place orders, or approve
+anything.
 
-## Upstream References
+## Dependencies
 
-- Optuna: https://github.com/optuna/optuna (version 5.1.0, BSD-3-Clause license)
+- `optuna>=4.0` in `engine/requirements.txt` (installed in `.venv`).
 
-## Installation
+## What changed in the rewrite
+
+| Previous behaviour | Current behaviour |
+|--------------------|-------------------|
+| Returned `-100.0` on exceptions, which looked like a valid completed score | Exceptions are recorded in `trial.user_attrs` (`error`, `error_type`) and the trial ends in `FAIL`; validation-gate failures end in `PRUNED` (`TrialPruned`) with `prune_reason` |
+| No real dataset checks | `validate_dataset` rejects missing metadata, `MOCK` / `UNVERIFIED` / `TEST_ONLY` data, short series, unsorted timestamps, duplicates, and bad OHLCV rows |
+| Open parameter space | `validate_param_space` bounds every tuned parameter to strategy safety ranges; unknown parameters are rejected |
+| Same data used for search and validation | `chronological_split` builds train / validation / test segments with an embargo; the optimizer sees only the fit window; the held-out segment is never used in the objective |
+| No independent gate | `validate_best_trial` runs the full independent Alpha OS strategy validation on the best candidate using the untouched holdout |
+| No provenance | Summary records engine/strategy version, seed, parameter space, config, dataset fingerprint, split sizes, storage path and timestamp |
+| No failure disclosure | Summary contains explicit counts: `complete_trials`, `pruned_trials`, `failed_trials`, `passed_validation_trials`; `recommendation` never claims approval |
+
+## Safety invariants (recorded in every summary)
+
+- `automatic_promotion: false`
+- `live_trading_authorized: false`
+- `risk_limits_changed: false`
+- `orders_placed: false`
+- `requires_owner_review: true`
+
+## Flow
+
+1. Load real bars (`load_bars_csv` + metadata, or `load_bars_from_duckdb` for
+   stored real bars) — the CLI requires `--csv` or `--symbol`; there is no
+   synthetic fallback.
+2. Validate the dataset and parameter space.
+3. Split chronologically into fit (train + validation) and holdout with an
+   embargo. `fixed_params` (e.g. `allow_short`) are never tuned.
+4. Run a seeded TPE study (`TPESampler(seed=...)`) with SQLite persistence and
+   resume support. Each trial builds the strategy, runs the Alpha OS strategy
+   validation, and scores only finite `net_return_pct` values.
+5. Validation-gate failures prune the trial with a reason; exceptions fail the
+   trial with the error type/message stored.
+6. Run independent validation of the best trial on the untouched holdout.
+7. Write **overfitting diagnostics**: number of trials, multiplicity disclosure
+   (every trial is another test on the same data), holdout metric when
+   reported, `selection_minus_holdout_gap_pct`, and a degradation flag.
+
+## Usage (CLI)
 
 ```bash
-# Install Optuna into the project Python environment
-.venv/Scripts/python.exe -m pip install optuna
+.venv/Scripts/python.exe src/lib/optuna_integration.py \
+  --csv experiments/validation/fixtures/test_only_regime_daily.csv \
+  --strategy breakout --n-trials 5 --output data/optuna_summary.json
 ```
 
-Optuna 5.1.0 was installed and verified in the project `.venv` on 2026-12-23.
+The bundled CSV fixture is labelled `TEST_ONLY`; it is used only by the test
+suite, not as a production dataset.
 
-## Design Rationale
+## Test evidence
 
-Alpha OS already has a **single-variable experimentation framework** (`engine/alpha/learning/experiments.py`) that enforces:
-- Exactly one variable per experiment (multi-variable sweeps are refused)
-- Paired comparisons on the same trades
-- Pre-declared decision rules with minimum sample and minimum improvement thresholds
-- Paired bootstrap 95% CI
+`engine/tests/test_optuna_integration.py` (12 tests, passed with the DuckDB
+suite: **23 passed**; full-suite result is in
+`docs/audit/FINAL_TEST_AND_COVERAGE_REPORT.md`):
 
-Optuna is integrated **on top of** this existing framework, not as a replacement. Each Optuna trial:
-1. Suggests parameter values within declared ranges
-2. Runs the Alpha OS `run_strategy_validation()` pipeline
-3. Returns a numeric metric (expectancy_R, Sharpe, or total return)
-4. Is pruned if it fails validation gates
+- invalid / missing / MOCK / UNVERIFIED datasets rejected
+- parameter bounds enforced
+- failed trials recorded as `FAIL` with error info (no `-100.0` score)
+- pruned trials carry a `prune_reason`
+- study persistence and resume on SQLite
+- deterministic seed behaviour
+- chronological split with embargo; holdout excluded from objective
+- holdout validation of best trial
+- summary safety flags false and `requires_owner_review: true`
+- overfitting diagnostics present
 
-This ensures that optimization cannot bypass Alpha OS's risk controls, cost modelling, or lookahead detection.
+## Limitations
 
-## Module: `src/lib/optuna_integration.py`
-
-Key functions:
-
-| Function | Purpose |
-|----------|---------|
-| `make_objective(strategy_name, bars, validation_config, cost_model)` | Create an Optuna objective wrapping Alpha OS validation |
-| `run_optimization(strategy_name, bars, validation_config, n_trials, cost_model, max_minutes)` | Run an Optuna study with Alpha OS validation |
-| `validate_best_trial(strategy_name, bars, cost_model)` | Full Alpha OS validation of the best trial params |
-| `main()` | CLI entry point for quick optimization scan |
-
-### `make_objective()` Details
-
-The returned objective function:
-1. Calls `trial.suggest_int()` / `trial.suggest_float()` for tunable parameters
-2. Calls `alpha.strategy_validation.core.run_strategy_validation()` with the suggested params
-3. Returns the first finite metric found: expectancy_R > Sharpe > total_ret
-4. Returns -100.0 on any exception (trial is pruned by Optuna)
-5. Enforces that only trials with valid Alpha OS outcomes contribute to the study
-
-### `run_optimization()` Summary
-
-Returns a dict with:
-- `total_trials`, `finished_trials`, `pruned_trials`, `failed_trials`
-- `passed_validation_trials` (trials that passed Alpha OS gates)
-- `best_trial_number`, `best_trial_value`, `best_trial_params`
-- `recommendation` (based on how many trials passed validation)
-
-### `validate_best_trial()` Details
-
-Runs the full Alpha OS strategy validation on the best Optuna trial parameters. This is the **gate** that must pass before any strategy parameters are considered for paper trading. It includes:
-- Minimum candidate sample checks
-- Paired bootstrap 95% CI
-- Minimum improvement over baseline
-- Expected shortfall comparison
-- Cost modelling (commission + slippage)
-
-## Usage Example
-
-```python
-from src.lib.optuna_integration import run_optimization, make_objective
-
-# Define strategy and data
-strategy_name = "breakout"
-bars = [...]  # Historical OHLCV data (chronological)
-validation_config = {
-    "default_params": {"rsi_period": {"min": 10, "max": 30}, "stop_loss_pct": {"min": 1, "max": 5}},
-    "min_candidate_n": 20,
-}
-
-# Run optimization
-summary = run_optimization(
-    strategy_name=strategy_name,
-    bars=bars,
-    validation_config=validation_config,
-    n_trials=20,
-    max_minutes=60,
-)
-
-print(f"Passed validation: {summary['passed_validation_trials']} trials")
-if summary["best_trial_value"] is not None:
-    print(f"Best expectancy_R: {summary['best_trial_value']}")
-    print(f"Best params: {summary['best_trial_params']}")
-```
-
-## Integration with Alpha OS Validation Pipeline
-
-Every Optuna trial goes through the **exact same validation** that strategy review uses:
-
-1. **Parameter suggestion** within declared ranges (not open-ended sweeps)
-2. **Strategy validation** via `run_strategy_validation()` — checks:
-   - Lookahead causality (future bars cannot alter past equity curve)
-   - Minimum sample size
-   - Cost modelling (commission + slippage)
-   - Bootstrap 95% CI of paired differences
-3. **Verdict**: PASSED/REJECTED/INCONCLUSIVE based on pre-declared criteria
-
-No trial can modify active strategy code or risk policy — a PASSED experiment is a **research proposal only**.
-
-## Study Lifecycle
-
-```
-Study Start
-      │
-      ▼
-Trial Suggestion (parameter values)
-      │
-      ▼
-Alpha OS Validation Pipeline
-      │
-   ┌────┴────┐
-   │         │
-   ▼         ↓
-PASSED     FAILED (returns -100.0)
-   │           \
-   │            \
-   ▼             ↓
-Best Trial ◄── Study Complete
-```
-
-## Known Limitations
-
-1. **Depends on validation config**: Optimization quality depends on the quality of the validation config (parameter ranges, cost assumptions, minimum sample sizes). Poor configs yield few or no passed trials — this is expected and correct.
-2. **No guaranteed improvement**: A PASSED trial means it passed the validation gate, not that it's guaranteed profitable in production. The validation gate is necessary but not sufficient.
-3. **cvxpy not available**: PyPortfolioOpt (which depends on cvxpy) cannot be installed in this environment (see below). Portfolio constraints are enforced by the Alpha OS risk engine instead.
-4. **Study storage**: Optuna studies are persisted in `data/optuna_studies.db` (SQLite). Studies can be resumed by setting `load_if_exists=True`.
-
-## PyPortfolioOpt Infeasibility Note
-
-PyPortfolioOpt could not be installed (pip could not find a matching distribution for this Python version/architecture). Portfolio optimization in Alpha OS is instead performed through:
-- The existing `engine.alpha.backtest_portfolio` module
-- The Alpha OS risk engine (position limits, exposure limits, drawdown limits)
-- Manual allocation from approved strategy signals
-
-## Test Evidence
-
-- Module imports successfully: `from src.lib.optuna_integration import run_optimization, make_objective`
-- `make_objective()` returns a callable that accepts an Optuna trial
-- `run_optimization()` completes without crashing the study
-- `validate_best_trial()` returns a valid Alpha OS strategy validation result dict
-- 575 engine tests pass (existing — not affected by Optuna integration)
-- Auth tests pass (28 passed, 0 failed — not affected)
+- There is no HTTP endpoint or UI for Optuna yet; it is a Python module/CLI.
+- The search is CPU-bound and can take minutes; tests use a small fixture.
+- A passed validation is a research candidate only. Owner review is required.
+- PyPortfolioOpt is still unavailable in this environment (`cvxpy`); see
+  `docs/PORTFOLIO_OPTIMIZATION.md`.
