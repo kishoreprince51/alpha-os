@@ -7,13 +7,15 @@
  * the disabled vendor paths that could close the gap.
  */
 import { db } from "@/lib/db";
-import { ok, handleError } from "@/lib/api";
+import { ok, handleError, requireOwner } from "@/lib/api";
 import { computeGreeks, deriveExpiryCandidates } from "@/lib/market-data/greeks";
 import { loadMdConfig, resolveEnabled } from "@/lib/market-data/config";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     // Real stored contracts (none by default; never fabricated)
     const contracts = await db.fnoContract.findMany({

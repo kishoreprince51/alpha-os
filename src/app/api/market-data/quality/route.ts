@@ -4,13 +4,17 @@
  * POST — run a fresh validation sweep now (real report on real stored data).
  */
 import { db } from "@/lib/db";
-import { ok, fail, handleError, readJson } from "@/lib/api";
+import { ok, fail, handleError, requireOwner, parseStrictJson } from "@/lib/api";
+// strict zod parsing replaces readJson
+import { z } from "zod";
 import { startTask, endTask } from "@/lib/office/store";
 import { runQualityReport } from "@/lib/market-data/engine";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const since24h = new Date(Date.now() - 24 * 3600_000);
     const [quarantine, reports, quotes, feedEvents] = await Promise.all([
@@ -66,12 +70,19 @@ export async function GET() {
   }
 }
 
+const qualityPostSchema = z.object({
+  action: z.literal("run_report"),
+  windowHours: z.number().int().min(1).max(720).optional(),
+}).strict();
+
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const body = await readJson(req);
-    if (body.action !== "run_report") return fail("BAD_REQUEST", "supported: { action: 'run_report' }", 422);
+    const parsed = await parseStrictJson(req, qualityPostSchema);
+    if (!parsed.ok) return parsed.response;
     const t = await startTask("DATA_VALIDATION_AGENT", "VALIDATION_RUN", "Manual data-quality report");
-    const report = await runQualityReport(Number(body.windowHours) || 24);
+    const report = await runQualityReport(Number(parsed.data.windowHours) || 24);
     await endTask(t.id, "COMPLETED", { successRate: report.successRate });
     return ok({ report: { id: report.id, successRate: report.successRate, quarantined: report.quarantined, checked: report.checked } });
   } catch (e) {

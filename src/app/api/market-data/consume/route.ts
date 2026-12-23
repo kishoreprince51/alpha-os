@@ -16,7 +16,7 @@
  * Management, Skills Lab, Knowledge/QA — via their dept keys.
  */
 import { db } from "@/lib/db";
-import { ok, fail, handleError } from "@/lib/api";
+import { ok, fail, handleError, requireOwner } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { PURPOSES, purposeAllowed, allowedPurposes, sourcePurposes, enforceBarPurposes,
          PERMISSION_CATEGORY_META, type Purpose } from "@/lib/market-data/config";
@@ -49,6 +49,8 @@ const DEPT_PURPOSE_DEFAULTS: Partial<Record<DeptKey, Purpose>> = {
 };
 
 export async function GET(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const url = new URL(req.url);
     const deptKey = (url.searchParams.get("dept") ?? "").toUpperCase() as DeptKey;

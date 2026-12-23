@@ -5,7 +5,7 @@
  * CEO communications for this department.
  */
 import { db } from "@/lib/db";
-import { ok, handleError } from "@/lib/api";
+import { ok, handleError, requireOwner } from "@/lib/api";
 import { ROSTER, TASK_STATE } from "@/lib/office/roster";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +23,8 @@ const DATA_ENG_ROLES = [
 ];
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const [tasks, messages] = await Promise.all([
       db.officeTask.findMany({

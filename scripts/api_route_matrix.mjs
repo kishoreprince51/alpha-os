@@ -38,7 +38,7 @@ for (const file of files) {
   const verbs = [...src.matchAll(/export\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s*\(/g)]
     .map((m) => m[1]);
   if (verbs.length === 0) continue;
-  const guard = /ownerGuard\(/.test(src)
+  const guard = /ownerGuard\(|requireOwner\(/.test(src)
     ? "ownerGuard"
     : /mcpAuthorized\(/.test(src)
       ? "mcpAuthorized"

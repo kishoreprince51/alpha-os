@@ -5,7 +5,7 @@
  * stored labelled bars for one instrument.
  */
 import { db } from "@/lib/db";
-import { ok, fail, handleError } from "@/lib/api";
+import { ok, fail, handleError, requireOwner } from "@/lib/api";
 import { runEngine } from "@/lib/engine";
 import { budgetStatus } from "@/lib/budget";
 export const runtime = "nodejs";
@@ -13,6 +13,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 export async function GET(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const url = new URL(req.url);
     const symbol = (url.searchParams.get("symbol") ?? "RELIANCE").toUpperCase();

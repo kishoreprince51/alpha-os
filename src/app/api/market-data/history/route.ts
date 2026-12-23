@@ -7,7 +7,9 @@
  * POST — trigger a manual EOD sync workflow (TejHQ, append-only).
  */
 import { db } from "@/lib/db";
-import { ok, fail, handleError, readJson } from "@/lib/api";
+import { ok, fail, handleError, requireOwner, parseStrictJson } from "@/lib/api";
+// strict zod parsing replaces readJson
+import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { runEodSyncNow } from "@/lib/market-data/workflows";
 import { istDateKey } from "@/lib/market-data/session";
@@ -16,6 +18,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const url = new URL(req.url);
 
@@ -97,13 +101,19 @@ export async function GET(req: Request) {
   }
 }
 
+const historyPostSchema = z.object({
+  action: z.literal("sync_eod"),
+  symbols: z.array(z.string().trim().toUpperCase().regex(/^[A-Z0-9&._-]{1,20}$/)).min(1).max(500).optional(),
+}).strict();
+
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const body = await readJson(req);
-    if (body.action !== "sync_eod") return fail("BAD_REQUEST", "supported: { action: 'sync_eod', symbols?: [] }", 422);
-    const symbols = Array.isArray(body.symbols) && body.symbols.length
-      ? body.symbols.map((s: unknown) => String(s).toUpperCase())
-      : undefined;
+    const parsed = await parseStrictJson(req, historyPostSchema);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
+    const symbols = body.symbols && body.symbols.length ? body.symbols : undefined;
     const res = await runEodSyncNow("MANUAL_WEB", symbols);
     await audit("USER", "MD_EOD_SYNC_TRIGGERED", "MarketDataDepartment", null, `Manual EOD sync (${res.status})`, {});
     return ok(res);

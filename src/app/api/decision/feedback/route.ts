@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireOwner, parseStrictJson } from "@/lib/api";
 import { adieFeedback } from "@/lib/adie";
 
+const bodySchema = z.object({
+  id: z.string().trim().min(1).max(120),
+  outcome: z.record(z.string(), z.unknown()),
+}).strict();
+
 export async function POST(req: Request) {
-  let body: any = {};
-  try { body = await req.json(); } catch { body = {}; }
-  return NextResponse.json(await adieFeedback(String(body?.id ?? ""), body?.outcome));
+  const denied = await requireOwner();
+  if (denied) return denied;
+  const parsed = await parseStrictJson(req, bodySchema);
+  if (!parsed.ok) return parsed.response;
+  return NextResponse.json(await adieFeedback(parsed.data.id, parsed.data.outcome));
 }

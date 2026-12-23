@@ -161,7 +161,7 @@ export default async function proxy(req: NextRequest) {
   // Missing or weak AUTH_SESSION_SECRET is a hard configuration error there;
   // local development keeps the documented stand-down behaviour.
   if (!secretConfigured && process.env.NODE_ENV === "production") {
-    if (pathname.startsWith("/api/")) {
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
       return json(503, "AUTH_NOT_CONFIGURED",
         "AUTH_SESSION_SECRET is missing or weaker than 32 characters — refusing to serve in production");
     }
@@ -193,7 +193,7 @@ export default async function proxy(req: NextRequest) {
     return res;
   }
 
-  if (pathname.startsWith("/api/")) {
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
     return json(401, "UNAUTHENTICATED", "Sign in to continue");
   }
 
@@ -205,5 +205,7 @@ export default async function proxy(req: NextRequest) {
 export const config = {
   // Every route except Next's own static/image assets and files with an
   // extension (favicon, logo, images). /login is matched but allowed above.
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|map)$).*)"],
+  // Exclude all Next internals (including /_next/hmr WebSocket upgrades) so
+  // the dev server's HMR channel is not intercepted and redirected to /login.
+  matcher: ["/((?!_next/|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|map)$).*)"],
 };

@@ -1,17 +1,24 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireOwner, parseStrictJson } from "@/lib/api";
 import { isCompanion, companionReply } from "@/lib/companions";
 
+const bodySchema = z.object({
+  text: z.string().trim().min(1).max(4000),
+  channel: z.string().trim().regex(/^[A-Z_]{2,20}$/).optional(),
+}).strict();
+
 export async function POST(req: Request, ctx: { params: Promise<{ agent: string }> }) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   const { agent } = await ctx.params;
   const id = agent.toUpperCase();
   if (!isCompanion(id)) return NextResponse.json({ error: "unknown companion" }, { status: 404 });
 
-  let body: any = {};
-  try { body = await req.json(); } catch { body = {}; }
-  const text = String(body?.text ?? "").trim();
-  if (!text) return NextResponse.json({ error: "text is required" }, { status: 400 });
-
-  const channel = String(body?.channel ?? "WEB");
+  const parsed = await parseStrictJson(req, bodySchema);
+  if (!parsed.ok) return parsed.response;
+  const text = parsed.data.text;
+  const channel = parsed.data.channel ?? "WEB";
 
   // Stream the reply in chunks so the UI can render progressively.
   const encoder = new TextEncoder();

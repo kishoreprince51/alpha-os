@@ -2,8 +2,8 @@
   "count": 175,
   "verbsTotal": 248,
   "byGuard": {
-    "ownerGuard": 132,
-    "PUBLIC": 42,
+    "ownerGuard": 169,
+    "PUBLIC": 5,
     "mcpAuthorized": 1
   },
   "routes": [
@@ -342,9 +342,9 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -353,7 +353,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -364,7 +364,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -386,7 +386,7 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -397,7 +397,7 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -408,7 +408,7 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -419,9 +419,9 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -430,7 +430,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -441,7 +441,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -452,7 +452,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -463,7 +463,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -474,7 +474,7 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -496,7 +496,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -507,9 +507,9 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -529,7 +529,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -576,9 +576,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -587,9 +587,9 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1057,7 +1057,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1069,9 +1069,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1091,7 +1091,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1114,7 +1114,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1126,9 +1126,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1137,7 +1137,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1149,9 +1149,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1161,9 +1161,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1207,9 +1207,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1218,7 +1218,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1346,9 +1346,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1475,7 +1475,7 @@
       "verbs": [
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1486,7 +1486,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1497,7 +1497,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1509,9 +1509,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1520,7 +1520,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1532,9 +1532,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1677,7 +1677,7 @@
       "verbs": [
         "GET"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "READ",
       "zodValidated": false,
       "readsAuthHeader": false
@@ -1852,9 +1852,9 @@
       "verbs": [
         "PATCH"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {
@@ -1864,9 +1864,9 @@
         "GET",
         "POST"
       ],
-      "guard": "PUBLIC",
+      "guard": "ownerGuard",
       "kind": "MUTATION",
-      "zodValidated": false,
+      "zodValidated": true,
       "readsAuthHeader": false
     },
     {

@@ -4,7 +4,7 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 
 - Route files: **175**
 - HTTP verb handlers: **248**
-- Guards: ownerGuard=132, PUBLIC=42, mcpAuthorized=1
+- Guards: ownerGuard=169, PUBLIC=5, mcpAuthorized=1
 
 > A route is **not** PASS because it returns 200. Live behavioural
 > results (valid/invalid/auth/side-effects) are in
@@ -41,29 +41,29 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 | 27 | GET | `/api/communication/activity` | ownerGuard | READ | — |
 | 28 | POST | `/api/communication/retrieve` | ownerGuard | MUTATION | — |
 | 29 | GET | `/api/communication/stats` | ownerGuard | READ | — |
-| 30 | POST | `/api/companions/[agent]/chat` | PUBLIC | MUTATION | — |
-| 31 | GET | `/api/companions/[agent]/history` | PUBLIC | READ | — |
-| 32 | GET | `/api/companions/status` | PUBLIC | READ | — |
+| 30 | POST | `/api/companions/[agent]/chat` | ownerGuard | MUTATION | zod schema |
+| 31 | GET | `/api/companions/[agent]/history` | ownerGuard | READ | — |
+| 32 | GET | `/api/companions/status` | ownerGuard | READ | — |
 | 33 | POST | `/api/decision/checklist` | ownerGuard | MUTATION | — |
-| 34 | POST | `/api/decision/classify` | PUBLIC | MUTATION | — |
-| 35 | POST | `/api/decision/compare` | PUBLIC | MUTATION | — |
-| 36 | POST | `/api/decision/evaluate` | PUBLIC | MUTATION | — |
-| 37 | POST | `/api/decision/feedback` | PUBLIC | MUTATION | — |
-| 38 | GET | `/api/decision/health` | PUBLIC | READ | — |
-| 39 | GET | `/api/decision/history` | PUBLIC | READ | — |
-| 40 | GET | `/api/decision/metrics` | PUBLIC | READ | — |
-| 41 | GET | `/api/decision/models` | PUBLIC | READ | — |
-| 42 | POST | `/api/decision/rank` | PUBLIC | MUTATION | — |
+| 34 | POST | `/api/decision/classify` | ownerGuard | MUTATION | — |
+| 35 | POST | `/api/decision/compare` | ownerGuard | MUTATION | — |
+| 36 | POST | `/api/decision/evaluate` | ownerGuard | MUTATION | — |
+| 37 | POST | `/api/decision/feedback` | ownerGuard | MUTATION | zod schema |
+| 38 | GET | `/api/decision/health` | ownerGuard | READ | — |
+| 39 | GET | `/api/decision/history` | ownerGuard | READ | — |
+| 40 | GET | `/api/decision/metrics` | ownerGuard | READ | — |
+| 41 | GET | `/api/decision/models` | ownerGuard | READ | — |
+| 42 | POST | `/api/decision/rank` | ownerGuard | MUTATION | — |
 | 43 | POST | `/api/decision/sizing` | ownerGuard | MUTATION | — |
-| 44 | GET | `/api/decision/status` | PUBLIC | READ | — |
-| 45 | POST | `/api/decision/validate` | PUBLIC | MUTATION | — |
+| 44 | GET | `/api/decision/status` | ownerGuard | READ | — |
+| 45 | POST | `/api/decision/validate` | ownerGuard | MUTATION | zod schema |
 | 46 | GET | `/api/departments` | ownerGuard | READ | — |
-| 47 | GET | `/api/events` | PUBLIC | READ | — |
+| 47 | GET | `/api/events` | ownerGuard | READ | — |
 | 48 | POST | `/api/fno/analyze` | ownerGuard | MUTATION | — |
 | 49 | GET, POST | `/api/fno` | ownerGuard | MUTATION | — |
 | 50 | GET, POST | `/api/governance/authorize-live` | ownerGuard | MUTATION | zod schema; reads Authorization header |
-| 51 | GET, POST | `/api/governance/eligibility` | PUBLIC | MUTATION | — |
-| 52 | POST | `/api/governance/policy-check` | PUBLIC | MUTATION | — |
+| 51 | GET, POST | `/api/governance/eligibility` | ownerGuard | MUTATION | zod schema |
+| 52 | POST | `/api/governance/policy-check` | ownerGuard | MUTATION | zod schema |
 | 53 | GET, POST | `/api/health` | PUBLIC | MUTATION | — |
 | 54 | GET | `/api/instruments/[symbol]` | ownerGuard | READ | — |
 | 55 | GET | `/api/instruments` | ownerGuard | READ | — |
@@ -104,21 +104,21 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 | 90 | POST | `/api/learning/retrieve` | ownerGuard | MUTATION | — |
 | 91 | GET, POST | `/api/learning` | ownerGuard | MUTATION | — |
 | 92 | GET, POST | `/api/ledger` | ownerGuard | MUTATION | — |
-| 93 | GET | `/api/market-data/activity` | PUBLIC | READ | — |
-| 94 | GET, POST | `/api/market-data/calendar` | PUBLIC | MUTATION | — |
+| 93 | GET | `/api/market-data/activity` | ownerGuard | READ | — |
+| 94 | GET, POST | `/api/market-data/calendar` | ownerGuard | MUTATION | zod schema |
 | 95 | GET | `/api/market-data/connections` | ownerGuard | READ | — |
-| 96 | GET | `/api/market-data/consume` | PUBLIC | READ | — |
+| 96 | GET | `/api/market-data/consume` | ownerGuard | READ | — |
 | 97 | GET, POST | `/api/market-data/discovery` | ownerGuard | MUTATION | — |
-| 98 | GET | `/api/market-data/fno` | PUBLIC | READ | — |
-| 99 | GET, POST | `/api/market-data/history` | PUBLIC | MUTATION | — |
-| 100 | GET | `/api/market-data/overview` | PUBLIC | READ | — |
-| 101 | GET, POST | `/api/market-data/quality` | PUBLIC | MUTATION | — |
-| 102 | GET, POST | `/api/market-data/quotes` | PUBLIC | MUTATION | — |
+| 98 | GET | `/api/market-data/fno` | ownerGuard | READ | — |
+| 99 | GET, POST | `/api/market-data/history` | ownerGuard | MUTATION | zod schema |
+| 100 | GET | `/api/market-data/overview` | ownerGuard | READ | — |
+| 101 | GET, POST | `/api/market-data/quality` | ownerGuard | MUTATION | zod schema |
+| 102 | GET, POST | `/api/market-data/quotes` | ownerGuard | MUTATION | zod schema |
 | 103 | GET, POST | `/api/market-data/sources` | ownerGuard | MUTATION | — |
 | 104 | GET | `/api/market-lab/overview` | ownerGuard | READ | — |
 | 105 | GET | `/api/market-lab/symbol` | ownerGuard | READ | — |
-| 106 | GET, POST | `/api/market/monitor` | PUBLIC | MUTATION | — |
-| 107 | GET | `/api/market/timeframes` | PUBLIC | READ | — |
+| 106 | GET, POST | `/api/market/monitor` | ownerGuard | MUTATION | zod schema |
+| 107 | GET | `/api/market/timeframes` | ownerGuard | READ | — |
 | 108 | GET, POST | `/api/mcp/market-data` | mcpAuthorized | MUTATION | — |
 | 109 | GET, POST | `/api/models` | ownerGuard | MUTATION | — |
 | 110 | GET | `/api/noticeboard` | ownerGuard | READ | — |
@@ -129,7 +129,7 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 | 115 | GET, POST | `/api/office/reports` | ownerGuard | MUTATION | — |
 | 116 | GET | `/api/office/state` | ownerGuard | READ | — |
 | 117 | GET | `/api/office/stream` | ownerGuard | READ | — |
-| 118 | GET, POST | `/api/omniquant/research` | PUBLIC | MUTATION | — |
+| 118 | GET, POST | `/api/omniquant/research` | ownerGuard | MUTATION | zod schema |
 | 119 | GET | `/api/org/hierarchy` | ownerGuard | READ | — |
 | 120 | DELETE, GET, PATCH, POST | `/api/paper/accounts` | ownerGuard | MUTATION | — |
 | 121 | GET | `/api/paper/forensics` | ownerGuard | READ | — |
@@ -140,12 +140,12 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 | 126 | GET, POST | `/api/paper/positions` | ownerGuard | MUTATION | — |
 | 127 | GET | `/api/paper/reconcile` | ownerGuard | READ | — |
 | 128 | GET | `/api/paper/risk-monitor` | ownerGuard | READ | — |
-| 129 | POST | `/api/pia/coordinate` | PUBLIC | MUTATION | — |
-| 130 | GET | `/api/pia/kpis` | PUBLIC | READ | — |
-| 131 | GET | `/api/pia/status` | PUBLIC | READ | — |
-| 132 | GET, POST | `/api/pipeline/evidence` | PUBLIC | MUTATION | — |
-| 133 | GET | `/api/pipeline/registries` | PUBLIC | READ | — |
-| 134 | GET, POST | `/api/pipeline/runs` | PUBLIC | MUTATION | — |
+| 129 | POST | `/api/pia/coordinate` | ownerGuard | MUTATION | — |
+| 130 | GET | `/api/pia/kpis` | ownerGuard | READ | — |
+| 131 | GET | `/api/pia/status` | ownerGuard | READ | — |
+| 132 | GET, POST | `/api/pipeline/evidence` | ownerGuard | MUTATION | zod schema |
+| 133 | GET | `/api/pipeline/registries` | ownerGuard | READ | — |
+| 134 | GET, POST | `/api/pipeline/runs` | ownerGuard | MUTATION | zod schema |
 | 135 | GET, POST | `/api/providers` | ownerGuard | MUTATION | — |
 | 136 | POST | `/api/recommendations/[id]/approve` | ownerGuard | MUTATION | — |
 | 137 | POST | `/api/recommendations/[id]/reject` | ownerGuard | MUTATION | — |
@@ -158,7 +158,7 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 | 144 | GET | `/api/risk/exposure` | ownerGuard | READ | — |
 | 145 | POST | `/api/risk/kill` | ownerGuard | MUTATION | — |
 | 146 | GET | `/api/risk` | ownerGuard | READ | — |
-| 147 | GET | `/api` | PUBLIC | READ | — |
+| 147 | GET | `/api` | ownerGuard | READ | — |
 | 148 | GET, POST | `/api/scan` | ownerGuard | MUTATION | — |
 | 149 | GET, POST | `/api/scheduler` | ownerGuard | MUTATION | — |
 | 150 | GET, POST, PUT | `/api/settings` | ownerGuard | MUTATION | — |
@@ -173,8 +173,8 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 | 159 | GET | `/api/skills/stats` | ownerGuard | READ | — |
 | 160 | GET, POST | `/api/skills/tests` | ownerGuard | MUTATION | — |
 | 161 | GET | `/api/strategies` | ownerGuard | READ | — |
-| 162 | PATCH | `/api/suggestions/[id]` | PUBLIC | MUTATION | — |
-| 163 | GET, POST | `/api/suggestions` | PUBLIC | MUTATION | — |
+| 162 | PATCH | `/api/suggestions/[id]` | ownerGuard | MUTATION | zod schema |
+| 163 | GET, POST | `/api/suggestions` | ownerGuard | MUTATION | zod schema |
 | 164 | GET, POST | `/api/sync` | ownerGuard | MUTATION | reads Authorization header |
 | 165 | GET, POST | `/api/telegram` | ownerGuard | MUTATION | — |
 | 166 | GET | `/api/trades/events` | ownerGuard | READ | — |

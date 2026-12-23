@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { companionStatus } from "@/lib/companions";
 import { db } from "@/lib/db";
+import { requireOwner } from "@/lib/api";
 
 async function ensureProfiles() {
   for (const [role, name, desc] of [
@@ -16,6 +17,8 @@ async function ensureProfiles() {
 }
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   await ensureProfiles();
   const [fynn, ollie] = await Promise.all([companionStatus("FYNN"), companionStatus("OLLIE")]);
   return NextResponse.json({ fynn, ollie });

@@ -5,7 +5,9 @@
  * POST — trigger a manual collection cycle now (real workflow, honest result).
  */
 import { db } from "@/lib/db";
-import { ok, fail, handleError, readJson } from "@/lib/api";
+import { ok, fail, handleError, requireOwner, parseStrictJson } from "@/lib/api";
+// strict zod parsing replaces readJson
+import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { selectBestQuote } from "@/lib/market-data/engine";
 import { resolvePurpose, assertSourcePermitted, PermissionDeniedError } from "@/lib/market-data/entitlements";
@@ -16,6 +18,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const url = new URL(req.url);
     const search = (url.searchParams.get("q") ?? "").trim().toUpperCase();
@@ -102,10 +106,16 @@ export async function GET(req: Request) {
   }
 }
 
+const quotesPostSchema = z.object({
+  action: z.literal("refresh"),
+}).strict();
+
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const body = await readJson(req);
-    if (body.action !== "refresh") return fail("BAD_REQUEST", "supported: { action: 'refresh' }", 422);
+    const parsed = await parseStrictJson(req, quotesPostSchema);
+    if (!parsed.ok) return parsed.response;
     const res = await runQuotesCycleNow("MANUAL_WEB");
     await audit("USER", "MD_QUOTES_REFRESH", "MarketDataDepartment", null, `Manual quote cycle triggered (${res.status})`, {});
     return ok(res);

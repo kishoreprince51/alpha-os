@@ -5,13 +5,17 @@
  *        probe-verified seed with the full exchange circular).
  */
 import { db } from "@/lib/db";
-import { ok, fail, handleError, readJson } from "@/lib/api";
+import { ok, fail, handleError, requireOwner, parseStrictJson } from "@/lib/api";
+// readJson replaced by strict zod parsing
+import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { getSessionInfo } from "@/lib/market-data/session";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const [rows, session] = await Promise.all([
       db.marketHoliday.findMany({ orderBy: { date: "asc" } }),
@@ -30,9 +34,22 @@ export async function GET() {
   }
 }
 
+const calendarPostSchema = z.object({
+  exchange: z.string().trim().toUpperCase().optional(),
+  date: z.string().trim(),
+  name: z.string().trim().min(1).max(120),
+  sessionType: z.string().trim().toUpperCase().optional(),
+  open: z.string().trim().regex(/^\d{2}:\d{2}$/).optional(),
+  close: z.string().trim().regex(/^\d{2}:\d{2}$/).optional(),
+}).strict();
+
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const body = await readJson(req);
+    const parsed = await parseStrictJson(req, calendarPostSchema);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
     const exchange = String(body.exchange ?? "NSE").toUpperCase();
     const date = String(body.date ?? "");
     const name = String(body.name ?? "").trim();

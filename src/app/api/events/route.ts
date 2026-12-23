@@ -1,8 +1,10 @@
 import { db } from "@/lib/db";
-import { ok, handleError } from "@/lib/api";
+import { ok, handleError, requireOwner } from "@/lib/api";
 export const runtime = "nodejs"; // Prisma + Python engine require Node APIs
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const events = await db.economicEvent.findMany({
       where: { eventDate: { gte: new Date(Date.now() - 2 * 24 * 3600 * 1000) } },

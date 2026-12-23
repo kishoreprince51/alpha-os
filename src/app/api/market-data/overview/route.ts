@@ -5,7 +5,7 @@
  * latest manager report to the CEO. Nothing decorative.
  */
 import { db } from "@/lib/db";
-import { ok, handleError } from "@/lib/api";
+import { ok, handleError, requireOwner } from "@/lib/api";
 import { ROSTER, TASK_STATE } from "@/lib/office/roster";
 import { departmentHealth } from "@/lib/market-data/engine";
 import { loadMdConfig, resolveEnabled } from "@/lib/market-data/config";
@@ -26,6 +26,8 @@ const DATA_ENG_ROLES = [
 ];
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const since = new Date(Date.now() - 24 * 3600_000);
     const [tasks, health, session, lastReport, sources] = await Promise.all([

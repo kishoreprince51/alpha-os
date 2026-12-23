@@ -1,11 +1,15 @@
 import { db } from "@/lib/db";
 import { getBars, mockTick, yahooQuote, recordProviderEvent } from "@/lib/prices";
-import { ok, fail, handleError, readJson } from "@/lib/api";
+import { ok, fail, handleError, requireOwner, parseStrictJson } from "@/lib/api";
+import { z } from "zod";
+// readJson replaced by strict zod parsing
 import { audit } from "@/lib/audit";
 import { runEngine } from "@/lib/engine";
 export const runtime = "nodejs"; // Prisma + Python engine require Node APIs
 
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
     const watchSetting = await db.setting.findUnique({ where: { key: "watchlist" } });
     const symbols: string[] = JSON.parse(watchSetting?.value ?? '["RELIANCE","TCS","HDFCBANK","INFY","TATAMOTORS","SBIN"]');
@@ -56,10 +60,17 @@ export async function GET() {
 }
 
 /** POST: refresh UNOFFICIAL Yahoo quotes for one instrument (informational). */
+const monitorPostSchema = z.object({
+  symbol: z.string().trim().toUpperCase().regex(/^[A-Z0-9&._-]{1,20}$/),
+}).strict();
+
 export async function POST(req: Request) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const body = await readJson(req);
-    const symbol = String(body.symbol || "");
+    const parsed = await parseStrictJson(req, monitorPostSchema);
+    if (!parsed.ok) return parsed.response;
+    const symbol = parsed.data.symbol;
     if (!symbol) return fail("BAD_REQUEST", "symbol required");
     const inst = await db.instrument.findUnique({ where: { symbol } });
     if (!inst?.yahooSymbol) return fail("NO_YAHOO_MAPPING", "no unofficial Yahoo mapping for this instrument", 404);

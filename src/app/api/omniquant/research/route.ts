@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { requireOwner, parseStrictJson } from "@/lib/api";
 import {
   DEMO_MODE,
   runOmniQuantResearch,
@@ -12,12 +14,36 @@ import {
 
 export const runtime = "nodejs";
 
+const barSchema = z.object({
+  ts: z.string().max(40),
+  open: z.number().finite(),
+  high: z.number().finite(),
+  low: z.number().finite(),
+  close: z.number().finite(),
+  volume: z.number().finite(),
+}).strict();
+
+const newsItemSchema = z.object({
+  headline: z.string().max(500),
+  source: z.string().max(120),
+  timestamp: z.string().max(60),
+}).strict();
+
+const bodySchema = z.object({
+  symbols: z.array(z.string().trim().regex(/^[A-Za-z0-9._&^-]{1,20}$/)).min(1).max(50).optional(),
+  barsData: z.record(z.string(), z.array(barSchema).max(5000)).optional(),
+  newsItems: z.record(z.string(), z.array(newsItemSchema).max(500)).optional(),
+}).strict();
+
 export async function POST(req: NextRequest) {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const body = await req.json();
-    const symbols: string[] = body.symbols || ["RELIANCE", "TCS"];
-    const barsData: Record<string, any[]> = body.barsData || {};
-    const newsItems: Record<string, any[]> = body.newsItems || {};
+    const parsed = await parseStrictJson(req, bodySchema);
+    if (!parsed.ok) return parsed.response;
+    const symbols: string[] = parsed.data.symbols || ["RELIANCE", "TCS"];
+    const barsData = parsed.data.barsData || {};
+    const newsItems = parsed.data.newsItems || {};
 
     const results: ResearchOutput[] = runOmniQuantResearch(symbols, barsData, newsItems);
 
@@ -43,7 +69,9 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET(req: NextRequest) {
+export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   return NextResponse.json({
     ok: true,
     message: "OmniQuant Research Subsystem for Alpha OS",
