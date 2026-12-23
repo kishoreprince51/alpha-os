@@ -2,9 +2,9 @@
 
 Generated from source by `node scripts/api_route_matrix.mjs`.
 
-- Route files: **93**
-- HTTP verb handlers: **137**
-- Guards: ownerGuard=75, PUBLIC=17, mcpAuthorized=1
+- Route files: **175**
+- HTTP verb handlers: **248**
+- Guards: ownerGuard=132, PUBLIC=42, mcpAuthorized=1
 
 > A route is **not** PASS because it returns 200. Live behavioural
 > results (valid/invalid/auth/side-effects) are in
@@ -12,99 +12,181 @@ Generated from source by `node scripts/api_route_matrix.mjs`.
 
 | # | Method(s) | Path | Guard | Kind | Notes |
 |---|---|---|---|---|---|
-| 1 | GET, POST | `/api/approvals` | ownerGuard | MUTATION | — |
-| 2 | GET | `/api/audit` | ownerGuard | READ | — |
-| 3 | POST | `/api/auth/login` | PUBLIC | MUTATION | — |
-| 4 | POST | `/api/auth/logout` | PUBLIC | MUTATION | — |
-| 5 | POST | `/api/auth/password` | ownerGuard | MUTATION | — |
-| 6 | GET | `/api/auth/session` | PUBLIC | READ | — |
-| 7 | POST | `/api/auth/setup` | PUBLIC | MUTATION | — |
-| 8 | GET, POST | `/api/backtest` | ownerGuard | MUTATION | — |
-| 9 | GET, POST, PUT | `/api/budget` | ownerGuard | MUTATION | — |
-| 10 | GET, POST | `/api/ceo/chat` | ownerGuard | MUTATION | — |
-| 11 | GET, POST | `/api/ceo/messages` | ownerGuard | MUTATION | — |
-| 12 | GET | `/api/committee/[id]` | ownerGuard | READ | — |
-| 13 | GET, POST | `/api/committee` | ownerGuard | MUTATION | — |
-| 14 | GET, POST | `/api/committee/run` | ownerGuard | MUTATION | — |
-| 15 | POST | `/api/decision/checklist` | ownerGuard | MUTATION | — |
-| 16 | GET, POST | `/api/decision/evaluate` | ownerGuard | MUTATION | reads Authorization header |
-| 17 | POST | `/api/decision/sizing` | ownerGuard | MUTATION | — |
-| 18 | GET | `/api/departments` | ownerGuard | READ | — |
-| 19 | GET | `/api/events` | PUBLIC | READ | — |
-| 20 | POST | `/api/fno/analyze` | ownerGuard | MUTATION | — |
-| 21 | GET, POST | `/api/fno` | ownerGuard | MUTATION | — |
-| 22 | GET, POST | `/api/health` | PUBLIC | MUTATION | — |
-| 23 | GET | `/api/instruments/[symbol]` | ownerGuard | READ | — |
-| 24 | GET | `/api/instruments` | ownerGuard | READ | — |
-| 25 | GET | `/api/kronos` | ownerGuard | READ | — |
-| 26 | GET | `/api/leaderboard` | ownerGuard | READ | — |
-| 27 | GET | `/api/learning/experiences/[id]` | ownerGuard | READ | — |
-| 28 | GET | `/api/learning/experiences` | ownerGuard | READ | — |
-| 29 | GET | `/api/learning/lessons/[id]` | ownerGuard | READ | — |
-| 30 | GET, POST | `/api/learning/lessons` | ownerGuard | MUTATION | — |
-| 31 | POST | `/api/learning/retrieve` | ownerGuard | MUTATION | — |
-| 32 | GET, POST | `/api/learning` | ownerGuard | MUTATION | — |
-| 33 | GET, POST | `/api/ledger` | ownerGuard | MUTATION | — |
-| 34 | GET | `/api/market-data/activity` | PUBLIC | READ | — |
-| 35 | GET, POST | `/api/market-data/calendar` | PUBLIC | MUTATION | — |
-| 36 | GET | `/api/market-data/connections` | ownerGuard | READ | — |
-| 37 | GET | `/api/market-data/consume` | PUBLIC | READ | — |
-| 38 | GET, POST | `/api/market-data/discovery` | ownerGuard | MUTATION | — |
-| 39 | GET | `/api/market-data/fno` | PUBLIC | READ | — |
-| 40 | GET, POST | `/api/market-data/history` | PUBLIC | MUTATION | — |
-| 41 | GET | `/api/market-data/overview` | PUBLIC | READ | — |
-| 42 | GET, POST | `/api/market-data/quality` | PUBLIC | MUTATION | — |
-| 43 | GET, POST | `/api/market-data/quotes` | PUBLIC | MUTATION | — |
-| 44 | GET, POST | `/api/market-data/sources` | ownerGuard | MUTATION | — |
-| 45 | GET, POST | `/api/market/monitor` | PUBLIC | MUTATION | — |
-| 46 | GET | `/api/market/timeframes` | PUBLIC | READ | — |
-| 47 | GET, POST | `/api/mcp/market-data` | mcpAuthorized | MUTATION | — |
-| 48 | GET, POST | `/api/models` | ownerGuard | MUTATION | — |
-| 49 | GET | `/api/noticeboard` | ownerGuard | READ | — |
-| 50 | GET | `/api/office/agent/[id]` | ownerGuard | READ | — |
-| 51 | GET, POST | `/api/office/assignments` | ownerGuard | MUTATION | — |
-| 52 | GET, POST | `/api/office/finance` | ownerGuard | MUTATION | — |
-| 53 | GET, POST | `/api/office/knowledge` | ownerGuard | MUTATION | — |
-| 54 | GET, POST | `/api/office/reports` | ownerGuard | MUTATION | — |
-| 55 | GET | `/api/office/state` | ownerGuard | READ | — |
-| 56 | GET | `/api/office/stream` | ownerGuard | READ | — |
-| 57 | DELETE, GET, PATCH, POST | `/api/paper/accounts` | ownerGuard | MUTATION | — |
-| 58 | GET | `/api/paper/forensics` | ownerGuard | READ | — |
-| 59 | GET | `/api/paper/journal` | ownerGuard | READ | — |
-| 60 | POST | `/api/paper/orders/process` | ownerGuard | MUTATION | — |
-| 61 | DELETE, GET, PATCH, POST | `/api/paper/orders` | ownerGuard | MUTATION | — |
-| 62 | GET, POST | `/api/paper/portfolio` | ownerGuard | MUTATION | — |
-| 63 | GET, POST | `/api/paper/positions` | ownerGuard | MUTATION | — |
-| 64 | GET | `/api/paper/reconcile` | ownerGuard | READ | — |
-| 65 | GET | `/api/paper/risk-monitor` | ownerGuard | READ | — |
-| 66 | GET, POST | `/api/providers` | ownerGuard | MUTATION | — |
-| 67 | POST | `/api/recommendations/[id]/approve` | ownerGuard | MUTATION | — |
-| 68 | POST | `/api/recommendations/[id]/reject` | ownerGuard | MUTATION | — |
-| 69 | GET | `/api/recommendations` | ownerGuard | READ | — |
-| 70 | GET | `/api/regime` | ownerGuard | READ | — |
-| 71 | GET, POST | `/api/review` | ownerGuard | MUTATION | — |
-| 72 | GET | `/api/risk/alerts` | ownerGuard | READ | — |
-| 73 | PUT | `/api/risk/config` | ownerGuard | MUTATION | — |
-| 74 | POST | `/api/risk/evaluate` | ownerGuard | MUTATION | — |
-| 75 | GET | `/api/risk/exposure` | ownerGuard | READ | — |
-| 76 | POST | `/api/risk/kill` | ownerGuard | MUTATION | — |
-| 77 | GET | `/api/risk` | ownerGuard | READ | — |
-| 78 | GET | `/api` | PUBLIC | READ | — |
-| 79 | GET, POST | `/api/scan` | ownerGuard | MUTATION | — |
-| 80 | GET, POST | `/api/scheduler` | ownerGuard | MUTATION | — |
-| 81 | GET, POST, PUT | `/api/settings` | ownerGuard | MUTATION | — |
-| 82 | GET, POST | `/api/skills` | ownerGuard | MUTATION | — |
-| 83 | GET | `/api/strategies` | ownerGuard | READ | — |
-| 84 | GET, POST | `/api/telegram` | ownerGuard | MUTATION | — |
-| 85 | GET | `/api/trades/events` | ownerGuard | READ | — |
-| 86 | POST | `/api/trades/manage` | ownerGuard | MUTATION | — |
-| 87 | GET, POST | `/api/trades` | ownerGuard | MUTATION | — |
-| 88 | POST | `/api/trades/stop` | ownerGuard | MUTATION | reads Authorization header |
-| 89 | POST | `/api/workflows/[id]/retry` | ownerGuard | MUTATION | — |
-| 90 | GET | `/api/workflows/[id]` | ownerGuard | READ | — |
-| 91 | POST | `/api/workflows/reconcile` | ownerGuard | MUTATION | — |
-| 92 | GET | `/api/workflows` | ownerGuard | READ | — |
-| 93 | POST | `/api/workflows/test-sleep` | ownerGuard | MUTATION | — |
+| 1 | GET, POST | `/api/agents` | ownerGuard | MUTATION | — |
+| 2 | GET, POST | `/api/approvals` | ownerGuard | MUTATION | — |
+| 3 | GET | `/api/audit` | ownerGuard | READ | — |
+| 4 | POST | `/api/auth/login` | PUBLIC | MUTATION | — |
+| 5 | POST | `/api/auth/logout` | PUBLIC | MUTATION | — |
+| 6 | POST | `/api/auth/password` | ownerGuard | MUTATION | — |
+| 7 | GET | `/api/auth/session` | PUBLIC | READ | — |
+| 8 | POST | `/api/auth/setup` | PUBLIC | MUTATION | — |
+| 9 | GET, POST | `/api/backtest` | ownerGuard | MUTATION | — |
+| 10 | POST | `/api/boss/delegate` | ownerGuard | MUTATION | — |
+| 11 | GET | `/api/boss/notifications` | ownerGuard | READ | — |
+| 12 | GET | `/api/boss/overview` | ownerGuard | READ | — |
+| 13 | GET, POST, PUT | `/api/budget` | ownerGuard | MUTATION | — |
+| 14 | POST | `/api/capital/allocate` | ownerGuard | MUTATION | — |
+| 15 | POST | `/api/capital/check` | ownerGuard | MUTATION | — |
+| 16 | GET | `/api/capital/ledger` | ownerGuard | READ | — |
+| 17 | POST | `/api/capital/live` | ownerGuard | MUTATION | — |
+| 18 | POST | `/api/capital/lock` | ownerGuard | MUTATION | — |
+| 19 | POST | `/api/capital/reconcile` | ownerGuard | MUTATION | — |
+| 20 | GET | `/api/capital` | ownerGuard | READ | — |
+| 21 | GET, POST | `/api/ceo/chat` | ownerGuard | MUTATION | — |
+| 22 | GET, POST | `/api/ceo/messages` | ownerGuard | MUTATION | — |
+| 23 | GET, POST | `/api/chief/decision` | ownerGuard | MUTATION | — |
+| 24 | GET | `/api/committee/[id]` | ownerGuard | READ | — |
+| 25 | GET, POST | `/api/committee` | ownerGuard | MUTATION | — |
+| 26 | GET, POST | `/api/committee/run` | ownerGuard | MUTATION | — |
+| 27 | GET | `/api/communication/activity` | ownerGuard | READ | — |
+| 28 | POST | `/api/communication/retrieve` | ownerGuard | MUTATION | — |
+| 29 | GET | `/api/communication/stats` | ownerGuard | READ | — |
+| 30 | POST | `/api/companions/[agent]/chat` | PUBLIC | MUTATION | — |
+| 31 | GET | `/api/companions/[agent]/history` | PUBLIC | READ | — |
+| 32 | GET | `/api/companions/status` | PUBLIC | READ | — |
+| 33 | POST | `/api/decision/checklist` | ownerGuard | MUTATION | — |
+| 34 | POST | `/api/decision/classify` | PUBLIC | MUTATION | — |
+| 35 | POST | `/api/decision/compare` | PUBLIC | MUTATION | — |
+| 36 | POST | `/api/decision/evaluate` | PUBLIC | MUTATION | — |
+| 37 | POST | `/api/decision/feedback` | PUBLIC | MUTATION | — |
+| 38 | GET | `/api/decision/health` | PUBLIC | READ | — |
+| 39 | GET | `/api/decision/history` | PUBLIC | READ | — |
+| 40 | GET | `/api/decision/metrics` | PUBLIC | READ | — |
+| 41 | GET | `/api/decision/models` | PUBLIC | READ | — |
+| 42 | POST | `/api/decision/rank` | PUBLIC | MUTATION | — |
+| 43 | POST | `/api/decision/sizing` | ownerGuard | MUTATION | — |
+| 44 | GET | `/api/decision/status` | PUBLIC | READ | — |
+| 45 | POST | `/api/decision/validate` | PUBLIC | MUTATION | — |
+| 46 | GET | `/api/departments` | ownerGuard | READ | — |
+| 47 | GET | `/api/events` | PUBLIC | READ | — |
+| 48 | POST | `/api/fno/analyze` | ownerGuard | MUTATION | — |
+| 49 | GET, POST | `/api/fno` | ownerGuard | MUTATION | — |
+| 50 | GET, POST | `/api/governance/authorize-live` | ownerGuard | MUTATION | zod schema; reads Authorization header |
+| 51 | GET, POST | `/api/governance/eligibility` | PUBLIC | MUTATION | — |
+| 52 | POST | `/api/governance/policy-check` | PUBLIC | MUTATION | — |
+| 53 | GET, POST | `/api/health` | PUBLIC | MUTATION | — |
+| 54 | GET | `/api/instruments/[symbol]` | ownerGuard | READ | — |
+| 55 | GET | `/api/instruments` | ownerGuard | READ | — |
+| 56 | POST | `/api/knowledge/books/ingest-text` | ownerGuard | MUTATION | — |
+| 57 | GET, POST | `/api/knowledge/books` | ownerGuard | MUTATION | — |
+| 58 | GET, POST | `/api/knowledge/cleanup` | ownerGuard | MUTATION | — |
+| 59 | GET | `/api/knowledge/collections` | ownerGuard | READ | — |
+| 60 | GET, POST | `/api/knowledge/compliance` | ownerGuard | MUTATION | — |
+| 61 | GET, POST | `/api/knowledge/discovery` | ownerGuard | MUTATION | — |
+| 62 | GET, POST | `/api/knowledge/documentation` | ownerGuard | MUTATION | — |
+| 63 | GET, POST | `/api/knowledge/documents` | ownerGuard | MUTATION | — |
+| 64 | GET, POST | `/api/knowledge/experiments` | ownerGuard | MUTATION | — |
+| 65 | GET, POST | `/api/knowledge/findings` | ownerGuard | MUTATION | — |
+| 66 | POST | `/api/knowledge/formula-search` | ownerGuard | MUTATION | — |
+| 67 | GET, POST | `/api/knowledge/gaps` | ownerGuard | MUTATION | — |
+| 68 | POST | `/api/knowledge/indicator-search` | ownerGuard | MUTATION | — |
+| 69 | POST | `/api/knowledge/ingest` | ownerGuard | MUTATION | — |
+| 70 | GET | `/api/knowledge/jobs` | ownerGuard | READ | — |
+| 71 | GET, POST | `/api/knowledge/permissions` | ownerGuard | MUTATION | — |
+| 72 | GET, POST | `/api/knowledge/pia-intake` | ownerGuard | MUTATION | — |
+| 73 | GET | `/api/knowledge/provenance` | ownerGuard | READ | — |
+| 74 | GET, POST | `/api/knowledge/relations` | ownerGuard | MUTATION | — |
+| 75 | GET | `/api/knowledge/retrieval-activity` | ownerGuard | READ | — |
+| 76 | GET, POST | `/api/knowledge/routing` | ownerGuard | MUTATION | — |
+| 77 | POST | `/api/knowledge/search` | ownerGuard | MUTATION | — |
+| 78 | GET, POST | `/api/knowledge/sources` | ownerGuard | MUTATION | — |
+| 79 | GET | `/api/knowledge/status` | ownerGuard | READ | — |
+| 80 | GET | `/api/knowledge/storage` | ownerGuard | READ | — |
+| 81 | POST | `/api/knowledge/strategy-search` | ownerGuard | MUTATION | — |
+| 82 | GET | `/api/knowledge/trading-stats` | ownerGuard | READ | — |
+| 83 | GET, POST | `/api/knowledge/upload` | ownerGuard | MUTATION | — |
+| 84 | GET | `/api/kronos` | ownerGuard | READ | — |
+| 85 | GET | `/api/leaderboard` | ownerGuard | READ | — |
+| 86 | GET | `/api/learning/experiences/[id]` | ownerGuard | READ | — |
+| 87 | GET | `/api/learning/experiences` | ownerGuard | READ | — |
+| 88 | GET | `/api/learning/lessons/[id]` | ownerGuard | READ | — |
+| 89 | GET, POST | `/api/learning/lessons` | ownerGuard | MUTATION | — |
+| 90 | POST | `/api/learning/retrieve` | ownerGuard | MUTATION | — |
+| 91 | GET, POST | `/api/learning` | ownerGuard | MUTATION | — |
+| 92 | GET, POST | `/api/ledger` | ownerGuard | MUTATION | — |
+| 93 | GET | `/api/market-data/activity` | PUBLIC | READ | — |
+| 94 | GET, POST | `/api/market-data/calendar` | PUBLIC | MUTATION | — |
+| 95 | GET | `/api/market-data/connections` | ownerGuard | READ | — |
+| 96 | GET | `/api/market-data/consume` | PUBLIC | READ | — |
+| 97 | GET, POST | `/api/market-data/discovery` | ownerGuard | MUTATION | — |
+| 98 | GET | `/api/market-data/fno` | PUBLIC | READ | — |
+| 99 | GET, POST | `/api/market-data/history` | PUBLIC | MUTATION | — |
+| 100 | GET | `/api/market-data/overview` | PUBLIC | READ | — |
+| 101 | GET, POST | `/api/market-data/quality` | PUBLIC | MUTATION | — |
+| 102 | GET, POST | `/api/market-data/quotes` | PUBLIC | MUTATION | — |
+| 103 | GET, POST | `/api/market-data/sources` | ownerGuard | MUTATION | — |
+| 104 | GET | `/api/market-lab/overview` | ownerGuard | READ | — |
+| 105 | GET | `/api/market-lab/symbol` | ownerGuard | READ | — |
+| 106 | GET, POST | `/api/market/monitor` | PUBLIC | MUTATION | — |
+| 107 | GET | `/api/market/timeframes` | PUBLIC | READ | — |
+| 108 | GET, POST | `/api/mcp/market-data` | mcpAuthorized | MUTATION | — |
+| 109 | GET, POST | `/api/models` | ownerGuard | MUTATION | — |
+| 110 | GET | `/api/noticeboard` | ownerGuard | READ | — |
+| 111 | GET | `/api/office/agent/[id]` | ownerGuard | READ | — |
+| 112 | GET, POST | `/api/office/assignments` | ownerGuard | MUTATION | — |
+| 113 | GET, POST | `/api/office/finance` | ownerGuard | MUTATION | — |
+| 114 | GET, POST | `/api/office/knowledge` | ownerGuard | MUTATION | — |
+| 115 | GET, POST | `/api/office/reports` | ownerGuard | MUTATION | — |
+| 116 | GET | `/api/office/state` | ownerGuard | READ | — |
+| 117 | GET | `/api/office/stream` | ownerGuard | READ | — |
+| 118 | GET, POST | `/api/omniquant/research` | PUBLIC | MUTATION | — |
+| 119 | GET | `/api/org/hierarchy` | ownerGuard | READ | — |
+| 120 | DELETE, GET, PATCH, POST | `/api/paper/accounts` | ownerGuard | MUTATION | — |
+| 121 | GET | `/api/paper/forensics` | ownerGuard | READ | — |
+| 122 | GET | `/api/paper/journal` | ownerGuard | READ | — |
+| 123 | POST | `/api/paper/orders/process` | ownerGuard | MUTATION | — |
+| 124 | DELETE, GET, PATCH, POST | `/api/paper/orders` | ownerGuard | MUTATION | — |
+| 125 | GET, POST | `/api/paper/portfolio` | ownerGuard | MUTATION | — |
+| 126 | GET, POST | `/api/paper/positions` | ownerGuard | MUTATION | — |
+| 127 | GET | `/api/paper/reconcile` | ownerGuard | READ | — |
+| 128 | GET | `/api/paper/risk-monitor` | ownerGuard | READ | — |
+| 129 | POST | `/api/pia/coordinate` | PUBLIC | MUTATION | — |
+| 130 | GET | `/api/pia/kpis` | PUBLIC | READ | — |
+| 131 | GET | `/api/pia/status` | PUBLIC | READ | — |
+| 132 | GET, POST | `/api/pipeline/evidence` | PUBLIC | MUTATION | — |
+| 133 | GET | `/api/pipeline/registries` | PUBLIC | READ | — |
+| 134 | GET, POST | `/api/pipeline/runs` | PUBLIC | MUTATION | — |
+| 135 | GET, POST | `/api/providers` | ownerGuard | MUTATION | — |
+| 136 | POST | `/api/recommendations/[id]/approve` | ownerGuard | MUTATION | — |
+| 137 | POST | `/api/recommendations/[id]/reject` | ownerGuard | MUTATION | — |
+| 138 | GET | `/api/recommendations` | ownerGuard | READ | — |
+| 139 | GET | `/api/regime` | ownerGuard | READ | — |
+| 140 | GET, POST | `/api/review` | ownerGuard | MUTATION | — |
+| 141 | GET | `/api/risk/alerts` | ownerGuard | READ | — |
+| 142 | PUT | `/api/risk/config` | ownerGuard | MUTATION | — |
+| 143 | POST | `/api/risk/evaluate` | ownerGuard | MUTATION | — |
+| 144 | GET | `/api/risk/exposure` | ownerGuard | READ | — |
+| 145 | POST | `/api/risk/kill` | ownerGuard | MUTATION | — |
+| 146 | GET | `/api/risk` | ownerGuard | READ | — |
+| 147 | GET | `/api` | PUBLIC | READ | — |
+| 148 | GET, POST | `/api/scan` | ownerGuard | MUTATION | — |
+| 149 | GET, POST | `/api/scheduler` | ownerGuard | MUTATION | — |
+| 150 | GET, POST, PUT | `/api/settings` | ownerGuard | MUTATION | — |
+| 151 | GET, POST | `/api/simulation/nautilus` | ownerGuard | MUTATION | — |
+| 152 | GET, POST | `/api/skills/[id]` | ownerGuard | MUTATION | — |
+| 153 | GET, POST | `/api/skills/assignments` | ownerGuard | MUTATION | — |
+| 154 | GET, POST | `/api/skills/gaps` | ownerGuard | MUTATION | — |
+| 155 | POST | `/api/skills/knowledge-to-draft` | ownerGuard | MUTATION | — |
+| 156 | GET | `/api/skills/notifications` | ownerGuard | READ | — |
+| 157 | POST | `/api/skills/reviews` | ownerGuard | MUTATION | — |
+| 158 | GET, POST | `/api/skills` | ownerGuard | MUTATION | — |
+| 159 | GET | `/api/skills/stats` | ownerGuard | READ | — |
+| 160 | GET, POST | `/api/skills/tests` | ownerGuard | MUTATION | — |
+| 161 | GET | `/api/strategies` | ownerGuard | READ | — |
+| 162 | PATCH | `/api/suggestions/[id]` | PUBLIC | MUTATION | — |
+| 163 | GET, POST | `/api/suggestions` | PUBLIC | MUTATION | — |
+| 164 | GET, POST | `/api/sync` | ownerGuard | MUTATION | reads Authorization header |
+| 165 | GET, POST | `/api/telegram` | ownerGuard | MUTATION | — |
+| 166 | GET | `/api/trades/events` | ownerGuard | READ | — |
+| 167 | POST | `/api/trades/manage` | ownerGuard | MUTATION | — |
+| 168 | GET, POST | `/api/trades` | ownerGuard | MUTATION | — |
+| 169 | POST | `/api/trades/stop` | ownerGuard | MUTATION | reads Authorization header |
+| 170 | GET, POST | `/api/validation/strategy` | ownerGuard | MUTATION | — |
+| 171 | POST | `/api/workflows/[id]/retry` | ownerGuard | MUTATION | — |
+| 172 | GET | `/api/workflows/[id]` | ownerGuard | READ | — |
+| 173 | POST | `/api/workflows/reconcile` | ownerGuard | MUTATION | — |
+| 174 | GET | `/api/workflows` | ownerGuard | READ | — |
+| 175 | POST | `/api/workflows/test-sleep` | ownerGuard | MUTATION | — |
 
 ## Unexercised routes
 
