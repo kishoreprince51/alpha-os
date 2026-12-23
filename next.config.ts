@@ -20,7 +20,6 @@ const nextConfig: NextConfig = {
       "docs/**/*",
       ".venv/**/*",
       ".git/**/*",
-      ".next/**/*",
     ],
   },
 };
