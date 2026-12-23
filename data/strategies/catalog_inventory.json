@@ -1,0 +1,58 @@
+{
+  "schema": "strategy.catalog.inventory.v1",
+  "generated_at": "2026-12-18",
+  "sources": [
+    {
+      "source": "QuantDinger public strategy catalog",
+      "url": "https://www.quantdinger.com/strategies/index.html",
+      "reported_count": 205,
+      "original_market": "BTC/USDT perpetual",
+      "categories": ["Breakout", "Trend", "Reversal", "Volume", "Momentum", "Other"],
+      "status": "BLOCKED_NOT_ACCESSED",
+      "reason": "No official export/API access in this environment; scraping prohibited; no source copied.",
+      "strategies": []
+    },
+    {
+      "source": "Market Lab",
+      "url": "https://github.com/heysanjeevv/market-lab",
+      "license": "MIT",
+      "reported_count": 23,
+      "status": "BLOCKED_NOT_CLONED",
+      "reason": "Repository not cloned in this environment.",
+      "strategies": []
+    },
+    {
+      "source": "PyneCore strategies",
+      "url": "https://github.com/theonetrade/pynecore-strategies",
+      "license": "MIT (parent; verify each original Pine script)",
+      "reported_counts": {"strategies": 449, "indicators": 471, "libraries": 85},
+      "status": "BLOCKED_NOT_CLONED",
+      "reason": "Repository not cloned in this environment.",
+      "strategies": []
+    },
+    {
+      "source": "Options Strategy Radar",
+      "url": "https://github.com/85599/options-strategy-radar",
+      "license": "NO_LICENSE_FILE",
+      "status": "NOT_COPIED",
+      "reason": "No permission/license; only independent financial math allowed.",
+      "strategies": []
+    },
+    {
+      "source": "QLib",
+      "url": "https://github.com/microsoft/qlib",
+      "license": "MIT",
+      "status": "NOT_CLONED",
+      "strategies": []
+    },
+    {
+      "source": "TradingAgents",
+      "url": "https://github.com/TauricResearch/TradingAgents",
+      "license": "Apache-2.0",
+      "status": "NOT_CLONED",
+      "strategies": []
+    }
+  ],
+  "imported_count": 0,
+  "note": "No external strategy has been imported. The unified registry (engine/alpha/strategy_registry.py) is ready to receive entries with full provenance."
+}

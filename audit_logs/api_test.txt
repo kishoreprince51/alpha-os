@@ -1,0 +1,34 @@
+── 0. Access model (password system removed)
+  ✗ API is reachable without any session (200) 
+  ✗ home page opens directly (no /login redirect) 
+  ✓ health stays public for monitoring
+  ✗ login page removed (404) 
+  ✓ auth API removed (404)
+  ✓ cross-origin mutation still rejected (403)
+── 1. Health & engine transport
+  ✓ health ok
+  ✗ engine reachable 
+  ✓ kill switch initially off
+── 2. Market data & labels
+  ✗ instrument search 
+  ✗ monitor rows have MOCK labels 
+  ✗ simulated tick flag set 
+── 3. Scanner
+  ✗ scan completes 
+  ✗ scan returns ranked results with components 
+  ✗ scan note denies profit-guarantee 
+── 4. Committee run (golden path)
+  ✗ committee completes {"ok":false,"error":"UNAUTHENTICATED","detail":"Sign in to continue"}
+  ✗ session complete with messages 
+  ✗ mode recorded (LLM or FALLBACK) 
+84 |   const sid = json?.data?.sessionId;
+85 |   recId = json?.data?.recommendationId;
+86 |   const { json: det } = await req(`/api/committee/${sid}`);
+87 |   check("session complete with messages", det?.data?.session?.status === "COMPLETE" && det.data.messages.length >= 10);
+88 |   check("mode recorded (LLM or FALLBACK)", ["LLM", "FALLBACK"].includes(det?.data?.session?.mode));
+89 |   check("analyst verdicts present", det.data.messages.filter((m) => ["MARKET_ANALYST", "TECHNICAL_ANALYST", "QUANT_ANALYST"].includes(m.role) && m.verdict).length >= 3);
+                                             ^
+TypeError: undefined is not an object (evaluating 'det.data.messages')
+      at D:\ai_agent_email\PROJECT_ALPHA_SENIOR_TRADER_UPGRADE 2\scripts\api_test.mjs:89:41
+
+Bun v1.4.4 (Windows x64)

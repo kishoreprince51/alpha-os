@@ -1,0 +1,9 @@
+════════════════════════════════════════════════════════════════
+  Project Alpha OS — safe database migration
+  database : D:\ai_agent_email\PROJECT_ALPHA_SENIOR_TRADER_UPGRADE 2\db\test-auth.db
+  mode     : NON-DESTRUCTIVE (default)
+════════════════════════════════════════════════════════════════
+[migrate] journal_mode=wal, busy_timeout=15000ms
+[migrate] pre-migration row counts: (all empty)
+[migrate] FATAL: database backup failed — nothing was changed.
+[migrate] error: backup verification failed (0 tables, 4096 bytes)

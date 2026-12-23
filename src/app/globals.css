@@ -1,0 +1,327 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ---------------------------------------------------------------------------
+   Project Alpha — "Terminal Luxe" design system
+   Dark-first: deep blue-black surfaces, emerald accent, mono numerals.
+   Light theme kept refined for daytime use.
+--------------------------------------------------------------------------- */
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.977 0.005 250);
+  --foreground: oklch(0.215 0.02 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.215 0.02 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.215 0.02 255);
+  --primary: oklch(0.58 0.15 163);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0.008 250);
+  --secondary-foreground: oklch(0.25 0.02 255);
+  --muted: oklch(0.955 0.008 250);
+  --muted-foreground: oklch(0.52 0.02 255);
+  --accent: oklch(0.945 0.012 250);
+  --accent-foreground: oklch(0.215 0.02 255);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.905 0.01 255);
+  --input: oklch(0.905 0.01 255);
+  --ring: oklch(0.58 0.15 163);
+  --chart-1: oklch(0.6 0.15 163);
+  --chart-2: oklch(0.62 0.12 210);
+  --chart-3: oklch(0.75 0.15 80);
+  --chart-4: oklch(0.6 0.2 300);
+  --chart-5: oklch(0.62 0.22 15);
+  --sidebar: oklch(0.965 0.008 250);
+  --sidebar-foreground: oklch(0.215 0.02 255);
+  --sidebar-primary: oklch(0.58 0.15 163);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.94 0.012 250);
+  --sidebar-accent-foreground: oklch(0.215 0.02 255);
+  --sidebar-border: oklch(0.905 0.01 255);
+  --sidebar-ring: oklch(0.58 0.15 163);
+}
+
+.dark {
+  --background: oklch(0.147 0.014 257);
+  --foreground: oklch(0.94 0.006 250);
+  --card: oklch(0.184 0.016 256);
+  --card-foreground: oklch(0.94 0.006 250);
+  --popover: oklch(0.205 0.017 256);
+  --popover-foreground: oklch(0.94 0.006 250);
+  --primary: oklch(0.74 0.16 164);
+  --primary-foreground: oklch(0.16 0.02 255);
+  --secondary: oklch(0.235 0.016 255);
+  --secondary-foreground: oklch(0.94 0.006 250);
+  --muted: oklch(0.23 0.015 255);
+  --muted-foreground: oklch(0.73 0.012 252);
+  --accent: oklch(0.26 0.018 255);
+  --accent-foreground: oklch(0.94 0.006 250);
+  --destructive: oklch(0.68 0.19 22);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.74 0.16 164 / 50%);
+  --chart-1: oklch(0.76 0.16 164);
+  --chart-2: oklch(0.75 0.12 215);
+  --chart-3: oklch(0.8 0.15 85);
+  --chart-4: oklch(0.7 0.18 300);
+  --chart-5: oklch(0.7 0.2 15);
+  --sidebar: oklch(0.164 0.015 257);
+  --sidebar-foreground: oklch(0.94 0.006 250);
+  --sidebar-primary: oklch(0.74 0.16 164);
+  --sidebar-primary-foreground: oklch(0.16 0.02 255);
+  --sidebar-accent: oklch(0.24 0.018 255);
+  --sidebar-accent-foreground: oklch(0.94 0.006 250);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.74 0.16 164 / 50%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01" on, "cv05" on;
+  }
+  ::selection {
+    background: oklch(0.74 0.16 164 / 30%);
+  }
+  /* Refined scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, currentColor 22%, transparent);
+    background-clip: content-box;
+  }
+}
+
+/* ----------------------------- Utilities --------------------------------- */
+
+/* Tabular mono numerals for all financial figures */
+.num {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Frosted glass surface */
+.glass {
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* Terminal grid backdrop */
+.bg-grid {
+  background-image:
+    linear-gradient(oklch(1 0 0 / 2.5%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 2.5%) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+:root:not(.dark) .bg-grid {
+  background-image:
+    linear-gradient(oklch(0.2 0.02 255 / 3.5%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.2 0.02 255 / 3.5%) 1px, transparent 1px);
+}
+
+/* Ambient accent glow */
+.hero-glow {
+  background:
+    radial-gradient(55% 90% at 50% 0%, oklch(0.74 0.16 164 / 8%), transparent 70%),
+    radial-gradient(35% 60% at 85% 10%, oklch(0.7 0.18 300 / 4%), transparent 70%);
+}
+
+/* Subtle lift on hover for cards / rows */
+.card-lift {
+  transition: transform 0.28s cubic-bezier(0.21, 1.02, 0.73, 1),
+    border-color 0.28s ease, box-shadow 0.28s ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 44px -14px oklch(0 0 0 / 45%);
+}
+
+/* Gradient hairline along the top edge of an element */
+.hairline-top { position: relative; }
+.hairline-top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, oklch(0.74 0.16 164 / 60%), transparent);
+  pointer-events: none;
+}
+
+/* Soft accent glow (shadows / focus) */
+.glow-primary { box-shadow: 0 0 0 1px oklch(0.74 0.16 164 / 22%), 0 8px 32px -10px oklch(0.74 0.16 164 / 28%); }
+.text-glow { text-shadow: 0 0 28px oklch(0.74 0.16 164 / 50%); }
+
+/* ----------------------------- Animations -------------------------------- */
+
+@keyframes alpha-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up {
+  animation: alpha-fade-up 0.45s cubic-bezier(0.21, 1.02, 0.73, 1) both;
+}
+
+@keyframes alpha-ping {
+  75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+.animate-alpha-ping {
+  animation: alpha-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes alpha-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: alpha-shimmer 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up, .animate-alpha-ping, .animate-shimmer { animation: none; }
+  .card-lift { transition: none; }
+  .card-lift:hover { transform: none; }
+  .ov-bob, .ov-arms, .ov-screen, .ov-pulse-ring, .ov-clock-hand, .ov-plant,
+  .ov-walk .ov-leg-l, .ov-walk .ov-leg-r, .ov-dot, .ov-steam { animation: none !important; }
+}
+
+/* ------------------------ Office avatar state animations ------------------ */
+
+/* gentle breathing while idle/at desk */
+@keyframes ov-bob-kf {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6px); }
+}
+.ov-bob { animation: ov-bob-kf 3.4s ease-in-out infinite; transform-origin: 22px 53px; }
+
+/* arms typing while a real task is running */
+@keyframes ov-arms-kf {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(1.4px) rotate(2.5deg); }
+}
+.ov-arms { animation: ov-arms-kf 0.34s ease-in-out infinite; transform-origin: 22px 30px; }
+.ov-typing .ov-arms { animation-duration: 0.22s; }
+
+/* speaking tilt */
+@keyframes ov-speak-kf {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+.ov-speaking > div { animation: ov-speak-kf 1.1s ease-in-out infinite; }
+
+/* monitor screen glow pulse (desk screens) */
+@keyframes ov-screen-kf {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+.ov-screen { animation: ov-screen-kf 2.8s ease-in-out infinite; }
+
+/* error pulse ring */
+@keyframes ov-pulse-ring-kf {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.ov-pulse-ring { animation: ov-pulse-ring-kf 1.4s ease-out infinite; transform-origin: 22px 53px; }
+
+/* wall clock second hand */
+@keyframes ov-clock-hand-kf {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ov-clock-hand { animation: ov-clock-hand-kf 60s steps(60) infinite; transform-origin: center; }
+
+/* plant sway */
+@keyframes ov-plant-kf {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.8deg); }
+}
+.ov-plant { animation: ov-plant-kf 5.5s ease-in-out infinite; transform-origin: bottom center; }
+
+/* office hotspot hover */
+.ov-hotspot { cursor: pointer; transition: filter 0.25s ease, opacity 0.25s ease; }
+.ov-hotspot:hover { filter: brightness(1.22) drop-shadow(0 0 10px rgba(255, 220, 150, 0.35)); }
+
+/* walking — legs swing while the avatar follows a real waypoint path */
+@keyframes ov-leg-l-kf {
+  0%, 100% { transform: translateX(0) rotate(-9deg); }
+  50% { transform: translateX(0.8px) rotate(9deg); }
+}
+@keyframes ov-leg-r-kf {
+  0%, 100% { transform: translateX(0) rotate(9deg); }
+  50% { transform: translateX(-0.8px) rotate(-9deg); }
+}
+.ov-walk .ov-leg-l { animation: ov-leg-l-kf 0.42s ease-in-out infinite; transform-origin: 18px 46px; }
+.ov-walk .ov-leg-r { animation: ov-leg-r-kf 0.42s ease-in-out infinite; transform-origin: 26px 46px; }
+.ov-walk .ov-bob { animation-duration: 0.5s; }
+
+/* typing dots — shown only while an agent's LLM call is actually in flight */
+@keyframes ov-dot-kf {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+.ov-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; animation: ov-dot-kf 1s ease-in-out infinite; }
+
+/* coffee machine steam (ambient) */
+@keyframes ov-steam-kf {
+  0% { opacity: 0; transform: translateY(2px) scaleY(0.8); }
+  45% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-5px) scaleY(1.15); }
+}
+.ov-steam { animation: ov-steam-kf 3.2s ease-in-out infinite; }

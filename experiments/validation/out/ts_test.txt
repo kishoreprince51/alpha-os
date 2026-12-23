@@ -1,0 +1,95 @@
+── 1. request validation
+  PASS TEST_ONLY fixture loads
+  PASS preset valid
+  PASS missing purpose rejected
+  PASS config below floor rejected
+  PASS min_regime_samples below floor rejected
+  PASS broker credentials field rejected
+  PASS auto-promote field rejected
+  PASS parameter selection on test period rejected
+  PASS unknown dataset classification rejected
+  PASS unsupported timeframe rejected
+  PASS preset classification is TEST_ONLY
+── 2. revalidation trigger matrix
+  PASS identical snapshot needs no revalidation
+  PASS idempotent params key order does not trigger
+  PASS trigger: engine strategy change
+  PASS trigger: parameter change
+  PASS trigger: indicator change
+  PASS trigger: dataset change
+  PASS trigger: provider change
+  PASS trigger: instrument change
+  PASS trigger: exchange change
+  PASS trigger: execution model change
+  PASS trigger: ML model change
+  PASS no trigger: strategy version change alone does not auto-invalidate without material change
+  PASS trigger: performance deterioration
+  PASS trigger: data quality problem
+  PASS trigger: execution policy change
+  PASS multiple triggers collected
+  PASS no previous snapshot -> no invalidated approval
+── 3. output validator fails closed
+  PASS valid synthetic shape accepted
+  PASS tampered live_trading_authorized rejected
+  PASS tampered automatic_promotion rejected
+  PASS missing stage rejected
+  PASS invalid stage status rejected
+  PASS invalid decision rejected
+── 4. real engine run on TEST_ONLY fixture
+  PASS validation engine available
+  PASS engine produced exactly 13 stages
+  PASS engine declares PHASE_3 + VALIDATION_ONLY
+  PASS live_trading_authorized is false
+  PASS automatic_promotion is false
+  PASS owner_authority_required is true
+  PASS decision is a valid enum value
+  PASS all stage statuses valid
+  PASS stage 1 passed
+  PASS stage 2 passed
+  PASS stage 3 passed
+  PASS stage 4 passed
+  PASS stage 5 passed
+  PASS stage 6 passed
+  PASS stage 7 passed
+  PASS stage 8 passed
+  PASS stage 9 passed
+  PASS stage 10 requires independent comparison evidence
+  PASS later stages blocked (no bypass)
+  PASS decision INSUFFICIENT_EVIDENCE
+  PASS TEST_ONLY cannot qualify for paper
+  PASS regime results include bull/bear/range/high-vol detection
+  PASS regime stage reports unobservable conditions
+  PASS ML stage blocked with no bypass while stage 10 requires review
+  PASS audit trail has stage + final decision events
+  PASS evidence record carries dataset provenance
+  PASS re-run gives same fingerprints (reproducible)
+  PASS re-run gives same stage statuses
+  PASS re-run gets new run_id (experiment record unique)
+  PASS parameter change changes strategy fingerprint
+  PASS parameter change changes config hash
+── 5. static security, governance and UI checks
+  PASS route importa ownerGuard
+  PASS GET and POST both call ownerGuard
+  PASS route writes audit on run/rejection/failure
+  PASS route rejects engine output claiming live authorisation
+  PASS runner passes JSON via stdin without shell interpolation
+  PASS request validator blocks live/broker/auto-promote fields
+  PASS service never writes StrategyRegistry
+  PASS service never touches paper orders/capital/risk tables
+  PASS revalidation marks prior evidence STALE without deleting
+  PASS old pipeline runs/stages are not mutated
+  PASS revalidation invalidation recorded on new run
+  PASS no auto-promotion in service
+  PASS validation kernel/API has no live order endpoint
+  PASS dashboard mounted in Pipeline Center
+  PASS dashboard shows SIMULATION/NOT LIVE badge
+  PASS dashboard contains all six statuses
+  PASS dashboard shows all six final decisions
+  PASS dashboard has required sections
+  PASS dashboard offers drill-down into failed checks
+  PASS dashboard does not display a single profitability score
+  PASS dashboard has no live execution button
+  PASS revalidation module never touches DB or trading state
+  PASS Prisma schema still has no live-execution model added for Phase 3
+
+88 passed, 0 failed

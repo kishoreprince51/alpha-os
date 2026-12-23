@@ -1,0 +1,1838 @@
+{
+  "schema_version": "2b.1",
+  "job_id": "compare-nautilus-001",
+  "run_id": "c0eac9da-fb73-4619-aa2b-958dab98f9c3",
+  "strategy_id": "ALPHA-SMA-CROSS",
+  "strategy_version": "1.0.0",
+  "engine": {
+    "name": "nautilus_trader",
+    "version": "2.0.0rc11"
+  },
+  "dataset": {
+    "dataset_id": "018bdbe46cf6d640",
+    "source": "SYNTHETIC_DETERMINISTIC_FIXTURE",
+    "provenance": "Phase 2B deterministic TEST_ONLY generator (not market data)",
+    "exchange": "XNSE",
+    "instrument": "RELIANCE",
+    "instrument_type": "EQUITY",
+    "frequency": "1D",
+    "start": "2025-01-01",
+    "end": "2026-01-01",
+    "classification": "TEST_ONLY",
+    "rows": 300,
+    "sha256": "018bdbe46cf6d640efd64be661c1600b9f385e6d666f61f78f08e0224f53b20c"
+  },
+  "config_hash": "e18ce31899b6156f",
+  "environment": "SIMULATION_ONLY",
+  "status": "COMPLETED",
+  "started_at": "2026-12-20T22:58:02.797767Z",
+  "completed_at": "2026-12-20T22:58:05.864717Z",
+  "duration_ms": 3066.1,
+  "initial_capital": 100000,
+  "final_equity": 101112.7,
+  "gross_pnl": 1212.7,
+  "net_pnl": 1112.7,
+  "total_fees": 100,
+  "slippage_cost": 0,
+  "max_drawdown": 1001.2,
+  "max_drawdown_pct": 0.9856,
+  "win_rate": 1,
+  "profit_factor": 999,
+  "trade_count": 2,
+  "order_count": 5,
+  "filled_order_count": 5,
+  "rejected_order_count": 0,
+  "partial_fill_count": 0,
+  "position_count": 3,
+  "positions": [
+    {
+      "events": [
+        {
+          "type": "OrderFilled",
+          "trader_id": "ALPHA-SIM-2B",
+          "strategy_id": "ALPHA-SMA-CROSS",
+          "instrument_id": "RELIANCE.XNSE",
+          "client_order_id": "O-20250530-034500-2B-CROSS-1",
+          "venue_order_id": "XNSE-1-1",
+          "account_id": "XNSE-001",
+          "trade_id": "T-41eac6afaf0fd8f3-433",
+          "order_side": "BUY",
+          "order_type": "MARKET",
+          "last_qty": "10",
+          "last_px": "954.39",
+          "currency": "INR",
+          "liquidity_side": "TAKER",
+          "event_id": "14212de9-84c8-43f4-b66b-a27af581abc7",
+          "ts_event": 1748576700000000000,
+          "ts_init": 1748576700000000000,
+          "reconciliation": false,
+          "info": null,
+          "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+          "commission": "20.00 INR",
+          "causation_id": null
+        },
+        {
+          "type": "OrderFilled",
+          "trader_id": "ALPHA-SIM-2B",
+          "strategy_id": "ALPHA-SMA-CROSS",
+          "instrument_id": "RELIANCE.XNSE",
+          "client_order_id": "O-20250818-034500-2B-CROSS-2",
+          "venue_order_id": "XNSE-1-2",
+          "account_id": "XNSE-001",
+          "trade_id": "T-f2bce1044f833188-658",
+          "order_side": "SELL",
+          "order_type": "MARKET",
+          "last_qty": "10",
+          "last_px": "1028.35",
+          "currency": "INR",
+          "liquidity_side": "TAKER",
+          "event_id": "f31fd3dc-9483-46aa-9033-6f8e9b9a07c8",
+          "ts_event": 1755488700000000000,
+          "ts_init": 1755488700000000000,
+          "reconciliation": false,
+          "info": null,
+          "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+          "commission": "20.00 INR",
+          "causation_id": null
+        }
+      ],
+      "adjustments": [],
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "account_id": "XNSE-001",
+      "opening_order_id": "O-20250530-034500-2B-CROSS-1",
+      "closing_order_id": "O-20250818-034500-2B-CROSS-2",
+      "entry": "BUY",
+      "side": "FLAT",
+      "quantity": "0",
+      "peak_qty": "10",
+      "price_precision": 2,
+      "size_precision": 0,
+      "multiplier": "1",
+      "is_inverse": false,
+      "ts_init": 1748576700000000000,
+      "ts_opened": "2025-05-30T03:45:00.000Z",
+      "ts_last": 1755488700000000000,
+      "ts_closed": "2025-08-18T03:45:00.000Z",
+      "duration_ns": 6912000000000000,
+      "avg_px_open": "954.390",
+      "avg_px_close": "1028.350",
+      "realized_return": 0.0774945253,
+      "realized_pnl": "699.60 INR",
+      "trade_ids": [
+        "T-41eac6afaf0fd8f3-433",
+        "T-f2bce1044f833188-658"
+      ],
+      "buy_qty": "10",
+      "sell_qty": "10",
+      "commissions": [
+        "40.00 INR"
+      ],
+      "cost_open": "0",
+      "cost_close": "10283.5",
+      "qty_closed": "10",
+      "realized_pnl_remainder": "0",
+      "allows_negative_price": false,
+      "type": "Position",
+      "venue_order_ids": [
+        "XNSE-1-1",
+        "XNSE-1-2"
+      ],
+      "is_snapshot": true
+    },
+    {
+      "events": [
+        {
+          "type": "OrderFilled",
+          "trader_id": "ALPHA-SIM-2B",
+          "strategy_id": "ALPHA-SMA-CROSS",
+          "instrument_id": "RELIANCE.XNSE",
+          "client_order_id": "O-20251008-034500-2B-CROSS-3",
+          "venue_order_id": "XNSE-1-3",
+          "account_id": "XNSE-001",
+          "trade_id": "T-28839dba6ee125fb-807",
+          "order_side": "BUY",
+          "order_type": "MARKET",
+          "last_qty": "10",
+          "last_px": "1068.57",
+          "currency": "INR",
+          "liquidity_side": "TAKER",
+          "event_id": "12586c52-929d-48dd-8c89-842176e20364",
+          "ts_event": 1759895100000000000,
+          "ts_init": 1759895100000000000,
+          "reconciliation": false,
+          "info": null,
+          "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+          "commission": "20.00 INR",
+          "causation_id": null
+        },
+        {
+          "type": "OrderFilled",
+          "trader_id": "ALPHA-SIM-2B",
+          "strategy_id": "ALPHA-SMA-CROSS",
+          "instrument_id": "RELIANCE.XNSE",
+          "client_order_id": "O-20251217-034500-2B-CROSS-4",
+          "venue_order_id": "XNSE-1-4",
+          "account_id": "XNSE-001",
+          "trade_id": "T-9a8d174dcfb2b578-1008",
+          "order_side": "SELL",
+          "order_type": "MARKET",
+          "last_qty": "10",
+          "last_px": "1089.77",
+          "currency": "INR",
+          "liquidity_side": "TAKER",
+          "event_id": "a0123a5c-734a-43e5-8172-005750a2a866",
+          "ts_event": 1765943100000000000,
+          "ts_init": 1765943100000000000,
+          "reconciliation": false,
+          "info": null,
+          "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+          "commission": "20.00 INR",
+          "causation_id": null
+        }
+      ],
+      "adjustments": [],
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "account_id": "XNSE-001",
+      "opening_order_id": "O-20251008-034500-2B-CROSS-3",
+      "closing_order_id": "O-20251217-034500-2B-CROSS-4",
+      "entry": "BUY",
+      "side": "FLAT",
+      "quantity": "0",
+      "peak_qty": "10",
+      "price_precision": 2,
+      "size_precision": 0,
+      "multiplier": "1",
+      "is_inverse": false,
+      "ts_init": 1759895100000000000,
+      "ts_opened": "2025-10-08T03:45:00.000Z",
+      "ts_last": 1765943100000000000,
+      "ts_closed": "2025-12-17T03:45:00.000Z",
+      "duration_ns": 6048000000000000,
+      "avg_px_open": "1068.570",
+      "avg_px_close": "1089.770",
+      "realized_return": 0.0198395987,
+      "realized_pnl": "172.00 INR",
+      "trade_ids": [
+        "T-28839dba6ee125fb-807",
+        "T-9a8d174dcfb2b578-1008"
+      ],
+      "buy_qty": "10",
+      "sell_qty": "10",
+      "commissions": [
+        "40.00 INR"
+      ],
+      "cost_open": "0",
+      "cost_close": "10897.7",
+      "qty_closed": "10",
+      "realized_pnl_remainder": "0",
+      "allows_negative_price": false,
+      "type": "Position",
+      "venue_order_ids": [
+        "XNSE-1-3",
+        "XNSE-1-4"
+      ],
+      "is_snapshot": true
+    },
+    {
+      "events": [
+        {
+          "type": "OrderFilled",
+          "trader_id": "ALPHA-SIM-2B",
+          "strategy_id": "ALPHA-SMA-CROSS",
+          "instrument_id": "RELIANCE.XNSE",
+          "client_order_id": "O-20260130-034500-2B-CROSS-5",
+          "venue_order_id": "XNSE-1-5",
+          "account_id": "XNSE-001",
+          "trade_id": "T-946817cfbae7fce4-1137",
+          "order_side": "BUY",
+          "order_type": "MARKET",
+          "last_qty": "10",
+          "last_px": "1152.12",
+          "currency": "INR",
+          "liquidity_side": "TAKER",
+          "event_id": "6309ec79-2153-449d-97b2-b95e1184cf7c",
+          "ts_event": 1769744700000000000,
+          "ts_init": 1769744700000000000,
+          "reconciliation": false,
+          "info": null,
+          "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+          "commission": "20.00 INR",
+          "causation_id": null
+        }
+      ],
+      "adjustments": [],
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "account_id": "XNSE-001",
+      "opening_order_id": "O-20260130-034500-2B-CROSS-5",
+      "closing_order_id": null,
+      "entry": "BUY",
+      "side": "LONG",
+      "quantity": "10",
+      "peak_qty": "10",
+      "price_precision": 2,
+      "size_precision": 0,
+      "multiplier": "1",
+      "is_inverse": false,
+      "ts_init": 1769744700000000000,
+      "ts_opened": "2026-01-30T03:45:00.000Z",
+      "ts_last": 1769744700000000000,
+      "ts_closed": null,
+      "duration_ns": 0,
+      "avg_px_open": "1152.120",
+      "avg_px_close": null,
+      "realized_return": 0,
+      "realized_pnl": "-20.00 INR",
+      "trade_ids": [
+        "T-946817cfbae7fce4-1137"
+      ],
+      "buy_qty": "10",
+      "sell_qty": "0",
+      "commissions": [
+        "20.00 INR"
+      ],
+      "cost_open": "11521.2",
+      "cost_close": "0",
+      "qty_closed": "0",
+      "realized_pnl_remainder": "0",
+      "allows_negative_price": false,
+      "type": "Position",
+      "venue_order_ids": [
+        "XNSE-1-5"
+      ],
+      "is_snapshot": false
+    }
+  ],
+  "orders": [
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "side": "BUY",
+      "type": "MARKET",
+      "quantity": "10",
+      "status": "FILLED",
+      "time_in_force": "GTC",
+      "is_reduce_only": false,
+      "is_quote_quantity": false,
+      "filled_qty": "10",
+      "init_id": "63d3c7f9-94fb-4a22-ba24-be774b65d827",
+      "ts_init": 1748576700000000000,
+      "ts_last": 1748576700000000000,
+      "commissions": [
+        "20.00 INR"
+      ],
+      "venue_order_id": "XNSE-1-1",
+      "emulation_trigger": null,
+      "contingency_type": null,
+      "order_list_id": null,
+      "linked_order_ids": null,
+      "parent_order_id": null,
+      "exec_algorithm_id": null,
+      "exec_algorithm_params": null,
+      "exec_spawn_id": null,
+      "tags": null,
+      "account_id": "XNSE-001",
+      "slippage": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "liquidity_side": "TAKER",
+      "last_trade_id": "T-41eac6afaf0fd8f3-433",
+      "avg_px": "954.39"
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "side": "SELL",
+      "type": "MARKET",
+      "quantity": "10",
+      "status": "FILLED",
+      "time_in_force": "GTC",
+      "is_reduce_only": false,
+      "is_quote_quantity": false,
+      "filled_qty": "10",
+      "init_id": "4f83bd0e-ffa8-448b-a85b-f2a3571f9f07",
+      "ts_init": 1755488700000000000,
+      "ts_last": 1755488700000000000,
+      "commissions": [
+        "20.00 INR"
+      ],
+      "venue_order_id": "XNSE-1-2",
+      "emulation_trigger": null,
+      "contingency_type": null,
+      "order_list_id": null,
+      "linked_order_ids": null,
+      "parent_order_id": null,
+      "exec_algorithm_id": null,
+      "exec_algorithm_params": null,
+      "exec_spawn_id": null,
+      "tags": null,
+      "account_id": "XNSE-001",
+      "slippage": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "liquidity_side": "TAKER",
+      "last_trade_id": "T-f2bce1044f833188-658",
+      "avg_px": "1028.35"
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "side": "BUY",
+      "type": "MARKET",
+      "quantity": "10",
+      "status": "FILLED",
+      "time_in_force": "GTC",
+      "is_reduce_only": false,
+      "is_quote_quantity": false,
+      "filled_qty": "10",
+      "init_id": "5fc23023-7e44-4b2c-ad33-07459c338b15",
+      "ts_init": 1759895100000000000,
+      "ts_last": 1759895100000000000,
+      "commissions": [
+        "20.00 INR"
+      ],
+      "venue_order_id": "XNSE-1-3",
+      "emulation_trigger": null,
+      "contingency_type": null,
+      "order_list_id": null,
+      "linked_order_ids": null,
+      "parent_order_id": null,
+      "exec_algorithm_id": null,
+      "exec_algorithm_params": null,
+      "exec_spawn_id": null,
+      "tags": null,
+      "account_id": "XNSE-001",
+      "slippage": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "liquidity_side": "TAKER",
+      "last_trade_id": "T-28839dba6ee125fb-807",
+      "avg_px": "1068.57"
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "side": "SELL",
+      "type": "MARKET",
+      "quantity": "10",
+      "status": "FILLED",
+      "time_in_force": "GTC",
+      "is_reduce_only": false,
+      "is_quote_quantity": false,
+      "filled_qty": "10",
+      "init_id": "cfe2d78d-2339-4a45-b5c2-9dcf254ad379",
+      "ts_init": 1765943100000000000,
+      "ts_last": 1765943100000000000,
+      "commissions": [
+        "20.00 INR"
+      ],
+      "venue_order_id": "XNSE-1-4",
+      "emulation_trigger": null,
+      "contingency_type": null,
+      "order_list_id": null,
+      "linked_order_ids": null,
+      "parent_order_id": null,
+      "exec_algorithm_id": null,
+      "exec_algorithm_params": null,
+      "exec_spawn_id": null,
+      "tags": null,
+      "account_id": "XNSE-001",
+      "slippage": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "liquidity_side": "TAKER",
+      "last_trade_id": "T-9a8d174dcfb2b578-1008",
+      "avg_px": "1089.77"
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "side": "BUY",
+      "type": "MARKET",
+      "quantity": "10",
+      "status": "FILLED",
+      "time_in_force": "GTC",
+      "is_reduce_only": false,
+      "is_quote_quantity": false,
+      "filled_qty": "10",
+      "init_id": "bff4a463-74c4-4758-9195-3abc8ec8d805",
+      "ts_init": 1769744700000000000,
+      "ts_last": 1769744700000000000,
+      "commissions": [
+        "20.00 INR"
+      ],
+      "venue_order_id": "XNSE-1-5",
+      "emulation_trigger": null,
+      "contingency_type": null,
+      "order_list_id": null,
+      "linked_order_ids": null,
+      "parent_order_id": null,
+      "exec_algorithm_id": null,
+      "exec_algorithm_params": null,
+      "exec_spawn_id": null,
+      "tags": null,
+      "account_id": "XNSE-001",
+      "slippage": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "liquidity_side": "TAKER",
+      "last_trade_id": "T-946817cfbae7fce4-1137",
+      "avg_px": "1152.12"
+    }
+  ],
+  "fills": [
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "venue_order_id": "XNSE-1-1",
+      "account_id": "XNSE-001",
+      "trade_id": "T-41eac6afaf0fd8f3-433",
+      "order_side": "BUY",
+      "order_type": "MARKET",
+      "last_qty": "10",
+      "last_px": "954.39",
+      "currency": "INR",
+      "liquidity_side": "TAKER",
+      "event_id": "14212de9-84c8-43f4-b66b-a27af581abc7",
+      "ts_event": "2025-05-30T03:45:00.000Z",
+      "ts_init": "2025-05-30T03:45:00.000Z",
+      "reconciliation": false,
+      "info": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "commission": "20.00 INR",
+      "causation_id": null
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "venue_order_id": "XNSE-1-2",
+      "account_id": "XNSE-001",
+      "trade_id": "T-f2bce1044f833188-658",
+      "order_side": "SELL",
+      "order_type": "MARKET",
+      "last_qty": "10",
+      "last_px": "1028.35",
+      "currency": "INR",
+      "liquidity_side": "TAKER",
+      "event_id": "f31fd3dc-9483-46aa-9033-6f8e9b9a07c8",
+      "ts_event": "2025-08-18T03:45:00.000Z",
+      "ts_init": "2025-08-18T03:45:00.000Z",
+      "reconciliation": false,
+      "info": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "commission": "20.00 INR",
+      "causation_id": null
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "venue_order_id": "XNSE-1-3",
+      "account_id": "XNSE-001",
+      "trade_id": "T-28839dba6ee125fb-807",
+      "order_side": "BUY",
+      "order_type": "MARKET",
+      "last_qty": "10",
+      "last_px": "1068.57",
+      "currency": "INR",
+      "liquidity_side": "TAKER",
+      "event_id": "12586c52-929d-48dd-8c89-842176e20364",
+      "ts_event": "2025-10-08T03:45:00.000Z",
+      "ts_init": "2025-10-08T03:45:00.000Z",
+      "reconciliation": false,
+      "info": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "commission": "20.00 INR",
+      "causation_id": null
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "venue_order_id": "XNSE-1-4",
+      "account_id": "XNSE-001",
+      "trade_id": "T-9a8d174dcfb2b578-1008",
+      "order_side": "SELL",
+      "order_type": "MARKET",
+      "last_qty": "10",
+      "last_px": "1089.77",
+      "currency": "INR",
+      "liquidity_side": "TAKER",
+      "event_id": "a0123a5c-734a-43e5-8172-005750a2a866",
+      "ts_event": "2025-12-17T03:45:00.000Z",
+      "ts_init": "2025-12-17T03:45:00.000Z",
+      "reconciliation": false,
+      "info": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "commission": "20.00 INR",
+      "causation_id": null
+    },
+    {
+      "trader_id": "ALPHA-SIM-2B",
+      "strategy_id": "ALPHA-SMA-CROSS",
+      "instrument_id": "RELIANCE.XNSE",
+      "venue_order_id": "XNSE-1-5",
+      "account_id": "XNSE-001",
+      "trade_id": "T-946817cfbae7fce4-1137",
+      "order_side": "BUY",
+      "order_type": "MARKET",
+      "last_qty": "10",
+      "last_px": "1152.12",
+      "currency": "INR",
+      "liquidity_side": "TAKER",
+      "event_id": "6309ec79-2153-449d-97b2-b95e1184cf7c",
+      "ts_event": "2026-01-30T03:45:00.000Z",
+      "ts_init": "2026-01-30T03:45:00.000Z",
+      "reconciliation": false,
+      "info": null,
+      "position_id": "RELIANCE.XNSE-ALPHA-SMA-CROSS",
+      "commission": "20.00 INR",
+      "causation_id": null
+    }
+  ],
+  "equity_curve": [
+    {
+      "ts": "2025-01-01T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-01T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-02T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-03T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-06T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-07T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-08T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-09T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-10T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-13T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-14T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-15T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-16T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-17T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-20T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-21T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-22T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-23T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-24T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-27T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-28T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-29T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-30T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-01-31T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-03T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-04T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-05T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-06T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-07T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-10T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-11T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-12T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-13T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-14T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-17T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-18T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-19T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-20T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-21T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-24T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-25T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-26T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-27T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-02-28T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-03T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-04T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-05T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-06T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-07T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-10T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-11T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-12T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-13T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-14T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-17T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-18T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-19T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-20T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-21T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-24T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-25T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-26T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-27T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-28T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-03-31T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-01T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-02T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-03T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-04T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-07T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-08T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-09T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-10T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-11T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-14T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-15T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-16T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-17T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-18T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-21T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-22T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-23T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-24T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-25T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-28T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-29T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-04-30T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-01T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-02T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-05T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-06T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-07T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-08T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-09T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-12T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-13T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-14T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-15T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-16T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-19T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-20T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-21T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-22T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-23T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-26T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-27T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-28T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-29T09:15:00+05:30",
+      "equity": 100000
+    },
+    {
+      "ts": "2025-05-30T09:15:00+05:30",
+      "equity": 99980
+    },
+    {
+      "ts": "2025-06-02T09:15:00+05:30",
+      "equity": 100093.1
+    },
+    {
+      "ts": "2025-06-03T09:15:00+05:30",
+      "equity": 100004.9
+    },
+    {
+      "ts": "2025-06-04T09:15:00+05:30",
+      "equity": 100014.5
+    },
+    {
+      "ts": "2025-06-05T09:15:00+05:30",
+      "equity": 100087.5
+    },
+    {
+      "ts": "2025-06-06T09:15:00+05:30",
+      "equity": 100145
+    },
+    {
+      "ts": "2025-06-09T09:15:00+05:30",
+      "equity": 100239.9
+    },
+    {
+      "ts": "2025-06-10T09:15:00+05:30",
+      "equity": 100291.8
+    },
+    {
+      "ts": "2025-06-11T09:15:00+05:30",
+      "equity": 100379.8
+    },
+    {
+      "ts": "2025-06-12T09:15:00+05:30",
+      "equity": 100402.2
+    },
+    {
+      "ts": "2025-06-13T09:15:00+05:30",
+      "equity": 100349.1
+    },
+    {
+      "ts": "2025-06-16T09:15:00+05:30",
+      "equity": 100474
+    },
+    {
+      "ts": "2025-06-17T09:15:00+05:30",
+      "equity": 100502.4
+    },
+    {
+      "ts": "2025-06-18T09:15:00+05:30",
+      "equity": 100429.4
+    },
+    {
+      "ts": "2025-06-19T09:15:00+05:30",
+      "equity": 100481.1
+    },
+    {
+      "ts": "2025-06-20T09:15:00+05:30",
+      "equity": 100568.5
+    },
+    {
+      "ts": "2025-06-23T09:15:00+05:30",
+      "equity": 100624.5
+    },
+    {
+      "ts": "2025-06-24T09:15:00+05:30",
+      "equity": 100625
+    },
+    {
+      "ts": "2025-06-25T09:15:00+05:30",
+      "equity": 100674.6
+    },
+    {
+      "ts": "2025-06-26T09:15:00+05:30",
+      "equity": 100682.8
+    },
+    {
+      "ts": "2025-06-27T09:15:00+05:30",
+      "equity": 100691.3
+    },
+    {
+      "ts": "2025-06-30T09:15:00+05:30",
+      "equity": 100774.9
+    },
+    {
+      "ts": "2025-07-01T09:15:00+05:30",
+      "equity": 100933.8
+    },
+    {
+      "ts": "2025-07-02T09:15:00+05:30",
+      "equity": 100958
+    },
+    {
+      "ts": "2025-07-03T09:15:00+05:30",
+      "equity": 101028.7
+    },
+    {
+      "ts": "2025-07-04T09:15:00+05:30",
+      "equity": 100944.5
+    },
+    {
+      "ts": "2025-07-07T09:15:00+05:30",
+      "equity": 100894.9
+    },
+    {
+      "ts": "2025-07-08T09:15:00+05:30",
+      "equity": 100959.7
+    },
+    {
+      "ts": "2025-07-09T09:15:00+05:30",
+      "equity": 101013.6
+    },
+    {
+      "ts": "2025-07-10T09:15:00+05:30",
+      "equity": 100963.4
+    },
+    {
+      "ts": "2025-07-11T09:15:00+05:30",
+      "equity": 101037.9
+    },
+    {
+      "ts": "2025-07-14T09:15:00+05:30",
+      "equity": 101046.4
+    },
+    {
+      "ts": "2025-07-15T09:15:00+05:30",
+      "equity": 101082.7
+    },
+    {
+      "ts": "2025-07-16T09:15:00+05:30",
+      "equity": 101033.2
+    },
+    {
+      "ts": "2025-07-17T09:15:00+05:30",
+      "equity": 100933.3
+    },
+    {
+      "ts": "2025-07-18T09:15:00+05:30",
+      "equity": 100842
+    },
+    {
+      "ts": "2025-07-21T09:15:00+05:30",
+      "equity": 100891.2
+    },
+    {
+      "ts": "2025-07-22T09:15:00+05:30",
+      "equity": 100791.3
+    },
+    {
+      "ts": "2025-07-23T09:15:00+05:30",
+      "equity": 100719.6
+    },
+    {
+      "ts": "2025-07-24T09:15:00+05:30",
+      "equity": 100779.3
+    },
+    {
+      "ts": "2025-07-25T09:15:00+05:30",
+      "equity": 100765
+    },
+    {
+      "ts": "2025-07-28T09:15:00+05:30",
+      "equity": 100807.9
+    },
+    {
+      "ts": "2025-07-29T09:15:00+05:30",
+      "equity": 100693.5
+    },
+    {
+      "ts": "2025-07-30T09:15:00+05:30",
+      "equity": 100793
+    },
+    {
+      "ts": "2025-07-31T09:15:00+05:30",
+      "equity": 100877.2
+    },
+    {
+      "ts": "2025-08-01T09:15:00+05:30",
+      "equity": 100854.7
+    },
+    {
+      "ts": "2025-08-04T09:15:00+05:30",
+      "equity": 100909.7
+    },
+    {
+      "ts": "2025-08-05T09:15:00+05:30",
+      "equity": 100784
+    },
+    {
+      "ts": "2025-08-06T09:15:00+05:30",
+      "equity": 100720.1
+    },
+    {
+      "ts": "2025-08-07T09:15:00+05:30",
+      "equity": 100729.9
+    },
+    {
+      "ts": "2025-08-08T09:15:00+05:30",
+      "equity": 100647.3
+    },
+    {
+      "ts": "2025-08-11T09:15:00+05:30",
+      "equity": 100678.9
+    },
+    {
+      "ts": "2025-08-12T09:15:00+05:30",
+      "equity": 100680.2
+    },
+    {
+      "ts": "2025-08-13T09:15:00+05:30",
+      "equity": 100691
+    },
+    {
+      "ts": "2025-08-14T09:15:00+05:30",
+      "equity": 100578.9
+    },
+    {
+      "ts": "2025-08-15T09:15:00+05:30",
+      "equity": 100633.7
+    },
+    {
+      "ts": "2025-08-18T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-19T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-20T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-21T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-22T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-25T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-26T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-27T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-28T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-08-29T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-01T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-02T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-03T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-04T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-05T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-08T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-09T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-10T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-11T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-12T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-15T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-16T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-17T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-18T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-19T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-22T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-23T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-24T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-25T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-26T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-29T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-09-30T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-10-01T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-10-02T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-10-03T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-10-06T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-10-07T09:15:00+05:30",
+      "equity": 100699.6
+    },
+    {
+      "ts": "2025-10-08T09:15:00+05:30",
+      "equity": 100679.6
+    },
+    {
+      "ts": "2025-10-09T09:15:00+05:30",
+      "equity": 100677.2
+    },
+    {
+      "ts": "2025-10-10T09:15:00+05:30",
+      "equity": 100676.1
+    },
+    {
+      "ts": "2025-10-13T09:15:00+05:30",
+      "equity": 100812.1
+    },
+    {
+      "ts": "2025-10-14T09:15:00+05:30",
+      "equity": 100760.7
+    },
+    {
+      "ts": "2025-10-15T09:15:00+05:30",
+      "equity": 100916.5
+    },
+    {
+      "ts": "2025-10-16T09:15:00+05:30",
+      "equity": 101025.8
+    },
+    {
+      "ts": "2025-10-17T09:15:00+05:30",
+      "equity": 101072.4
+    },
+    {
+      "ts": "2025-10-20T09:15:00+05:30",
+      "equity": 101027.5
+    },
+    {
+      "ts": "2025-10-21T09:15:00+05:30",
+      "equity": 100983.1
+    },
+    {
+      "ts": "2025-10-22T09:15:00+05:30",
+      "equity": 100891.9
+    },
+    {
+      "ts": "2025-10-23T09:15:00+05:30",
+      "equity": 101030.6
+    },
+    {
+      "ts": "2025-10-24T09:15:00+05:30",
+      "equity": 101161.4
+    },
+    {
+      "ts": "2025-10-27T09:15:00+05:30",
+      "equity": 101164.4
+    },
+    {
+      "ts": "2025-10-28T09:15:00+05:30",
+      "equity": 101285.1
+    },
+    {
+      "ts": "2025-10-29T09:15:00+05:30",
+      "equity": 101197.3
+    },
+    {
+      "ts": "2025-10-30T09:15:00+05:30",
+      "equity": 101272.9
+    },
+    {
+      "ts": "2025-10-31T09:15:00+05:30",
+      "equity": 101204.9
+    },
+    {
+      "ts": "2025-11-03T09:15:00+05:30",
+      "equity": 101315.9
+    },
+    {
+      "ts": "2025-11-04T09:15:00+05:30",
+      "equity": 101455.5
+    },
+    {
+      "ts": "2025-11-05T09:15:00+05:30",
+      "equity": 101391.9
+    },
+    {
+      "ts": "2025-11-06T09:15:00+05:30",
+      "equity": 101360.8
+    },
+    {
+      "ts": "2025-11-07T09:15:00+05:30",
+      "equity": 101292.6
+    },
+    {
+      "ts": "2025-11-10T09:15:00+05:30",
+      "equity": 101288.4
+    },
+    {
+      "ts": "2025-11-11T09:15:00+05:30",
+      "equity": 101457.2
+    },
+    {
+      "ts": "2025-11-12T09:15:00+05:30",
+      "equity": 101375.5
+    },
+    {
+      "ts": "2025-11-13T09:15:00+05:30",
+      "equity": 101482.5
+    },
+    {
+      "ts": "2025-11-14T09:15:00+05:30",
+      "equity": 101549.5
+    },
+    {
+      "ts": "2025-11-17T09:15:00+05:30",
+      "equity": 101585.9
+    },
+    {
+      "ts": "2025-11-18T09:15:00+05:30",
+      "equity": 101580.9
+    },
+    {
+      "ts": "2025-11-19T09:15:00+05:30",
+      "equity": 101419.9
+    },
+    {
+      "ts": "2025-11-20T09:15:00+05:30",
+      "equity": 101476.1
+    },
+    {
+      "ts": "2025-11-21T09:15:00+05:30",
+      "equity": 101318.3
+    },
+    {
+      "ts": "2025-11-24T09:15:00+05:30",
+      "equity": 101335
+    },
+    {
+      "ts": "2025-11-25T09:15:00+05:30",
+      "equity": 101207.9
+    },
+    {
+      "ts": "2025-11-26T09:15:00+05:30",
+      "equity": 101053.5
+    },
+    {
+      "ts": "2025-11-27T09:15:00+05:30",
+      "equity": 101128.1
+    },
+    {
+      "ts": "2025-11-28T09:15:00+05:30",
+      "equity": 101110
+    },
+    {
+      "ts": "2025-12-01T09:15:00+05:30",
+      "equity": 101162.3
+    },
+    {
+      "ts": "2025-12-02T09:15:00+05:30",
+      "equity": 101150.3
+    },
+    {
+      "ts": "2025-12-03T09:15:00+05:30",
+      "equity": 101135.2
+    },
+    {
+      "ts": "2025-12-04T09:15:00+05:30",
+      "equity": 101107.1
+    },
+    {
+      "ts": "2025-12-05T09:15:00+05:30",
+      "equity": 101058.2
+    },
+    {
+      "ts": "2025-12-08T09:15:00+05:30",
+      "equity": 101142.5
+    },
+    {
+      "ts": "2025-12-09T09:15:00+05:30",
+      "equity": 101088.5
+    },
+    {
+      "ts": "2025-12-10T09:15:00+05:30",
+      "equity": 101117
+    },
+    {
+      "ts": "2025-12-11T09:15:00+05:30",
+      "equity": 101140.4
+    },
+    {
+      "ts": "2025-12-12T09:15:00+05:30",
+      "equity": 101037
+    },
+    {
+      "ts": "2025-12-15T09:15:00+05:30",
+      "equity": 101139.2
+    },
+    {
+      "ts": "2025-12-16T09:15:00+05:30",
+      "equity": 101053.1
+    },
+    {
+      "ts": "2025-12-17T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-18T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-19T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-22T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-23T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-24T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-25T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-26T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-29T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-30T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2025-12-31T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-01T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-02T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-05T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-06T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-07T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-08T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-09T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-12T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-13T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-14T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-15T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-16T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-19T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-20T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-21T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-22T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-23T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-26T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-27T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-28T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-29T09:15:00+05:30",
+      "equity": 100871.6
+    },
+    {
+      "ts": "2026-01-30T09:15:00+05:30",
+      "equity": 100851.6
+    },
+    {
+      "ts": "2026-02-02T09:15:00+05:30",
+      "equity": 100781.7
+    },
+    {
+      "ts": "2026-02-03T09:15:00+05:30",
+      "equity": 100683.7
+    },
+    {
+      "ts": "2026-02-04T09:15:00+05:30",
+      "equity": 100584.7
+    },
+    {
+      "ts": "2026-02-05T09:15:00+05:30",
+      "equity": 100740
+    },
+    {
+      "ts": "2026-02-06T09:15:00+05:30",
+      "equity": 100852.1
+    },
+    {
+      "ts": "2026-02-09T09:15:00+05:30",
+      "equity": 101003.6
+    },
+    {
+      "ts": "2026-02-10T09:15:00+05:30",
+      "equity": 100930.9
+    },
+    {
+      "ts": "2026-02-11T09:15:00+05:30",
+      "equity": 100920.5
+    },
+    {
+      "ts": "2026-02-12T09:15:00+05:30",
+      "equity": 100868.6
+    },
+    {
+      "ts": "2026-02-13T09:15:00+05:30",
+      "equity": 100878.4
+    },
+    {
+      "ts": "2026-02-16T09:15:00+05:30",
+      "equity": 101041
+    },
+    {
+      "ts": "2026-02-17T09:15:00+05:30",
+      "equity": 101104.2
+    },
+    {
+      "ts": "2026-02-18T09:15:00+05:30",
+      "equity": 101099.8
+    },
+    {
+      "ts": "2026-02-19T09:15:00+05:30",
+      "equity": 101205.1
+    },
+    {
+      "ts": "2026-02-20T09:15:00+05:30",
+      "equity": 101207.2
+    },
+    {
+      "ts": "2026-02-23T09:15:00+05:30",
+      "equity": 101146.6
+    },
+    {
+      "ts": "2026-02-24T09:15:00+05:30",
+      "equity": 101112.7
+    }
+  ],
+  "execution_errors": [],
+  "data_quality_warnings": [
+    "open position present at end of simulation"
+  ],
+  "raw_refs": {
+    "result_file": "job_compare-nautilus-001_result.json",
+    "buy_notional": 31750.8,
+    "sell_notional": 21181.2,
+    "summary": {
+      "orders.total": "5",
+      "account.XNSE.base_currency": "INR",
+      "account.XNSE.event_count": "6",
+      "iterations": "300",
+      "positions.snapshots": "2",
+      "account.XNSE.id": "XNSE-001",
+      "orders.inflight": "0",
+      "positions.open": "1",
+      "venues.total": "1",
+      "orders.closed": "5",
+      "total_events": "10",
+      "orders.open": "0",
+      "account.XNSE.balance.INR.locked": "0.00 INR",
+      "account.XNSE.balance.INR.free": "89330.40 INR",
+      "account.XNSE.type": "CASH",
+      "positions.closed": "0",
+      "positions.total_with_snapshots": "3",
+      "positions.total": "1",
+      "account.XNSE.balance.INR.total": "89330.40 INR",
+      "orders.emulated": "0"
+    }
+  },
+  "classification_label": "SIMULATION — NOT LIVE TRADING"
+}

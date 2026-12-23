@@ -1,0 +1,1078 @@
+{
+  "count": 93,
+  "verbsTotal": 137,
+  "byGuard": {
+    "ownerGuard": 75,
+    "PUBLIC": 17,
+    "mcpAuthorized": 1
+  },
+  "routes": [
+    {
+      "path": "/api/approvals",
+      "file": "src/app/api/approvals/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/audit",
+      "file": "src/app/api/audit/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/auth/login",
+      "file": "src/app/api/auth/login/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/auth/logout",
+      "file": "src/app/api/auth/logout/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/auth/password",
+      "file": "src/app/api/auth/password/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/auth/session",
+      "file": "src/app/api/auth/session/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/auth/setup",
+      "file": "src/app/api/auth/setup/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/backtest",
+      "file": "src/app/api/backtest/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/budget",
+      "file": "src/app/api/budget/route.ts",
+      "verbs": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/ceo/chat",
+      "file": "src/app/api/ceo/chat/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/ceo/messages",
+      "file": "src/app/api/ceo/messages/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/committee/[id]",
+      "file": "src/app/api/committee/[id]/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/committee",
+      "file": "src/app/api/committee/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/committee/run",
+      "file": "src/app/api/committee/run/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/decision/checklist",
+      "file": "src/app/api/decision/checklist/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/decision/evaluate",
+      "file": "src/app/api/decision/evaluate/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": true
+    },
+    {
+      "path": "/api/decision/sizing",
+      "file": "src/app/api/decision/sizing/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/departments",
+      "file": "src/app/api/departments/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/events",
+      "file": "src/app/api/events/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/fno/analyze",
+      "file": "src/app/api/fno/analyze/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/fno",
+      "file": "src/app/api/fno/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/health",
+      "file": "src/app/api/health/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/instruments/[symbol]",
+      "file": "src/app/api/instruments/[symbol]/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/instruments",
+      "file": "src/app/api/instruments/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/kronos",
+      "file": "src/app/api/kronos/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/leaderboard",
+      "file": "src/app/api/leaderboard/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/learning/experiences/[id]",
+      "file": "src/app/api/learning/experiences/[id]/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/learning/experiences",
+      "file": "src/app/api/learning/experiences/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/learning/lessons/[id]",
+      "file": "src/app/api/learning/lessons/[id]/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/learning/lessons",
+      "file": "src/app/api/learning/lessons/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/learning/retrieve",
+      "file": "src/app/api/learning/retrieve/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/learning",
+      "file": "src/app/api/learning/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/ledger",
+      "file": "src/app/api/ledger/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/activity",
+      "file": "src/app/api/market-data/activity/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/calendar",
+      "file": "src/app/api/market-data/calendar/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/connections",
+      "file": "src/app/api/market-data/connections/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/consume",
+      "file": "src/app/api/market-data/consume/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/discovery",
+      "file": "src/app/api/market-data/discovery/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/fno",
+      "file": "src/app/api/market-data/fno/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/history",
+      "file": "src/app/api/market-data/history/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/overview",
+      "file": "src/app/api/market-data/overview/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/quality",
+      "file": "src/app/api/market-data/quality/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/quotes",
+      "file": "src/app/api/market-data/quotes/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market-data/sources",
+      "file": "src/app/api/market-data/sources/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market/monitor",
+      "file": "src/app/api/market/monitor/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "PUBLIC",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/market/timeframes",
+      "file": "src/app/api/market/timeframes/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/mcp/market-data",
+      "file": "src/app/api/mcp/market-data/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "mcpAuthorized",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/models",
+      "file": "src/app/api/models/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/noticeboard",
+      "file": "src/app/api/noticeboard/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/agent/[id]",
+      "file": "src/app/api/office/agent/[id]/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/assignments",
+      "file": "src/app/api/office/assignments/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/finance",
+      "file": "src/app/api/office/finance/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/knowledge",
+      "file": "src/app/api/office/knowledge/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/reports",
+      "file": "src/app/api/office/reports/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/state",
+      "file": "src/app/api/office/state/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/office/stream",
+      "file": "src/app/api/office/stream/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/accounts",
+      "file": "src/app/api/paper/accounts/route.ts",
+      "verbs": [
+        "DELETE",
+        "GET",
+        "PATCH",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/forensics",
+      "file": "src/app/api/paper/forensics/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/journal",
+      "file": "src/app/api/paper/journal/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/orders/process",
+      "file": "src/app/api/paper/orders/process/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/orders",
+      "file": "src/app/api/paper/orders/route.ts",
+      "verbs": [
+        "DELETE",
+        "GET",
+        "PATCH",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/portfolio",
+      "file": "src/app/api/paper/portfolio/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/positions",
+      "file": "src/app/api/paper/positions/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/reconcile",
+      "file": "src/app/api/paper/reconcile/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/paper/risk-monitor",
+      "file": "src/app/api/paper/risk-monitor/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/providers",
+      "file": "src/app/api/providers/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/recommendations/[id]/approve",
+      "file": "src/app/api/recommendations/[id]/approve/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/recommendations/[id]/reject",
+      "file": "src/app/api/recommendations/[id]/reject/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/recommendations",
+      "file": "src/app/api/recommendations/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/regime",
+      "file": "src/app/api/regime/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/review",
+      "file": "src/app/api/review/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/risk/alerts",
+      "file": "src/app/api/risk/alerts/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/risk/config",
+      "file": "src/app/api/risk/config/route.ts",
+      "verbs": [
+        "PUT"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/risk/evaluate",
+      "file": "src/app/api/risk/evaluate/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/risk/exposure",
+      "file": "src/app/api/risk/exposure/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/risk/kill",
+      "file": "src/app/api/risk/kill/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/risk",
+      "file": "src/app/api/risk/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api",
+      "file": "src/app/api/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "PUBLIC",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/scan",
+      "file": "src/app/api/scan/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/scheduler",
+      "file": "src/app/api/scheduler/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/settings",
+      "file": "src/app/api/settings/route.ts",
+      "verbs": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/skills",
+      "file": "src/app/api/skills/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/strategies",
+      "file": "src/app/api/strategies/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/telegram",
+      "file": "src/app/api/telegram/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/trades/events",
+      "file": "src/app/api/trades/events/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/trades/manage",
+      "file": "src/app/api/trades/manage/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/trades",
+      "file": "src/app/api/trades/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/trades/stop",
+      "file": "src/app/api/trades/stop/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": true
+    },
+    {
+      "path": "/api/workflows/[id]/retry",
+      "file": "src/app/api/workflows/[id]/retry/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/workflows/[id]",
+      "file": "src/app/api/workflows/[id]/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/workflows/reconcile",
+      "file": "src/app/api/workflows/reconcile/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/workflows",
+      "file": "src/app/api/workflows/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "ownerGuard",
+      "kind": "READ",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    },
+    {
+      "path": "/api/workflows/test-sleep",
+      "file": "src/app/api/workflows/test-sleep/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "ownerGuard",
+      "kind": "MUTATION",
+      "zodValidated": false,
+      "readsAuthHeader": false
+    }
+  ]
+}

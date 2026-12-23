@@ -1,0 +1,30 @@
+{
+  "console_errors": [
+    "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=cl-IDXjWBmHSBmf2c9MRx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+    "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=cl-IDXjWBmHSBmf2c9MRx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+    "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=cl-IDXjWBmHSBmf2c9MRx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE",
+    "WebSocket connection to 'ws://127.0.0.1:3000/_next/hmr?id=cl-IDXjWBmHSBmf2c9MRx' failed: Error during WebSocket handshake: net::ERR_INVALID_HTTP_RESPONSE"
+  ],
+  "page_errors": [],
+  "failed_requests": [
+    "http://127.0.0.1:3000/ net::ERR_ABORTED"
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:3000/\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "title": "Owner sign-in \u2014 Project Alpha",
+      "bodyChars": 317
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "title": "",
+      "bodyChars": 5048
+    }
+  ]
+}

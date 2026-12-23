@@ -1,0 +1,176 @@
+{
+  "candidates": [
+    {
+      "accepted": false,
+      "charges_total": 596.69,
+      "id": "sma_cross_v1",
+      "intent": "trend-following baseline",
+      "metrics": {
+        "benchmark_return_pct": -8.47,
+        "excess_vs_benchmark_pct": 8.325,
+        "max_drawdown_pct": 8.43,
+        "n_trades": 3,
+        "net_return_pct": -0.145,
+        "profit_factor": 0.861,
+        "sharpe": 0.023,
+        "win_rate_pct": 33.33
+      },
+      "params": {
+        "fast": 10,
+        "slow": 30
+      },
+      "rejection_reason": "3 trades < 20; net -0.14% <= 0.0%; profit factor 0.861 < 1.0",
+      "score": null,
+      "slippage_total": 730.0,
+      "status": "OK",
+      "strategy": "SMA_CROSS",
+      "version": "1.0.0"
+    },
+    {
+      "accepted": true,
+      "charges_total": 4495.81,
+      "id": "rsi_reversion_v1",
+      "intent": "mean-reversion",
+      "metrics": {
+        "benchmark_return_pct": -8.47,
+        "excess_vs_benchmark_pct": 12.056,
+        "max_drawdown_pct": 9.77,
+        "n_trades": 75,
+        "net_return_pct": 3.586,
+        "profit_factor": 1.134,
+        "sharpe": 0.228,
+        "win_rate_pct": 30.67
+      },
+      "params": {
+        "buy_below": 40,
+        "exit_above": 55
+      },
+      "rejection_reason": null,
+      "score": -1.299,
+      "slippage_total": 5382.95,
+      "status": "OK",
+      "strategy": "RSI_REVERSION",
+      "version": "1.0.0"
+    },
+    {
+      "accepted": false,
+      "charges_total": 85.39,
+      "id": "supertrend_v1",
+      "intent": "volatility trend",
+      "metrics": {
+        "benchmark_return_pct": -8.47,
+        "excess_vs_benchmark_pct": 13.773,
+        "max_drawdown_pct": 20.74,
+        "n_trades": 1,
+        "net_return_pct": 5.303,
+        "profit_factor": null,
+        "sharpe": 0.147,
+        "win_rate_pct": 100.0
+      },
+      "params": {},
+      "rejection_reason": "1 trades < 20",
+      "score": null,
+      "slippage_total": 94.22,
+      "status": "OK",
+      "strategy": "SUPERTREND",
+      "version": "1.0.0"
+    },
+    {
+      "accepted": false,
+      "charges_total": 2176.09,
+      "id": "breakout20_v1",
+      "intent": "momentum breakout",
+      "metrics": {
+        "benchmark_return_pct": -8.47,
+        "excess_vs_benchmark_pct": 3.944,
+        "max_drawdown_pct": 11.78,
+        "n_trades": 42,
+        "net_return_pct": -4.526,
+        "profit_factor": 0.723,
+        "sharpe": -0.257,
+        "win_rate_pct": 21.43
+      },
+      "params": {
+        "n": 10
+      },
+      "rejection_reason": "net -4.53% <= 0.0%; profit factor 0.723 < 1.0",
+      "score": null,
+      "slippage_total": 2637.08,
+      "status": "OK",
+      "strategy": "BREAKOUT_20",
+      "version": "1.0.0"
+    },
+    {
+      "accepted": false,
+      "charges_total": 631.97,
+      "id": "sma_noise_v0",
+      "intent": "DELIBERATELY POOR (noise churn)",
+      "metrics": {
+        "benchmark_return_pct": -8.47,
+        "excess_vs_benchmark_pct": 9.292,
+        "max_drawdown_pct": 9.84,
+        "n_trades": 6,
+        "net_return_pct": 0.822,
+        "profit_factor": 1.317,
+        "sharpe": 0.059,
+        "win_rate_pct": 16.67
+      },
+      "params": {
+        "fast": 2,
+        "slow": 3
+      },
+      "rejection_reason": "6 trades < 20",
+      "score": null,
+      "slippage_total": 778.86,
+      "status": "OK",
+      "strategy": "SMA_CROSS",
+      "version": "0.0.1"
+    }
+  ],
+  "criteria": {
+    "MAX_DRAWDOWN_PCT": 40.0,
+    "MIN_NET_RETURN_PCT": 0.0,
+    "MIN_PROFIT_FACTOR": 1.0,
+    "MIN_TRADES": 20
+  },
+  "dataset": {
+    "bars": 4000,
+    "label": "SYNTHETIC",
+    "note": "Deterministic synthetic OHLCV; proves execution, not alpha.",
+    "seed": 20261206
+  },
+  "ok": true,
+  "ran_at": "2026-12-06T21:31:33.028340+00:00",
+  "ranking": [
+    {
+      "id": "rsi_reversion_v1",
+      "net_return_pct": 3.586,
+      "score": -1.299
+    }
+  ],
+  "rejected": [
+    {
+      "id": "sma_cross_v1",
+      "reason": "3 trades < 20; net -0.14% <= 0.0%; profit factor 0.861 < 1.0"
+    },
+    {
+      "id": "supertrend_v1",
+      "reason": "1 trades < 20"
+    },
+    {
+      "id": "breakout20_v1",
+      "reason": "net -4.53% <= 0.0%; profit factor 0.723 < 1.0"
+    },
+    {
+      "id": "sma_noise_v0",
+      "reason": "6 trades < 20"
+    }
+  ],
+  "tournament_can_reject": true,
+  "winner": {
+    "decision": "PROMOTED_TO_RESEARCH_CANDIDATE",
+    "id": "rsi_reversion_v1",
+    "note": "Research candidate only \u2014 NOT approved for trading.",
+    "strategy": "RSI_REVERSION"
+  }
+}

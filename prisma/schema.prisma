@@ -1,0 +1,2647 @@
+// Project Alpha — Prisma schema (SQLite v1)
+// Single-writer rule: only the Next.js server (Prisma) writes; the Python engine is stateless compute.
+// JSON-shaped fields are stored as String (*Json) for SQLite portability.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── Market data ───────────────────────────
+
+model Instrument {
+  id           String     @id @default(cuid())
+  symbol       String     @unique // e.g. RELIANCE, NIFTY50
+  name         String
+  exchange     String // NSE | BSE
+  segment      String // EQ | INDEX
+  sector       String
+  lotSize      Int        @default(1)
+  yahooSymbol  String? // RELIANCE.NS (unofficial source mapping)
+  isIndex      Boolean    @default(false)
+  isActive     Boolean    @default(true)
+  // Canonical instrument master fields (audit §6.3) — additive, nullable.
+  isin         String? // ISIN where available
+  exchangeToken String? // exchange instrument token
+  tickSize     Float? // minimum price increment
+  productType  String   @default("EQ") // EQ | FUT | OPT | INDEX
+  underlyingSymbol String? // for derivatives
+  expiry       DateTime? // contract expiry (derivatives)
+  strike       Float? // strike (options)
+  optionType   String? // CE | PE
+  tradingStatus String  @default("ACTIVE") // ACTIVE | SUSPENDED | DELISTED
+  aliases      InstrumentAlias[]
+  // Fundamentals (seeded, mock-labeled in v1)
+  peRatio      Float?
+  pbRatio      Float?
+  roe          Float?
+  debtEquity   Float?
+  epsGrowthPct Float?
+  mcapCr       Float?
+  divYieldPct  Float?
+  week52High   Float?
+  week52Low    Float?
+  hasFno       Boolean    @default(false)
+  bars         PriceBar[]
+  news         NewsItem[]
+  orders       PaperOrder[]
+  positions    PaperPosition[] // account-scoped (audit §7.2)
+  recommendations Recommendation[]
+
+  @@index([sector])
+}
+
+/// Historical symbol identity changes (audit §6.3): a symbol may be renamed or
+/// reissued; point-in-time resolution must map the identifier that was valid on
+/// a given date to the canonical instrument.
+model InstrumentAlias {
+  id           String     @id @default(cuid())
+  instrumentId String
+  alias        String // the identifier as it appeared on the source/exchange
+  validFrom    DateTime
+  validTo      DateTime? // null = still valid
+  source       String? // which provider used this alias
+  note         String?
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+
+  @@unique([instrumentId, alias, validFrom])
+  @@index([alias])
+}
+
+model PriceBar {
+  id           String     @id @default(cuid())
+  instrumentId String
+  timeframe    String // 1d | 1h | 5m
+  ts           DateTime
+  open         Float
+  high         Float
+  low          Float
+  close        Float
+  volume       Float
+  source       String // MOCK | YAHOO | KITE | ANGEL | UPSTOX
+  fetchedAt    DateTime   @default(now())
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+
+  @@unique([instrumentId, timeframe, ts])
+  @@index([instrumentId, timeframe])
+}
+
+model NewsItem {
+  id           String     @id @default(cuid())
+  instrumentId String?
+  headline     String
+  summary      String?
+  source       String
+  sourceType   String // MOCK | RSS | BROKER
+  url          String?
+  publishedAt  DateTime
+  sentiment    Float // -1..1
+  reliability  Float // 0..1
+  topicsJson   String     @default("[]")
+  instrument   Instrument? @relation(fields: [instrumentId], references: [id])
+
+  @@index([publishedAt])
+}
+
+model EconomicEvent {
+  id                 String   @id @default(cuid())
+  title              String
+  category           String // RBI_POLICY | INFLATION | GDP | BUDGET | EARNINGS | EXPIRY | GLOBAL | REGULATORY
+  eventDate          DateTime
+  impact             String // HIGH | MEDIUM | LOW
+  affectedSectorsJson String @default("[]")
+  gapRiskNote        String?
+  sourceLabel        String   @default("MOCK")
+  createdAt          DateTime @default(now())
+
+  @@index([eventDate])
+}
+
+// ─────────────────────────── Committee ───────────────────────────
+
+model CommitteeSession {
+  id              String   @id @default(cuid())
+  symbol          String?
+  scope           String   @default("SINGLE") // SINGLE | SCAN_TOP
+  status          String   @default("RUNNING") // RUNNING | COMPLETE | FAILED
+  mode            String   @default("LLM") // LLM | FALLBACK
+  decision        String? // BUY | SELL | HOLD | NO_TRADE
+  recommendationId String?
+  llmCalls        Int      @default(0)
+  durationMs      Int?
+  error           String?
+  configJson      String   @default("{}")
+  // Office v2 — meeting metadata (nullable, backfill-safe)
+  meetingType     String? // MORNING_BRIEFING | STOCK_REVIEW | FNO_STRATEGY | BULL_VS_BEAR | RISK_APPROVAL | EMERGENCY | EOD_REVIEW | PREP_REVIEW
+  title           String?
+  triggeredBy     String? @default("USER") // USER | CEO (scheduler) | DIAGNOSTIC
+  startedAt       DateTime @default(now())
+  finishedAt      DateTime?
+  messages        CommitteeMessage[]
+
+  @@index([startedAt])
+}
+
+model CommitteeMessage {
+  id           String   @id @default(cuid())
+  sessionId    String
+  seq          Int
+  agentRole    String // MARKET_ANALYST, TECHNICAL_ANALYST, ... MASTER, RED_TEAM
+  agentName    String
+  phase        String // ANALYSIS | DEBATE | RISK | AUDIT | DECISION
+  roundNo      Int      @default(0)
+  content      String
+  verdict      String? // BULLISH | BEARISH | NEUTRAL | SUPPORT | CHALLENGE | VETO | ALLOWED | BLOCKED
+  confidence   Float?
+  evidenceJson String   @default("{}")
+  createdAt    DateTime @default(now())
+  session      CommitteeSession @relation(fields: [sessionId], references: [id])
+
+  @@unique([sessionId, seq]) // a transcript turn can never be duplicated
+  @@index([sessionId, seq])
+}
+
+model Recommendation {
+  id              String    @id @default(cuid())
+  sessionId       String?
+  instrumentId    String
+  payloadJson     String // full spec §10 structured JSON
+  recommendation  String // BUY | SELL | HOLD | NO_TRADE
+  strategy        String?
+  timeframe       String?
+  entryLow        Float?
+  entryHigh       Float?
+  stopLoss        Float?
+  target1         Float?
+  target2         Float?
+  riskReward      Float?
+  positionSize    Int?
+  maxLossEstimate Float?
+  confidenceScore Float?
+  dataTimestamp   DateTime?
+  status          String    @default("PROPOSED") // PROPOSED | APPROVED_PAPER | REJECTED_BY_USER | EXPIRED | RISK_BLOCKED
+  createdAt       DateTime  @default(now())
+  instrument      Instrument @relation(fields: [instrumentId], references: [id])
+  orders          PaperOrder[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+// ─────────────────────────── Agents / leaderboard ───────────────────────────
+
+model AgentProfile {
+  id          String   @id @default(cuid())
+  role        String   @unique
+  name        String
+  description String
+  weight      Float    @default(1)
+  enabled     Boolean  @default(true)
+  statsJson   String   @default("{}")
+  updatedAt   DateTime @updatedAt
+}
+
+model AgentPrediction {
+  id           String    @id @default(cuid())
+  agentRole    String
+  instrumentId String
+  sessionId    String?
+  direction    String // UP | DOWN | FLAT
+  confidence   Float // 0..1
+  horizonDays  Int       @default(5)
+  refPrice     Float
+  resolveAfter DateTime
+  resolvedAt   DateTime?
+  outcome      String? // HIT | MISS | FLAT_OK
+  actualReturn Float?
+  madeAt       DateTime  @default(now())
+}
+
+// ─────────────────────────── Paper trading ───────────────────────────
+
+// Paper accounts (upgrade §9): the owner can maintain several virtual
+// accounts; legacy rows (accountId=null) belong to the default account.
+model PaperAccount {
+  id             String   @id @default(cuid())
+  name           String
+  initialCapital Float
+  currency       String   @default("INR")
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(false) // the account the UI currently operates
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model PaperOrder {
+  id                String    @id @default(cuid())
+  instrumentId      String
+  accountId         String? // null → default paper account (legacy rows)
+  recommendationId  String?
+  side              String // BUY | SELL
+  qty               Int
+  orderType         String    @default("MARKET") // MARKET | LIMIT | SL | SL_M | TARGET | TRAILING_SL
+  limitPrice        Float?
+  triggerPrice      Float? // SL / SL_M / TARGET trigger
+  stopLossPrice     Float? // protective stop carried with the entry
+  targetPrice       Float?
+  trailConfigJson   String? // {"kind":"FIXED_PCT|ATR|SWING|BREAK_EVEN","value":..,"side":"LONG|SHORT"}
+  product           String    @default("INTRADAY") // INTRADAY | DELIVERY
+  validity          String    @default("DAY") // DAY | GTC
+  expiresAt         DateTime?
+  status            String    @default("PENDING_APPROVAL") // PENDING_APPROVAL | OPEN | PARTIAL | FILLED | REJECTED | CANCELLED | EXPIRED
+  statusHistoryJson String    @default("[]") // full lifecycle record
+  source            String    @default("RECOMMENDATION") // RECOMMENDATION | MANUAL | RISK_EXIT
+  requestedBy       String    @default("USER")
+  idemKey           String?   @unique
+  refPrice          Float?
+  refPriceSource    String    @default("MOCK")
+  fillPrice         Float?
+  filledQty         Int       @default(0)
+  slippageRs        Float?
+  chargesJson       String?
+  riskPlanJson      String? // documented risk plan attached to every proposed trade
+  notes             String?
+  placedAt          DateTime  @default(now())
+  approvedAt        DateTime?
+  modifiedAt        DateTime?
+  filledAt          DateTime?
+  instrument        Instrument @relation(fields: [instrumentId], references: [id])
+  recommendation    Recommendation? @relation(fields: [recommendationId], references: [id])
+
+  @@index([status])
+  @@index([placedAt])
+  @@index([accountId])
+}
+
+model PaperPosition {
+  id                 String   @id @default(cuid())
+  instrumentId       String
+  accountKey         String   @default("DEFAULT") // normalized account scope (audit §7.2): accountId ?? "DEFAULT"
+  accountId          String? // null → default paper account (legacy rows)
+  netQty             Int // >0 long, <0 short
+  avgPrice           Float
+  stopLoss           Float?
+  stopLossKind       String   @default("FIXED") // FIXED | ATR | SWING | TRAILING_PCT | BREAK_EVEN
+  trailConfigJson    String? // trailing config for the monitor/engine
+  trailStateJson     String? // {"highest":..,"lowest":..,"current_stop":..,"be_armed":..}
+  targetsJson        String? // [{"no":1,"price":..,"qtyPct":50,"hitAt":null}, ...]
+  riskPlanJson       String? // documented plan from the committee/risk engine
+  lastTriggerCheckAt DateTime?
+  realizedPnl        Float    @default(0)
+  openedAt           DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  instrument         Instrument @relation(fields: [instrumentId], references: [id])
+
+  @@unique([accountKey, instrumentId])
+  @@index([accountId])
+}
+
+model PaperTrade {
+  id               String   @id @default(cuid())
+  orderId          String?
+  accountId        String? // null → default paper account (legacy rows)
+  instrumentId     String
+  side             String // LONG | SHORT (direction of the closed trade)
+  qty              Int
+  entryPrice       Float
+  exitPrice        Float
+  pnl              Float // net of charges
+  charges          Float
+  slippageRs       Float    @default(0)
+  entryAt          DateTime
+  exitAt           DateTime @default(now())
+  exitReason       String // TARGET | STOP | MANUAL | TIME | TRAILING_STOP | GAP_STOP | RULE_EXIT | END_OF_TEST
+  partialNo        Int      @default(1) // which partial exit of the position
+  strategy         String?
+  thesisJson       String?
+  forensicsJson    String?
+  recommendationId String?
+
+  @@index([exitAt])
+}
+
+model BacktestRun {
+  id           String   @id @default(cuid())
+  strategy     String
+  symbol       String
+  paramsJson   String   @default("{}")
+  configJson   String   @default("{}")
+  dataSource   String   @default("MOCK") // MOCK | TEJHQ | YAHOO_HIST (label honesty)
+  trainJson    String   @default("{}")
+  testJson     String   @default("{}")
+  foldsJson    String   @default("[]")
+  equityJson   String   @default("[]")
+  monthlyJson  String   @default("{}")
+  chargesTotal Float    @default(0)
+  slippageRs   Float    @default(0)
+  buyHoldPct   Float?
+  verdict      String? // EDGE | NO_EDGE | OWNER_REVIEW
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model PortfolioSnapshot {
+  id              String   @id @default(cuid())
+  ts              DateTime @default(now())
+  dayLabel        String // YYYY-MM-DD (IST trading day)
+  cash            Float
+  marketValue     Float
+  totalValue      Float
+  dayPnl          Float
+  unrealizedPnl   Float
+  realizedToDate  Float
+  exposureJson    String   @default("{}")
+
+  @@index([dayLabel])
+}
+
+// ─────────────────────────── Risk ───────────────────────────
+
+model RiskConfig {
+  id                        String   @id @default("default")
+  capital                   Float    @default(1000000) // ₹10,00,000 virtual
+  maxRiskPerTradePct        Float    @default(0.5)
+  dailyLossLimitPct         Float    @default(1.5)
+  weeklyDdLimitPct          Float    @default(6)
+  maxSingleStockPct         Float    @default(10)
+  maxSectorPct              Float    @default(25)
+  maxOpenPositions          Int      @default(8)
+  maxDailyOrders            Int      @default(10)
+  consecutiveLossDaysHalt   Int      @default(3)
+  consecutiveLossTradesHalt Int      @default(5) // per-trade losing-streak entry halt
+  maxAdvParticipationPct    Float    @default(1) // order size ≤ 1% of ADV when volume data exists
+  maxCorrelatedPositions    Int      @default(3) // same-sector correlation cap
+  maxAtrEntryPct            Float    @default(8) // ATR% volatility gate for new entries
+  gapEventBlock             Boolean  @default(true) // block entries inside high-impact event window
+  minRiskReward             Float    @default(1.2)
+  eventBlockHoursBefore     Int      @default(4)
+  tradingEnabled            Boolean  @default(true)
+  killSwitch                Boolean  @default(false)
+  killSwitchReason          String?
+  killSwitchAt              DateTime?
+  leverageEnabled           Boolean  @default(false) // never true in v1; no code path allows it
+  updatedAt                 DateTime @updatedAt
+}
+
+model RiskEvent {
+  id          String   @id @default(cuid())
+  ts          DateTime @default(now())
+  type        String // LIMIT_BREACH | AUTO_HALT | KILL_ENGAGED | KILL_LIFTED | VETO | HALT_CLEARED
+  severity    String   @default("INFO") // INFO | WARNING | CRITICAL
+  message     String
+  detailsJson String   @default("{}")
+
+  @@index([ts])
+}
+
+// ─────────────────────────── System ───────────────────────────
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  ts          DateTime @default(now())
+  actor       String // USER | SYSTEM | AGENT:<ROLE>
+  action      String
+  entity      String
+  entityId    String?
+  summary     String
+  detailsJson String   @default("{}")
+
+  @@index([ts])
+}
+
+/// Transactional outbox (audit §7.1): notification events are written in the
+/// same transaction as the financial change and published only after commit.
+model OutboxEvent {
+  id           String   @id @default(cuid())
+  kind         String // PAPER_FILL | RISK_TRIGGER | ...
+  dedupeKey    String   @unique
+  payloadJson  String
+  status       String   @default("PENDING") // PENDING | PUBLISHED | FAILED
+  createdAt    DateTime @default(now())
+  publishedAt  DateTime?
+  attempts     Int      @default(0)
+  lastError    String?
+
+  @@index([status, createdAt])
+}
+
+model DataProviderStatus {
+  id            String    @id @default(cuid())
+  provider      String    @unique // MOCK | YAHOO | KITE | ANGEL | UPSTOX
+  mode          String // SIMULATED | UNOFFICIAL | LIVE
+  status        String    @default("UP") // UP | DEGRADED | DOWN | DISABLED
+  lastSuccessAt DateTime?
+  lastErrorAt   DateTime?
+  lastError     String?
+  latencyMs     Int?
+  notes         String?
+  updatedAt     DateTime  @updatedAt
+}
+
+model ScanRun {
+  id           String   @id @default(cuid())
+  ts           DateTime @default(now())
+  universeSize Int
+  paramsJson   String   @default("{}")
+  resultsJson  String   @default("[]")
+  status       String   @default("COMPLETE")
+  durationMs   Int?
+
+  @@index([ts])
+}
+
+model ModelRun {
+  id               String   @id @default(cuid())
+  model            String // LOGREG | RANDOM_FOREST | GBM | BASELINE_MAJORITY
+  instrumentSymbol String?
+  trainedAt        DateTime @default(now())
+  horizonDays      Int      @default(5)
+  samples          Int
+  metricsJson      String
+  featuresJson     String   @default("[]")
+  status           String   @default("COMPLETE") // COMPLETE | FAILED
+  notes            String?
+
+  @@index([trainedAt])
+}
+
+model StrategyRecord {
+  id          String    @id @default(cuid())
+  name        String
+  kind        String // SMA_CROSS | MOMENTUM | ... (tournament scaffold)
+  paramsJson  String    @default("{}")
+  metricsJson String?
+  status      String    @default("PENDING") // PENDING | CHAMPION | CHALLENGER | RETIRED
+  validatedAt DateTime?
+  notes       String?
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────── AI Office (v2 — autonomous company) ───────────────────────────
+
+model OfficeTask {
+  id          String    @id @default(cuid())
+  agentRole   String // MARKET_ANALYST | NEWS_ANALYST | ... | KRONOS_SPECIALIST | MASTER_MANAGER
+  kind        String // CONNECTIVITY | MONITOR | SCAN | FORECAST | BRIEFING | COMMITTEE | REVIEW | NEWS | TELEGRAM
+  title       String
+  status      String    @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  detailJson  String    @default("{}")
+  sessionId   String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([startedAt])
+  @@index([agentRole, startedAt])
+}
+
+model NoticeboardPost {
+  id          String   @id @default(cuid())
+  kind        String // CEO_MESSAGE | EVENTS | RESEARCH | RECOMMENDATION | ANNOUNCEMENT | PERFORMANCE | ALERT
+  title       String
+  body        String
+  payloadJson String   @default("{}")
+  source      String   @default("SYSTEM") // CEO | SCHEDULER | RISK | SYSTEM | RED_TEAM
+  dataLabel   String   @default("SIMULATED") // SIMULATED | UNOFFICIAL | MIXED | N/A
+  pinned      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([kind])
+}
+
+model TelegramConfig {
+  id          String   @id @default("singleton")
+  botToken    String? // server-side only; never returned raw to the client
+  chatId      String?
+  botUsername String?
+  enabled     Boolean  @default(false)
+  quietStartH Int      @default(23) // IST hours
+  quietEndH   Int      @default(8)
+  minGapMin   Int      @default(30)
+  // ── Alpha 3.0: two-way channel + authenticated approvals ──
+  ownerUserId String? // REQUIRED for inbound: only this Telegram user id may talk to the CEO / decide approvals
+  pollEnabled Boolean  @default(false) // inbound long-poll worker switch
+  lastUpdateId Int     @default(0) // getUpdates offset (replay protection)
+  approvalTtlMin Int  @default(15) // approval expiry window
+  updatedAt   DateTime @updatedAt
+}
+
+model TelegramDelivery {
+  id        String   @id @default(cuid())
+  chatId    String
+  kind      String // BRIEFING | ALERT | RECOMMENDATION | EOD | TEST
+  text      String
+  status    String // SENT | FAILED | SKIPPED_QUIET | NOT_CONFIGURED
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model KronosForecastRow {
+  id           String   @id @default(cuid())
+  symbol       String
+  backend      String // KRONOS_MINI | STATISTICAL
+  modelVersion String
+  horizon      Int
+  forecastJson String
+  inputStart   DateTime
+  inputEnd     DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([symbol, createdAt])
+}
+
+model SchedulerState {
+  id               String    @id @default("singleton")
+  lastBriefingAt   DateTime?
+  lastMonitorAt    DateTime?
+  lastEodAt        DateTime?
+  lastNewsCheckAt  DateTime?
+  committeeRunsDay String? // IST day key
+  committeeRuns    Int       @default(0)
+  prepRunsDay      String?
+  prepRuns         Int       @default(0)
+  // ── Market Data Engineering department cycles ──
+  lastMdQuotesAt   DateTime? // latest quote-collection cycle (MCP-CM etc.)
+  lastMdEodSyncAt  DateTime? // latest EOD OHLCV sync (TejHQ → PriceBar)
+  lastMdSweepAt    DateTime? // latest provider source-sweep / discovery
+  mdEodSyncDay     String? // IST day key guard (one EOD sync/day)
+  mdSweepDay       String? // IST day key guard (one sweep/day)
+  // ── Investment Office v4 cycles ──
+  lastAssignmentsAt DateTime? // latest morning assignment plan (CEO → employees)
+  assignmentsDay   String? // IST day key guard (one plan/day)
+  lastDayEndAt     DateTime? // latest day-end reporting chain (employees → CEO → owner)
+  dayEndReportsDay String? // IST day key guard (one chain/day)
+  bootAt           DateTime  @default(now())
+  phase            String    @default("BOOT")
+  busy             Boolean   @default(false)
+  lastError        String?
+  updatedAt        DateTime  @updatedAt
+}
+
+// ─────────────────────────── Security (Stage 2) ───────────────────────────
+// Single-owner authentication. Sessions are stateless HMAC-signed cookies
+// (verified in middleware); only the password hash and the one-time bootstrap
+// token hash are persisted. No secrets are ever stored in plaintext.
+
+model Owner {
+  id           String   @id @default("singleton")
+  passwordHash String // scrypt: salt$hash, hex
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  loginCount   Int      @default(0)
+  lastLoginAt  DateTime?
+}
+
+model AuthEvent {
+  id        String   @id @default(cuid())
+  ts        DateTime @default(now())
+  kind      String // BOOTSTRAP_TOKEN_ISSUED | OWNER_BOOTSTRAPPED | LOGIN_OK | LOGIN_DENIED | LOGOUT | RATE_LIMITED | ORIGIN_REJECTED | PASSWORD_CHANGED | SESSION_REVOKED
+  detail    String
+  ip        String?
+
+  @@index([ts])
+}
+
+// ─────────────────────────── Owner login sessions ───────────────────────────
+// The browser cookie carries a 256-bit opaque token; this table stores only its
+// SHA-256, so a leaked database cannot be replayed as a session. Every session
+// has a sliding expiry plus a hard absolute cap, and can be revoked explicitly
+// (logout, password change). No bearer token is ever stored in plaintext.
+model AuthSession {
+  id                String    @id // sha256 hex of the raw cookie token
+  ownerKey          String    @default("singleton")
+  createdAt         DateTime  @default(now())
+  lastSeenAt        DateTime  @default(now())
+  expiresAt         DateTime // sliding: extended on activity, capped by absoluteExpiresAt
+  absoluteExpiresAt DateTime // hard cap regardless of activity
+  revokedAt         DateTime?
+  revokeReason      String? // LOGOUT | PASSWORD_CHANGE | ADMIN | EXPIRED
+  ip                String?
+  userAgent         String?
+
+  @@index([expiresAt])
+  @@index([ownerKey])
+}
+
+// ─────────────────────────── Durable workflows (Stage 3) ───────────────────────────
+// Every autonomous action runs as a workflow: checkpointed steps, persisted
+// outputs, retries with backoff, leases with heartbeats, dead-lettering and a
+// full event audit. A server restart never loses in-flight work — the boot
+// reconciler resumes or fails it explicitly. Idempotency keys prevent
+// duplicate decisions and repeated actions.
+
+model Workflow {
+  id             String   @id @default(cuid())
+  kind           String // COMMITTEE_DECISION | BRIEFING | EOD_REVIEW | MONITOR_CYCLE | NEWS_WATCH | OUTCOME_EVALUATION | TEST_SLEEP
+  status         String   @default("PENDING") // PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | DEAD_LETTERED
+  idemKey        String?  @unique // e.g. committee:RELIANCE:2026-11-11 — duplicate guard
+  inputJson      String   @default("{}")
+  currentStep    String?
+  stepsDone      Int      @default(0)
+  stepsTotal     Int      @default(0)
+  trigger        String   @default("USER") // USER | CEO | SCHEDULER | SYSTEM | TEST
+  sessionId      String? // linked CommitteeSession when the workflow is a meeting
+  attempt        Int      @default(0) // whole-workflow resume attempts
+  maxResumes     Int      @default(3)
+  error          String?
+  leaseOwner     String?
+  leaseExpiresAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  steps          WorkflowStep[]
+  events         WorkflowEvent[]
+
+  @@index([status, createdAt])
+  @@index([kind, createdAt])
+}
+
+model WorkflowStep {
+  id          String    @id @default(cuid())
+  workflowId  String
+  seq         Int
+  name        String // INIT | ANALYSTS | DEBATE | DRAFT | RISK_GATE | RED_TEAM | DECISION | PERSIST | ...
+  status      String    @default("PENDING") // PENDING | RUNNING | DONE | FAILED | SKIPPED
+  attempt     Int       @default(0)
+  maxAttempts Int       @default(3)
+  outputJson  String    @default("{}") // checkpoint: durable handoff to later steps
+  error       String?
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  workflow    Workflow  @relation(fields: [workflowId], references: [id])
+
+  @@unique([workflowId, seq])
+  @@index([workflowId, status])
+}
+
+model WorkflowEvent {
+  id          String   @id @default(cuid())
+  workflowId  String
+  ts          DateTime @default(now())
+  type        String // CREATED | STEP_STARTED | STEP_DONE | STEP_SKIPPED | STEP_FAILED | STEP_RETRIED | RESUMED | LEASE_RECLAIMED | COMPLETED | FAILED | CANCELLED | DEAD_LETTERED | DUPLICATE_BLOCKED
+  detail      String
+  payloadJson String   @default("{}")
+  workflow    Workflow @relation(fields: [workflowId], references: [id])
+
+  @@index([workflowId, ts])
+  @@index([ts])
+}
+
+model DeadLetter {
+  id          String    @id @default(cuid())
+  workflowId  String?
+  kind        String // WORKFLOW_EXHAUSTED | STEP_EXHAUSTED | MANUAL
+  refId       String // workflow id
+  reason      String
+  payloadJson String    @default("{}")
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+  resolution  String? // REQUEUED | DISCARDED | FIXED
+
+  @@index([createdAt])
+}
+
+model OfficeChat {
+  id          String   @id @default(cuid())
+  role        String // OWNER | CEO
+  text        String
+  contextJson String   @default("{}") // citations actually used
+  channel     String   @default("WEB") // WEB | TELEGRAM — one shared history
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ─────────────────────────── Alpha 3.0 — company organisation ───────────────────────────
+// Additive extension: 19 departments, skills intelligence, owner approvals,
+// budget management, manager↔CEO messaging, decision accountability ledger,
+// and two-way Telegram (inbound log + poll state). No existing model changed
+// destructively; all new tables are migration-friendly (no SQLite-only types).
+
+model Department {
+  id          String  @id // EXEC | MARKET_INTEL | DATA_ENG | ... (19 keys)
+  seq         Int     @unique
+  label       String
+  sign        String
+  managerRole String  @unique
+  blurb       String
+  room        String? // office scene grouping (visual only)
+}
+
+model SkillSourceRepo {
+  id             String    @id @default(cuid())
+  url            String    @unique
+  fullName       String // owner/name
+  description    String?
+  stars          Int       @default(0)
+  forks          Int       @default(0)
+  openIssues     Int       @default(0)
+  language       String?
+  licence        String?
+  topicsJson     String    @default("[]")
+  defaultBranch  String?
+  pushedAt       DateTime?
+  inspectedAt    DateTime  @default(now())
+  classification String    @default("CANDIDATE") // CANDIDATE | SKILL_LIBRARY | SOURCE_CODE | PACKAGE | DOCS | EXAMPLE | RESEARCH | REJECTED
+  initial        Boolean   @default(false) // one of the 15 initial targets
+  notes          String?
+  errorCount     Int       @default(0)
+  lastError      String?
+}
+
+model DiscoveryRun {
+  id                  String    @id @default(cuid())
+  startedAt          DateTime  @default(now())
+  finishedAt         DateTime?
+  status             String    @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  mode               String    @default("MANUAL") // INITIAL | SCHEDULED | MANUAL | SD_SCHEDULED | SD_MANUAL (SkillsDirectory cycles)
+  reposInspected     Int       @default(0)
+  newRepos           Int       @default(0)
+  skillsFound        Int       @default(0)
+  githubApiRemaining Int?
+  logJson            String    @default("[]")
+}
+
+// ───────────────── SkillsDirectory API quota ledger (Skills Lab) ─────────────────
+// The SkillsDirectory free plan documents 100 requests/day (reset midnight UTC).
+// Project Alpha enforces a stricter shared ceiling of 80/day for the WHOLE
+// system (20 reserved unused capacity). One row per UTC date is the single
+// authoritative ledger — every request by every employee is reserved through
+// it, so restarts and concurrent callers cannot bypass the counter.
+model SdQuotaDay {
+  date            String    @id // UTC date YYYY-MM-DD
+  used            Int       @default(0)
+  cacheHits       Int       @default(0)
+  errors          Int       @default(0)
+  rate429s        Int       @default(0)
+  pausedUntil     DateTime? // set on 429 or ceiling: no new requests until reset
+  byEndpointJson  String    @default("{}") // {"/api/v1/skills": 12, "/api/registry": 3}
+  byEmployeeJson  String    @default("{}") // {"SKILLS_DEV_MANAGER": 15}
+  byPurposeJson   String    @default("{}") // {"SEARCH_NEW": 12, "DETAILS": 4, "VERIFY": 2, "OPS": 1}
+  lastHeadersJson String    @default("{}") // last X-RateLimit-Remaining / X-RateLimit-Tier seen
+  updatedAt       DateTime  @updatedAt
+}
+
+// Response cache for SkillsDirectory GETs: an identical query answered from
+// cache consumes zero API quota (cacheHits recorded in SdQuotaDay instead).
+model SdCache {
+  key         String   @id // normalised method+path+query
+  endpoint    String
+  payloadJson String
+  cachedAt    DateTime @default(now())
+  expiresAt   DateTime
+  hits        Int      @default(0)
+
+  @@index([expiresAt])
+}
+
+model SkillRecord {
+  id                String    @id @default(cuid())
+  name              String
+  slug              String    @unique
+  sourceRepoId      String?
+  sourceUrl         String?
+  commitSha         String?
+  releaseTag        String?
+  category          String // taxonomy key, see lib/skills/taxonomy.ts
+  kind              String    @default("SOURCE_CODE") // INSTALLABLE_SKILL | SOURCE_CODE | PACKAGE | DOCS | EXAMPLE | RESEARCH
+  description        String
+  deptKeys          String    @default("[]") // JSON array of target departments
+  agentRoles        String    @default("[]") // JSON array of compatible agents
+  dependenciesJson  String    @default("[]")
+  licence           String?
+  status            String    @default("PENDING_EVALUATION") // INTEGRATED | TESTED_PENDING_APPROVAL | PENDING_EVALUATION | REJECTED | INCOMPATIBLE | DUPLICATE | DOC_ONLY
+  qualityScore      Float?
+  securityScore     Float?
+  sourceProvider    String    @default("GITHUB") // GITHUB | SKILLSDIRECTORY | SKILLS_SH | MANUAL — where the candidate came from
+  securityGrade     String?   // SkillsDirectory scan grade A-F (Pro field; usually null on free tier)
+  gateStatus        String?   // security-gate verdict: ELIGIBLE_FOR_REVIEW | MANUAL_REVIEW_REQUIRED | REJECT_DEFAULT | REJECT | UNVERIFIED_INSPECT_SOURCE
+  version           String    @default("v0")
+  deployedAt        DateTime?
+  rollbackVersion   String?
+  rejectReason      String?
+  discoveredAt      DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+model SkillEvaluation {
+  id           String   @id @default(cuid())
+  skillId      String
+  relevance    Int // 0..25
+  codeQuality  Int // 0..20
+  docs         Int // 0..15
+  testing      Int // 0..15
+  security     Int // 0..15
+  maintenance  Int // 0..10
+  total        Int
+  verdict      String // PROCEED | HOLD | REJECT
+  notes        String
+  findingsJson String   @default("{}") // automated-check evidence (never fabricated)
+  evaluator    String   @default("SKILLS_EVALUATION_AGENT")
+  createdAt    DateTime @default(now())
+
+  @@index([skillId])
+}
+
+model SkillAssignment {
+  id        String   @id @default(cuid())
+  skillId   String
+  agentRole String
+  deptKey   String
+  version   String
+  status    String   @default("PROPOSED") // PROPOSED | TRAINING | ACTIVE | RETIRED
+  shared    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([agentRole])
+}
+
+model TrainingProgram {
+  id            String    @id @default(cuid())
+  skillId       String
+  agentRole     String
+  gapId         String? // the SkillGap that motivated the training
+  status        String    @default("PENDING") // PENDING | PREPARING | RUNNING | PASSED | FAILED | CANCELLED
+  testCasesJson String    @default("[]")
+  resultsJson   String    @default("{}")
+  oldBenchmark  Float?
+  newBenchmark  Float?
+  startedAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  @@index([skillId])
+}
+
+model UpgradeProposal {
+  id                String   @id @default(cuid())
+  skillId           String
+  stage             String   @default("DISCOVERED") // DISCOVERED|EVALUATED|MAPPED|TRAINED|TESTED|BENCHMARKED|MANAGER_REVIEWED|CEO_RECOMMENDED|OWNER_APPROVAL|APPROVED|DEPLOYED|MONITORED|ROLLED_BACK|REJECTED
+  ceoBriefJson      String   @default("{}") // the 15-field plain-language owner brief
+  managerReviewJson String   @default("{}")
+  approvalId        String?  @unique
+  decidedAt         DateTime?
+  decision          String?  // APPROVED | REJECTED | DEFERRED | INFO_REQUESTED
+  decisionNote      String?
+  createdBy         String   @default("MASTER_MANAGER")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([skillId])
+}
+
+model SkillGap {
+  id         String    @id @default(cuid())
+  deptKey    String
+  agentRole  String?
+  capability String
+  severity   String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  status     String    @default("OPEN") // OPEN | TRAINING | CLOSED | WONT_FIX
+  evidence   String
+  createdAt  DateTime  @default(now())
+  closedAt   DateTime?
+
+  @@index([deptKey])
+}
+
+// ───────────────────── Workforce audit runs (Skills Lab) ─────────────────────
+// One row per scheduled/on-demand workforce audit. The unique dedupeKey makes
+// duplicate scheduled work structurally impossible (IST day / ISO week / month
+// / quarter buckets). summaryJson holds the registry snapshot for history and
+// rollback of registry-level changes.
+model WorkforceAuditRun {
+  id           String    @id @default(cuid())
+  kind         String // DAILY_HEALTH | WEEKLY_DISCOVERY | MONTHLY_AUDIT | QUARTERLY_REVIEW | ON_DEMAND
+  dedupeKey    String    @unique
+  status       String    @default("RUNNING") // RUNNING | COMPLETED | FAILED | SKIPPED
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  employees    Int       @default(0)
+  implemented  Int       @default(0)
+  partial      Int       @default(0)
+  missing      Int       @default(0)
+  blocked      Int       @default(0)
+  unverified   Int       @default(0)
+  promptOnly   Int       @default(0)
+  criticalGaps Int       @default(0)
+  notified     Boolean   @default(false)
+  error        String?
+  summaryJson  String    @default("{}")
+
+  @@index([kind, startedAt])
+}
+
+model OwnerApproval {
+  id           String    @id @default(cuid())
+  approvalId   String    @unique // short code, e.g. AP-3F9K2
+  kind         String // SKILL_UPGRADE | BUDGET_CHANGE | RISK_POLICY | TRAINING
+  refId        String // UpgradeProposal id / BudgetConfig version / etc.
+  title        String
+  summary      String
+  payloadJson  String    @default("{}")
+  telegramMsgId Int?
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED | INFO_REQUESTED | DEFERRED | EXPIRED
+  expiresAt    DateTime
+  decidedAt    DateTime?
+  decidedBy    String? // OWNER_TELEGRAM:<userId> | OWNER_WEB
+  decisionNote String?
+  createdAt    DateTime  @default(now())
+
+  @@index([status])
+}
+
+model ManagerMessage {
+  id            String   @id @default(cuid())
+  fromRole      String
+  toRole        String // MASTER_MANAGER (CEO) or a manager role
+  deptKey       String
+  taskId        String?
+  priority      String   @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  status        String   @default("SENT") // SENT | ACKNOWLEDGED | IN_PROGRESS | ANSWERED | REJECTED
+  correlationId String?
+  body          String
+  evidenceJson  String   @default("{}")
+  createdAt     DateTime @default(now())
+
+  @@index([toRole, status])
+  @@index([createdAt])
+}
+
+model CompanionBotConfig {
+  id            String   @id @default(cuid())
+  agent         String   // FYNN | OLLIE
+  botToken      String
+  chatId        String?
+  ownerUserId   String?
+  enabled       Boolean  @default(false)
+  lastUpdateId  Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([agent])
+}
+
+model PipelineRun {
+  id          String   @id @default(cuid())
+  kind        String   @default("RESEARCH_PIPELINE")
+  status      String   @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | DEAD_LETTERED
+  inputJson   String   @default("{}")
+  detailJson  String   @default("{}")
+  trigger     String   @default("SYSTEM")
+  workflowId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  stages PipelineStage[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PipelineStage {
+  id           String   @id @default(cuid())
+  runId        String
+  name         String
+  status       String   @default("PENDING") // PENDING | RUNNING | COMPLETED | FAILED | SKIPPED
+  detailJson   String   @default("{}")
+  error        String?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  createdAt    DateTime @default(now())
+
+  run PipelineRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([name])
+}
+
+model EvidenceRecord {
+  id          String   @id @default(cuid())
+  claim       String
+  source      String
+  sourceType  String   @default("INTERNAL") // INTERNAL | GITHUB | PAPER | DATASET | MARKET_DATA | BACKTEST
+  state       String   @default("UNVERIFIED") // VERIFIED | UNVERIFIED | CONFLICTING | STALE | REJECTED
+  detailJson  String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([state])
+  @@index([createdAt])
+}
+
+model StrategyRegistry {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  version          String   @default("1.0.0")
+  status           String   @default("DRAFT") // DRAFT | VALIDATING | APPROVED | DEPLOYED | RETIRED
+  eligibilityStatus String  @default("DISCOVERED") // DISCOVERED | SOURCE_VERIFIED | TECHNICALLY_VERIFIED | TESTING | VALIDATION_FAILED | ROBUSTNESS_APPROVED | OUT_OF_SAMPLE_APPROVED | PAPER_APPROVED | PAPER_VALIDATED | INDEPENDENTLY_APPROVED | LIVE_ELIGIBLE | LIVE_AUTHORIZED | SUSPENDED | REJECTED | RETIRED
+  logicJson        String   @default("{}")
+  provenance       String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([eligibilityStatus])
+}
+
+model IndicatorRegistry {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  version          String   @default("1.0.0")
+  status           String   @default("DRAFT")
+  eligibilityStatus String   @default("DISCOVERED")
+  formula          String   @default("")
+  provenance       String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([eligibilityStatus])
+}
+
+model AgentPermission {
+  id          String   @id @default(cuid())
+  agentRole   String
+  permission  String
+  granted     Boolean  @default(false)
+  grantedBy   String   @default("SYSTEM")
+  createdAt   DateTime @default(now())
+
+  @@unique([agentRole, permission])
+  @@index([agentRole])
+}
+
+model Suggestion {
+  id            String   @id @default(cuid())
+  category      String
+  title         String
+  problem       String
+  evidenceJson  String   @default("{}")
+  why           String
+  expectedBenefit String
+  risks         String
+  complexity    String   @default("MEDIUM")
+  resourceCost  String   @default("LOW")
+  dependencies  String   @default("[]")
+  validationCriteria String @default("")
+  confidence    Float    @default(0.5)
+  nextAction    String   @default("")
+  approval      String   @default("NONE")
+  status        String   @default("NEW") // NEW | UNDER_REVIEW | VERIFIED | APPROVED | REJECTED | EXPERIMENTING | VALIDATION_FAILED | IMPLEMENTED | MONITORING | ROLLED_BACK
+  source        String   @default("SYSTEM")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model DecisionRecord {
+  id                String   @id @default(cuid())
+  requestId         String
+  decisionType      String
+  selectedOption    String?
+  decision          String
+  confidenceScore   Float    @default(0)
+  evidenceJson      String   @default("{}")
+  reasoningSummary  String   @default("")
+  uncertainty       String   @default("")
+  missingInfo       String   @default("[]")
+  alternativesJson  String   @default("[]")
+  modelName         String   @default("none")
+  modelVersion      String   @default("none")
+  runtimeVersion    String   @default("adie-1")
+  processingTimeMs  Int      @default(0)
+  validationStatus  String   @default("UNVERIFIED")
+  outcomeJson       String   @default("{}")
+  createdAt         DateTime @default(now())
+
+  @@index([decisionType])
+  @@index([createdAt])
+}
+
+model DecisionModelConfig {
+  id          String   @id @default("singleton")
+  modelName   String   @default("rizzo-flow")
+  modelVersion String  @default("unknown")
+  storagePath String   @default("")
+  endpointUrl String   @default("")
+  enabled     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BudgetConfig {
+  id                      String   @id @default("singleton")
+  totalCapital            Float    @default(5000)
+  dailyDeployable          Float    @default(5000)
+  maxUtilisationPct       Float    @default(80)
+  maxDailyLoss            Float    @default(100)
+  maxRiskPerPosition      Float    @default(50)
+  maxConcurrentPositions  Int      @default(2)
+  sectorLimitsJson        String   @default("{}")
+  maxConcentrationPct     Float    @default(25)
+  allowedSegmentsJson     String   @default("[\"NSE_CASH\"]")
+  intradayTimeframe       String   @default("5m")
+  costBpsPerSide          Float    @default(5)
+  slippageBpsPerSide      Float    @default(8)
+  currency                String   @default("INR")
+  updatedBy               String   @default("OWNER_WEB")
+  updatedAt               DateTime @updatedAt
+}
+
+model BudgetDay {
+  id             String    @id // IST day key
+  deployed       Float     @default(0)
+  peakDeployed   Float     @default(0)
+  realisedPnl    Float     @default(0)
+  openRisk       Float     @default(0)
+  ordersPlaced   Int       @default(0)
+  rejections     Int       @default(0)
+  blockedJson    String    @default("[]") // rejected opportunity audit
+  reconciledAt   DateTime?
+  closedPnl      Float?
+  notes          String?
+}
+
+model DecisionLedger {
+  id                     String    @id @default(cuid())
+  recommendationId       String?
+  sessionRef             String?
+  decision               String
+  contributingDeptsJson  String    @default("[]")
+  supportingAgentsJson   String    @default("[]")
+  dataAvailableJson      String    @default("{}")
+  budgetAtDecisionJson   String    @default("{}")
+  riskAssessmentJson     String    @default("{}")
+  disagreementsJson      String    @default("[]")
+  ownerApprovalId        String?
+  expectedOutcome        String
+  actualOutcome          String?
+  performanceVsExpectation String?
+  calibrationJson        String    @default("{}")
+  lessonsLearned         String?
+  decidedAt              DateTime  @default(now())
+  evaluatedAt            DateTime?
+
+  @@index([decidedAt])
+}
+
+model TelegramInbound {
+  updateId     Int      @id
+  fromUserId  String
+  fromName    String
+  chatId      String
+  kind        String // MESSAGE | CALLBACK
+  text        String?
+  callbackData String?
+  routed      String? // intent / action id
+  handled     Boolean  @default(false)
+  response    String?
+  createdAt   DateTime @default(now())
+}
+
+// ─────────────────────────── Market Data Engineering department ───────────────────────────
+// Additive extension for the 8-agent Market Data Engineering department.
+// Provenance-first: every stored record carries source, timestamps, freshness
+// classification and validation status. Nothing enters the trusted stream
+// without passing the validation gate. No existing model changed.
+
+// Provider registry — the single source of truth for adapter metadata.
+model MarketDataSource {
+  id                   String   @id // NSE_MCP_CM | NSE_MCP_BH | TEJHQ | YAHOO | JUGAAD_DATA | NSEPYTHON | BSE_PUBLIC | TRUEDATA | GFDL | MARKET_DEPTH
+  name                 String
+  category             String // FREE_PUBLIC | FREE_DATASET | OPEN_SOURCE_LIB | PAID_VENDOR | RESTRICTED_ARCHIVE
+  adapterFile          String // src/lib/market-data/adapters/<file>
+  enabled              Boolean  @default(false)
+  authRequired         Boolean  @default(false)
+  authStatus           String   @default("NOT_REQUIRED") // NOT_REQUIRED | MISSING | CONFIGURED
+  isFree               Boolean  @default(true)
+  requiresOwnerApproval Boolean @default(false) // paid vendors / new credentials
+  coverageJson         String   @default("{}") // exchanges, segments, data types, historical depth
+  latencyClass         String   @default("NONE") // EOD | NEAR_REAL_TIME_DELAYED | DELAYED | INDICATIVE | NONE
+  rateLimitNote        String?
+  docsUrl              String?
+  integrationStatus    String   @default("PENDING") // OPERATIONAL | VERIFIED_RESTRICTED | INTERFACE_ONLY | CREDENTIALS_REQUIRED | BLOCKED_NETWORK | DISABLED_PENDING_REVIEW
+  licenceNote          String?
+  permissionCategory   String   @default("RESTRICTED") // INFORMATIONAL_ONLY | RESEARCH_EOD | UNOFFICIAL_DISPLAY | RESTRICTED | AUTHORISED_LIVE
+  permissionsJson      String   @default("{}") // explicit permitted purposes + contractual metadata (audit §6.1)
+  contractRef          String? // licence/contract reference for the recorded permissions
+  lastVerifiedAt       DateTime?
+  lastVerifyResult     String?
+  healthScore          Float    @default(0.5) // rolling 0..1 from feed events
+  notes                String?
+  sortOrder            Int      @default(0)
+  updatedAt            DateTime @updatedAt
+}
+
+// Latest validated quote snapshot per (exchange, symbol, source). History of
+// observations is preserved in MarketDataFeedEvent + provenanceJson.
+model MarketQuote {
+  id               String    @id @default(cuid())
+  exchange         String // NSE | BSE
+  symbol           String
+  instrumentType   String    @default("EQUITY") // EQUITY | INDEX | FUTURE | OPTION
+  name             String?
+  ltp              Float?
+  open             Float?
+  high             Float?
+  low              Float?
+  close            Float?
+  prevClose        Float?
+  volume           Float?
+  changePct        Float?
+  exchangeTs       DateTime? // exchange timestamp (stored UTC, displayed IST)
+  receivedTs       DateTime  @default(now())
+  sourceId         String
+  freshness        String    @default("UNAVAILABLE") // LIVE | DELAYED | INDICATIVE | HISTORICAL | STALE | UNAVAILABLE | CONFLICTED
+  isDelayed        Boolean   @default(true)
+  delaySeconds     Int?
+  validationStatus String    @default("PENDING") // VALID | PENDING | QUARANTINED | REJECTED
+  provenanceJson   String    @default("{}") // endpoint, request latency, raw digest, conflict refs
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([exchange, symbol, sourceId])
+  @@index([exchange, symbol])
+  @@index([sourceId])
+  @@index([updatedAt])
+}
+
+// Provenance ledger for ingestion batches (quotes, bars, chains, actions).
+model MarketDataIngest {
+  id            String    @id @default(cuid())
+  sourceId      String
+  kind          String // QUOTES | EOD_BARS | INTRADAY_BARS | OPTION_CHAIN | ACTIONS | CALENDAR | PROVIDER_META
+  exchange      String?
+  symbolsJson   String    @default("[]")
+  recordsIn     Int       @default(0)
+  recordsStored Int       @default(0)
+  quarantined   Int       @default(0)
+  status        String    @default("COMPLETE") // COMPLETE | PARTIAL | FAILED | SKIPPED
+  detailJson    String    @default("{}") // per-symbol results, errors
+  workflowId    String?
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+
+  @@index([startedAt])
+  @@index([sourceId, startedAt])
+}
+
+// Data-quality reports from the Data Validation Agent.
+model MarketDataQualityReport {
+  id             String   @id @default(cuid())
+  sourceId       String?
+  runTs          DateTime @default(now())
+  windowHours    Int      @default(24)
+  checked        Int      @default(0)
+  passed         Int      @default(0)
+  quarantined    Int      @default(0)
+  conflicts      Int      @default(0)
+  staleRecords   Int      @default(0)
+  missingUpdates Int      @default(0)
+  successRate    Float    @default(0)
+  failuresJson   String   @default("{}") // rule code → count
+  notes          String?
+
+  @@index([runTs])
+  @@index([sourceId, runTs])
+}
+
+// Quarantined records — failed critical validation, kept for inspection.
+model MarketDataQuarantine {
+  id         String    @id @default(cuid())
+  sourceId   String
+  exchange   String?
+  symbol     String?
+  dataType   String // QUOTE | CANDLE | OPTION_CHAIN | ACTION
+  reason     String // rule code: OHLC_VIOLATION | NEGATIVE_VOLUME | DUPLICATE_TS | BAD_TIMESTAMP | PRICE_OUT_OF_RANGE | STALE | CONFLICT
+  detail     String?
+  dataJson   String    @default("{}")
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  resolution String? // INSPECTED_IGNORED | CORRECTED | DISCARDED
+
+  @@index([createdAt])
+  @@index([sourceId, createdAt])
+}
+
+// Connection/API telemetry powering the API & Connection Monitor screen.
+model MarketDataFeedEvent {
+  id        String    @id @default(cuid())
+  sourceId  String
+  kind      String // REQUEST_OK | REQUEST_ERROR | RATE_LIMITED | TIMEOUT | RECONNECT | DISABLED_NOTICE | VALIDATION_REJECT | SESSION_STATUS
+  endpoint  String?
+  status    Int? // HTTP status
+  latencyMs Int?
+  detail    String?
+  createdAt DateTime  @default(now())
+
+  @@index([sourceId, createdAt])
+  @@index([createdAt])
+}
+
+// F&O contract store. Empty by default — no compliant free option-chain
+// source exists; the F&O monitor states this honestly. Test fixtures are
+// labelled TEST and never mixed with provider data.
+model FnoContract {
+  id            String    @id @default(cuid())
+  exchange      String    @default("NSE")
+  underlying    String // NIFTY | BANKNIFTY | FINNIFTY | RELIANCE ...
+  instrumentType String // FUT | CE | PE
+  expiry        DateTime
+  strike        Float?
+  lotSize       Int?
+  ltp           Float?
+  openInterest  Float?
+  oiChange      Float?
+  volume        Float?
+  impliedVol    Float?
+  greeksJson    String    @default("{}") // DERIVED-labelled Black-Scholes results + assumptions
+  sourceId      String // real provider id or TEST
+  isTest        Boolean   @default(false) // test-fixture marker — never displayed as market data
+  exchangeTs    DateTime?
+  receivedTs    DateTime  @default(now())
+  validationStatus String @default("PENDING")
+
+  @@index([underlying, expiry])
+  @@index([sourceId])
+}
+
+// Exchange trading calendar — holidays and special sessions. Seeded only with
+// dates verified from live probes; the owner can extend it via the API.
+model MarketHoliday {
+  id          String   @id // NSE:2026-11-10
+  exchange    String   @default("NSE")
+  date        String // YYYY-MM-DD (IST)
+  name        String
+  sessionType String   @default("CLOSED") // CLOSED | SPECIAL
+  open        String? // for SPECIAL sessions, IST "HH:MM"
+  close       String?
+  source      String   @default("VERIFIED_PROBE") // VERIFIED_PROBE | OWNER
+
+  @@unique([exchange, date])
+}
+
+// ─────────────────────────── Investment Office v4 — owner finance, assignments, reports, knowledge ───────────────────────────
+// Additive only. Single source of truth for the owner's REAL capital and
+// investment preferences (paper-trading balances are separate by design).
+// Every field is nullable until the owner confirms it — the office never
+// assumes a financial value that was not explicitly provided.
+
+model OwnerFinancialProfile {
+  id                    String    @id @default("singleton")
+  totalCapital          Float? // ₹ the owner actually intends to invest (real money, NOT paper balance)
+  allocatedCapital      Float     @default(0) // ₹ committed to open positions (paper positions valued at cost)
+  investmentHorizon     String? // SHORT_TERM | MEDIUM_TERM | LONG_TERM
+  riskTolerance         String? // CONSERVATIVE | MODERATE | AGGRESSIVE
+  preferredStyle        String? // free text, e.g. "large-cap swing, avoid F&O"
+  maxPortfolioExposurePct Float? // 0-100
+  targetReturnPct       Float? // per-annum target, %
+  maxDrawdownPct        Float? // acceptable drawdown, %
+  notes                 String?
+  confirmedAt           DateTime? // last explicit owner confirmation of the capital figure
+  confirmedVia          String? // WEB | TELEGRAM
+  lastAskedDayKey       String? // IST day of the last capital check-in question (prevents nagging)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+// History of every change to the owner's financial profile — who changed it,
+// from what, to what, and why. Append-only.
+model CapitalChangeLog {
+  id         String   @id @default(cuid())
+  field      String // e.g. totalCapital, riskTolerance
+  oldValue   String?
+  newValue   String?
+  reason     String?
+  changedVia String // WEB | TELEGRAM | CEO_CHECKIN
+  actor      String   @default("OWNER")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// A concrete piece of work assigned to a specific employee (agent) for a
+// specific IST day. Created by the morning assignment workflow; completed by
+// real execution records (committee sessions, scans, data-quality runs).
+model EmployeeAssignment {
+  id             String    @id @default(cuid())
+  agentRole      String // roster role, e.g. PRIYA (Research)
+  deptKey        String // MARKET_INTEL | QUANT_RESEARCH | RISK_MGMT | ...
+  taskKind       String // STOCK_ANALYSIS | INDEX_SCREENING | VOLATILITY | MOMENTUM | EXPOSURE_CHECK | DATA_QUALITY
+  symbol         String? // null for market-wide tasks
+  objective      String // human-readable objective
+  status         String    @default("PENDING") // PENDING | ACTIVE | COMPLETED | FAILED | SUPERSEDED
+  priority       String    @default("NORMAL") // LOW | NORMAL | HIGH
+  dayKey         String // IST YYYY-MM-DD — assignments are refreshed daily
+  startedAt      DateTime?
+  dueAt          DateTime?
+  lastActivityAt DateTime?
+  completedAt    DateTime?
+  findingsJson   String    @default("[]") // structured findings (evidence-labelled)
+  sourcesJson    String    @default("[]") // data sources actually used
+  sessionRef     String? // committee session id / workflow id that produced the result
+  outputRef      String? // noticeboard post / report id
+
+  @@unique([dayKey, agentRole, taskKind, symbol]) // SQLite treats NULLs as distinct — market-wide tasks also carry symbol:"ALL"
+  @@index([status, dayKey])
+  @@index([deptKey, dayKey])
+}
+
+// Day-end reporting chain: EMPLOYEE → DEPARTMENT → CEO_DAY_END, one row per
+// entity per IST day. Missing rows are computed as "Not submitted" — the
+// office never fabricates a report that was not produced.
+model ReportRecord {
+  id              String   @id @default(cuid())
+  kind            String // EMPLOYEE | DEPARTMENT | CEO_DAY_END
+  dayKey          String // IST YYYY-MM-DD
+  deptKey         String? // required for EMPLOYEE/DEPARTMENT
+  agentRole       String? // required for EMPLOYEE
+  title           String
+  body            String // markdown report body
+  summaryJson     String   @default("{}") // structured summary (counts, findings, risks)
+  dataSourcesJson String   @default("[]") // sources actually referenced
+  generatedVia    String   @default("LLM") // LLM | DETERMINISTIC
+  submittedAt     DateTime @default(now())
+
+  @@unique([kind, dayKey, deptKey, agentRole])
+  @@index([dayKey, kind])
+  @@index([deptKey, dayKey])
+}
+
+// CEO retrieval layer — chunked, source-attributed knowledge rows. A parallel
+// FTS5 virtual table (knowledge_fts, created at bootstrap) provides BM25
+// ranking; this table holds the stable chunk identity and metadata.
+model KnowledgeChunk {
+  id         String   @id @default(cuid())
+  refType    String // OFFICE_CHAT | NOTICEBOARD | MEETING_MESSAGE | RECOMMENDATION | MANAGER_MESSAGE | REPORT | FINANCE
+  refId      String // stable id of the source row
+  chunkNo    Int
+  contentHash String // sha1 of content — skip re-index when unchanged
+  content    String
+  deptKey    String?
+  visibility String   @default("OFFICE") // OWNER (private to owner+CEO) | OFFICE (shared)
+  dayKey     String // IST YYYY-MM-DD of the source row
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([refType, refId, chunkNo])
+  @@index([refType, refId])
+  @@index([dayKey])
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SENIOR TRADER DECISION ENGINE (trade_decision upgrade)
+// Every candidate trade carries a TradePlan (the full decision document with
+// evidence + checklist verdict); every lifecycle mutation appends a TradeEvent
+// (timeline: created → risk-approved → entry → stop updates → partials → exit);
+// every closed trade gets a TradeReview (independent post-trade analysis).
+// AI agents may WRITE proposals here but the deterministic risk gateway remains
+// the final authority — stop widenings and mandatory-exit overrides are refused
+// in code (see engine/alpha/trade_decision/stop_loss_engine.py R1–R8).
+// ─────────────────────────────────────────────────────────────────────────────
+
+model TradePlan {
+  id             String   @id @default(cuid())
+  instrumentId   String
+  accountId      String? // null → default paper account
+  orderId        String? // PaperOrder created from this plan (when executed)
+  recommendationId String?
+  symbol         String
+  strategy       String? // strategy name that produced the candidate
+  method         String? // entry method (BREAKOUT | PULLBACK | ...)
+  direction      String // LONG | SHORT
+  verdict        String // TRADE_CANDIDATE | NO_TRADE | REVIEW_REQUIRED
+  noTradeReason  String? // structured NO_TRADE reason code
+  noTradeDetail  String?
+  planJson       String // full decision document (entry zone, stop, targets, sizing, rr, liquidity, execution plan)
+  evidenceJson   String? // market context + setup evidence
+  checklistJson  String? // 20-question checklist result
+  entryPrice     Float? // preferred entry
+  stopPrice      Float? // authorized initial stop
+  target1        Float?
+  target2        Float?
+  target3        Float?
+  qty            Int? // sized quantity
+  riskAmount     Float? // planned max loss
+  rewardRisk     Float?
+  decidedBy      String   @default("SENIOR_TRADER") // USER | AGENT:<role> | SENIOR_TRADER
+  status         String   @default("PLANNED") // PLANNED | EXECUTED | EXPIRED | REJECTED | NO_TRADE
+  decidedAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([instrumentId, decidedAt])
+  @@index([status])
+  @@index([accountId])
+}
+
+model TradeEvent {
+  id         String   @id @default(cuid())
+  planId     String? // linked decision document
+  orderId    String? // linked PaperOrder lifecycle
+  positionRef String? // PaperPosition id when applicable
+  accountId  String?
+  instrumentId String
+  symbol     String
+  event      String // TRADE_CREATED | RISK_APPROVED | RISK_BLOCKED | ENTRY | STOP_UPDATE | PARTIAL_EXIT | TRAILING | FINAL_EXIT | REVIEW | NOTE
+  actor      String   @default("SYSTEM") // USER | SYSTEM | AGENT:<role>
+  oldValue   String? // JSON-encoded old value (price/stop/qty)
+  newValue   String? // JSON-encoded new value
+  reason     String? // human-readable cause
+  metadataJson String? // extra evidence (checklist summary, risk checks...)
+  ts         DateTime @default(now())
+
+  @@index([instrumentId, ts])
+  @@index([planId])
+  @@index([orderId])
+  @@index([accountId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SELF-LEARNING INTELLIGENCE (trade experience → ML → skills)
+// Four layers, one ledger:
+//   A. TradeExperience — immutable decision-time snapshot + execution +
+//      management + outcome + labels for EVERY reconciled closed trade
+//      (tradeId UNIQUE is the exactly-once guarantee). Corrections are
+//      append-only TradeExperienceEvent rows; snapshots are never rewritten.
+//   B. LearningDataset / LearningModel / LearningModelEvent — chronological,
+//      leak-checked research datasets and a champion/challenger registry.
+//   C. LearningLesson / TradingSkill / TradingSkillVersion — evidence-backed
+//      semantic memory and versioned procedural skills (proposal → approval).
+//   D. ResearchHypothesis / LearningExperiment — the scientific workflow with
+//      reproducible, single-variable experiments.
+// LearningRun is the stage-level idempotency ledger for the background
+// reviewer; the durable Workflow engine provides retry/lease/recovery.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model TradeExperience {
+  id             String   @id @default(cuid())
+  tradeId        String   @unique // PaperTrade.id — exactly-once learning
+  accountKey     String   @default("DEFAULT")
+  instrumentId   String
+  symbol         String
+  strategy       String?
+  setup          String?
+  direction      String // LONG | SHORT
+  regime         String?
+  entryAt        DateTime
+  exitAt         DateTime
+  status         String   @default("SAVED") // SAVED | LABELED | REVIEWED | DATASET | COMPLETE | FAILED
+  completeness   Float    @default(0) // 0..1 fraction of required evidence present
+  schemaVersion  String   @default("1.0")
+  preTradeJson   String   @default("{}") // immutable decision-time snapshot
+  executionJson  String   @default("{}") // orders, fills, slippage, costs
+  managementJson String   @default("{}") // stops, partials, MAE/MFE, thesis state
+  outcomeJson    String   @default("{}") // final P&L, R, exit reason, rules
+  labelsJson     String   @default("{}") // ML labels + process/outcome quadrant
+  reviewJson     String? // evidence-based learning review (15 questions)
+  reviewMode     String? // DETERMINISTIC | LLM | HYBRID
+  quadrant       String? // GOOD_PROCESS_PROFIT | GOOD_PROCESS_LOSS | POOR_PROCESS_PROFIT | POOR_PROCESS_LOSS
+  datasetVersion String? // fingerprint of the dataset that included this trade
+  pipelineRunId  String? // durable Workflow id
+  ingestedAt     DateTime @default(now())
+  reconciledAt   DateTime?
+  updatedAt      DateTime @updatedAt
+  events         TradeExperienceEvent[]
+
+  @@index([symbol, entryAt])
+  @@index([strategy, regime])
+  @@index([status])
+  @@index([accountKey, exitAt])
+}
+
+model TradeExperienceEvent {
+  id           String   @id @default(cuid())
+  experienceId String
+  ts           DateTime @default(now())
+  kind         String // CREATED | CORRECTION | LABEL | REVIEW | DATASET_ATTACHED | LESSON_LINK | NOTE
+  actor        String   @default("SYSTEM")
+  detail       String
+  payloadJson  String   @default("{}")
+  experience   TradeExperience @relation(fields: [experienceId], references: [id])
+
+  @@index([experienceId, ts])
+}
+
+model LearningLesson {
+  id                        String    @id @default(cuid())
+  lessonKey                 String    @unique // dedupe hash(scope+regime+statement)
+  title                     String
+  statement                 String
+  kind                      String    @default("SEMANTIC") // SEMANTIC (research finding) | PROCEDURAL (trade rule)
+  polarity                  String    @default("NEUTRAL") // POSITIVE | NEGATIVE | NEUTRAL — used for conflict detection
+  status                    String    @default("PROPOSED") // PROPOSED | VERIFIED | ACTIVE | UNDER_REVIEW | STALE | ARCHIVED
+  strategyScope             String?
+  regime                    String?
+  sourceTradeIdsJson        String    @default("[]")
+  contradictingTradeIdsJson String    @default("[]")
+  evidenceCount             Int       @default(0)
+  confidence                Float     @default(0)
+  limitations               String?
+  version                   Int       @default(1)
+  createdBy                 String    @default("TRADE_LEARNING_REVIEWER")
+  lastValidatedAt           DateTime?
+  revalidateAfter           DateTime?
+  archivedAt                DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([status])
+  @@index([strategyScope, regime])
+  @@index([kind, polarity])
+}
+
+model TradingSkill {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  purpose        String
+  category       String
+  status         String   @default("PROPOSED") // PROPOSED | ACTIVE | DEPRECATED
+  currentVersion Int      @default(1)
+  riskRelated    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  versions       TradingSkillVersion[]
+}
+
+model TradingSkillVersion {
+  id                   String   @id @default(cuid())
+  skillId              String
+  version              Int
+  whenToApply          String
+  requiredInputsJson   String   @default("[]")
+  procedureJson        String   @default("[]")
+  riskConditionsJson   String   @default("[]")
+  evidenceJson         String   @default("[]")
+  limitations          String?
+  validationStatus     String   @default("DRAFT") // DRAFT | VALIDATED | REJECTED
+  changeSummary        String?
+  sourceLessonIdsJson  String   @default("[]")
+  approvedBy           String?
+  approvedAt           DateTime?
+  createdAt            DateTime @default(now())
+  skill                TradingSkill @relation(fields: [skillId], references: [id])
+
+  @@unique([skillId, version])
+  @@index([skillId, version])
+}
+
+model ResearchHypothesis {
+  id                        String   @id @default(cuid())
+  code                      String   @unique
+  statement                 String
+  rationale                 String
+  status                    String   @default("OBSERVED") // OBSERVED | HYPOTHESIS | DESIGNED | BACKTESTED | VALIDATED | PAPER_TEST | ACCEPTED | REJECTED
+  supportingTradeIdsJson    String   @default("[]")
+  contradictingTradeIdsJson String   @default("[]")
+  featureDefsJson           String   @default("{}")
+  datasetFingerprint        String?
+  experimentVersion         Int      @default(1)
+  validationMethod          String?
+  resultsJson               String   @default("{}")
+  limitations               String?
+  decision                  String?
+  createdBy                 String   @default("QUANT_RESEARCHER")
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@index([status])
+}
+
+model LearningExperiment {
+  id                 String   @id @default(cuid())
+  hypothesisId       String?
+  name               String
+  kind               String // STRATEGY_FILTER | STOP_METHOD | EXIT_RULE | SIZING | EXECUTION
+  variablesJson      String   @default("{}")
+  baselineJson       String   @default("{}")
+  candidateJson      String   @default("{}")
+  resultJson         String   @default("{}")
+  verdict            String   @default("PENDING") // PENDING | PASSED | REJECTED | INCONCLUSIVE
+  datasetFingerprint String?
+  seed               Int      @default(42)
+  reproducible       Boolean  @default(true)
+  createdBy          String   @default("QUANT_RESEARCHER")
+  createdAt          DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([verdict])
+}
+
+model LearningDataset {
+  id                String    @id @default(cuid())
+  fingerprint       String    @unique
+  version           String
+  featureVersion    String    @default("v1")
+  rows              Int
+  windowStart       DateTime?
+  windowEnd         DateTime?
+  labelsJson        String    @default("[]")
+  featureNamesJson  String    @default("[]")
+  leakageChecksJson String    @default("{}")
+  trainRows         Int       @default(0)
+  validationRows    Int       @default(0)
+  testRows          Int       @default(0)
+  createdAt         DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+model LearningModel {
+  id                  String    @id @default(cuid())
+  modelId             String // OUTCOME | REGIME | SETUP_QUALITY | STOP_LOSS | EXIT | SIZING
+  version             String
+  state               String    @default("EXPERIMENTAL") // EXPERIMENTAL | VALIDATED | PAPER_SHADOW | PAPER_ACTIVE | RETIRED
+  isChampion          Boolean   @default(false)
+  datasetFingerprint  String?
+  featureVersion      String    @default("v1")
+  trainingConfigJson  String    @default("{}")
+  metricsJson         String    @default("{}")
+  evaluationJson      String    @default("{}")
+  artifactRef         String?
+  trainedAt           DateTime  @default(now())
+  promotedAt          DateTime?
+  retiredAt           DateTime?
+  notes               String?
+
+  @@unique([modelId, version])
+  @@index([modelId, state])
+}
+
+model LearningModelEvent {
+  id          String   @id @default(cuid())
+  modelId     String
+  version     String
+  ts          DateTime @default(now())
+  event       String // REGISTERED | TRAINED | VALIDATED | PROMOTED | REJECTED | ROLLED_BACK | RETIRED | DRIFT_DETECTED
+  actor       String   @default("SYSTEM")
+  detail      String
+  payloadJson String   @default("{}")
+
+  @@index([modelId, ts])
+}
+
+model LearningRun {
+  id          String    @id @default(cuid())
+  tradeId     String?
+  stage       String
+  dedupeKey   String    @unique
+  status      String    @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  attempt     Int       @default(1)
+  detailJson  String    @default("{}")
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  error       String?
+
+  @@index([tradeId, stage])
+  @@index([status, startedAt])
+}
+
+model LearningRetrievalLog {
+  id             String   @id @default(cuid())
+  symbol         String
+  strategy       String?
+  criteriaJson   String   @default("{}")
+  matched        Int      @default(0)
+  expectancyR    Float?
+  limitations    String?
+  planId         String?
+  createdAt      DateTime @default(now())
+
+  @@index([symbol, createdAt])
+}
+
+model TradeReview {
+  id           String   @id @default(cuid())
+  tradeId      String // PaperTrade.id (closed trade)
+  planId       String? // originating TradePlan
+  instrumentId String
+  symbol       String
+  strategy     String?
+  grossPnl     Float
+  netPnl       Float
+  charges      Float   @default(0)
+  slippageRs   Float   @default(0)
+  rMultiple    Float?
+  mae          Float? // max adverse excursion
+  mfe          Float? // max favorable excursion
+  entryQuality String? // IN_PLAN_ZONE | LATE_ENTRY | EARLY_ENTRY
+  exitQuality  String? // TARGET_EXECUTED | RISK_EXIT_EXECUTED | DISCRETIONARY_EXIT | ...
+  exitReason   String?
+  holdingHours Float?
+  flagsJson    String? // [{code, detail}] — rule violations found by the review
+  metricsJson  String? // full review document
+  createdAt    DateTime @default(now())
+
+  @@index([tradeId])
+  @@index([symbol, createdAt])
+}
+
+// ───────────────────────── CAPITAL CONSTITUTION (sections 14–23) ─────────────────────────
+// Boss-assigned trading budget is the absolute maximum. Paper and live accounts
+// have separate ledgers. Every order reserves capital atomically before it can
+// execute; every approval/rejection/allocation is an immutable ledger entry.
+
+model CapitalAccount {
+  id                     String    @id @default(cuid())
+  scope                  String // PAPER | LIVE
+  paperAccountId         String?   @unique
+  assignedCapital        String    @default("0.0000") // decimal string, 4dp
+  emergencyLocked        Boolean   @default(false)
+  emergencyLockReason    String?
+  emergencyLockedAt      DateTime?
+  liveEnabled            Boolean   @default(false)
+  brokerAvailableCapital String? // verified broker available capital (decimal string)
+  brokerVerifiedAt       DateTime?
+  brokerSource           String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  ledgerEntries CapitalLedgerEntry[]
+  reservations  CapitalReservation[]
+  rejections    CapitalRejection[]
+
+  @@index([scope])
+}
+
+model CapitalLedgerEntry {
+  id               String   @id @default(cuid())
+  capitalAccountId String
+  seq              Int
+  type             String // ALLOCATION | INCREASE | DECREASE | RESERVE | RELEASE | FILL | CHARGE | REALIZE | LOCK | UNLOCK | APPROVAL | REJECTION | RECONCILE | BROKER_VERIFY | LIVE_ENABLE | LIVE_DISABLE
+  amount           String // signed decimal string (4dp)
+  assignedAfter    String
+  reservedAfter    String
+  investedAfter    String
+  chargesAfter     String
+  realizedAfter    String
+  availableAfter   String
+  refType          String?
+  refId            String?
+  actor            String
+  reason           String?
+  metadataJson     String   @default("{}")
+  createdAt        DateTime @default(now())
+
+  account CapitalAccount @relation(fields: [capitalAccountId], references: [id])
+
+  @@unique([capitalAccountId, seq])
+  @@index([capitalAccountId, createdAt])
+  @@index([type])
+}
+
+model CapitalReservation {
+  id                    String    @id @default(cuid())
+  capitalAccountId      String
+  orderId               String    @unique
+  symbol                String
+  side                  String
+  instrumentClass       String    @default("EQUITY")
+  orderQty              Int
+  filledQty             Int       @default(0)
+  initialReservedAmount String
+  reservedAmount        String
+  exposureAmount        String
+  maxLossAmount         String
+  chargesEstimate       String
+  slippageEstimate      String
+  status                String    @default("ACTIVE") // ACTIVE | CONSUMED | RELEASED
+  reason                String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  releasedAt            DateTime?
+
+  account CapitalAccount @relation(fields: [capitalAccountId], references: [id])
+
+  @@index([capitalAccountId, status])
+}
+
+model CapitalRejection {
+  id               String   @id @default(cuid())
+  capitalAccountId String?
+  scope            String
+  code             String
+  detail           String
+  symbol           String?
+  side             String?
+  qty              Int?
+  price            String?
+  instrumentClass  String?
+  requestedBy      String?
+  source           String?
+  orderId          String?
+  checksJson       String   @default("[]")
+  stateJson        String   @default("{}")
+  createdAt        DateTime @default(now())
+
+  account CapitalAccount? @relation(fields: [capitalAccountId], references: [id])
+
+  @@index([createdAt])
+  @@index([code])
+}
+
+// ───────────────────────── BOSS-LED ARCHITECTURE + CHIEF TRADING AGENT ─────────────────────────
+// Structured Jev-style decision record for every Chief Trading Agent decision.
+// Append-only: the decision, candidates, independent risk result, capital check
+// and execution outcome are all kept exactly as produced (never rewritten).
+model ChiefDecision {
+  id                  String   @id @default(cuid())
+  decisionId          String   @unique
+  symbol              String
+  instrumentId        String
+  exchange            String?
+  timeframe           String?
+  question            String?
+  action              String // BUY | SELL | HOLD | WAIT | NO_TRADE
+  selectedCandidateId String?
+  selectedKind        String?
+  planId              String? // linked TradePlan (decision engine)
+  orderId             String? // linked PaperOrder (paper execution only)
+  riskResult          String // APPROVED | REJECTED | MODIFIED | NOT_REVIEWED
+  executionStatus     String   @default("NOT_REQUESTED") // NOT_REQUESTED | PAPER_EXECUTED | PAPER_REJECTED | PAPER_FAILED | BLOCKED_BY_RISK
+  providerJson        String   @default("{}")
+  candidatesJson      String   @default("[]")
+  decisionJson        String   @default("{}")
+  riskDetailJson      String   @default("{}")
+  capitalJson         String   @default("{}")
+  outcomeJson         String   @default("{}")
+  createdBy           String   @default("AGENT:CHIEF_TRADING_AGENT")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([symbol, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
+}
+
+// ─────────────────────────── Knowledge Intelligence System (KIS) ───────────────────────────
+// Local-first knowledge retrieval. Vector storage is OPTIONAL (Qdrant or in-process).
+// Transactional trading data never enters these tables.
+
+model KnowledgePermission {
+  id          String   @id @default(cuid())
+  agentRole   String
+  collection  String
+  granted     Boolean  @default(false)
+  grantedBy   String   @default("SYSTEM")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([agentRole, collection])
+  @@index([agentRole])
+  @@index([collection])
+}
+
+model KnowledgeDocument {
+  id               String   @id @default(cuid())
+  collection       String
+  title            String
+  content          String   @default("")
+  sourceUrl        String?
+  sourceType       String   @default("INTERNAL") // INTERNAL | GITHUB | PAPER | DATASET | MARKET_DATA | BACKTEST | ML_EXPERIMENT | GOVERNANCE | DECISION
+  repoName         String?
+  commitSha        String?
+  version          String   @default("1.0.0")
+  licence          String?
+  validationStatus String   @default("UNVERIFIED") // VERIFIED | UNVERIFIED | CONFLICTING | STALE | REJECTED | SUPERSEDED
+  trustLevel       String   @default("UNTRUSTED") // TRUSTED | REVIEWED | UNTRUSTED
+  knowledgeLayer   String   @default("SOURCE") // SOURCE | RESEARCH | VALIDATED
+  evidenceLabel    String   @default("UNVERIFIED") // VERIFIED | SOURCE_SUPPORTED | EXPERIMENTALLY_SUPPORTED | INDEPENDENTLY_VALIDATED | HISTORICAL | UNVERIFIED | CONFLICTING | REJECTED | SUPERSEDED
+  formulaText      String?
+  strategyName     String?
+  indicatorName    String?
+  experimentId     String?
+  contentHash      String   @default("")
+  chunkCount       Int      @default(0)
+  embeddingModel   String   @default("")
+  metadataJson     String   @default("{}")
+  sourceId         String?
+  source           KnowledgeSource? @relation(fields: [sourceId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  chunks           KnowledgeChunkK[]
+
+  @@index([collection])
+  @@index([validationStatus])
+  @@index([sourceUrl])
+  @@index([trustLevel])
+}
+
+model KnowledgeChunkK {
+  id            String   @id @default(cuid())
+  documentId    String
+  collection    String
+  chunkNo       Int      @default(0)
+  content       String
+  contentHash   String   @default("")
+  embeddingJson String   @default("") // JSON array of numbers, or ""
+  metadataJson  String   @default("{}")
+  createdAt     DateTime @default(now())
+  document      KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([collection])
+}
+
+model KnowledgeIngestionJob {
+  id            String   @id @default(cuid())
+  collection    String
+  source        String
+  stage         String   @default("DISCOVER") // DISCOVER | VERIFY | EXTRACT | CLEAN | DEDUP | CHUNK | EMBED | STORE | EVALUATE | DONE | FAILED
+  status        String   @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | DUPLICATE | SKIPPED
+  recordsIn     Int      @default(0)
+  recordsStored Int      @default(0)
+  duplicates    Int      @default(0)
+  failed        Int      @default(0)
+  error         String?
+  detailJson    String   @default("{}")
+  startedAt     DateTime @default(now())
+  finishedAt    DateTime?
+
+  @@index([status])
+  @@index([collection])
+  @@index([startedAt])
+}
+
+model KnowledgeRetrievalLog {
+  id              String   @id @default(cuid())
+  agentRole       String
+  query           String
+  collectionsJson String   @default("[]")
+  resultCount     Int      @default(0)
+  topScore        Float    @default(0)
+  mode            String   @default("hybrid")
+  createdAt       DateTime @default(now())
+
+  @@index([agentRole])
+  @@index([createdAt])
+}
+
+// ─────────────────────────── Knowledge Books (initial trading book catalog) ───────────────────────────
+
+model KnowledgeBook {
+  id                   String   @id @default(cuid())
+  title                String
+  author               String
+  edition              String?
+  publisher            String?
+  isbn                 String?
+  publisherUrl         String?
+  subjectCategory      String   @default("General")
+  collection           String   @default("STRATEGY_RESEARCH")
+  acquisitionStatus    String   @default("REGISTERED") // REGISTERED | LEGALLY_AVAILABLE | ACQUIRED | EXTRACTED | INDEXED | RETRIEVAL_TESTED | APPROVED_FOR_KNOWLEDGE_USE | UNAVAILABLE
+  copyrightStatus      String   @default("UNKNOWN") // UNKNOWN | PUBLIC_DOMAIN | LICENSED | PURCHASED | FAIR_USE_EXCERPT
+  localFileAvailable   Boolean  @default(false)
+  localFilePath        String?
+  extractedTextPath    String?
+  ingestionStatus      String   @default("NOT_STARTED") // NOT_STARTED | IN_PROGRESS | COMPLETED | FAILED
+  extractionStatus     String   @default("NOT_STARTED") // NOT_STARTED | PENDING_MANUAL | COMPLETED | FAILED
+  indexedChapterCount  Int      @default(0)
+  indexedPageCount     Int?
+  lastVerificationDate DateTime?
+  notes                String?
+  metadataJson         String   @default("{}")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([acquisitionStatus])
+  @@index([subjectCategory])
+  @@unique([title, author])
+}
+
+// ─────────────────────────── Communication Intelligence ───────────────────────────
+
+model CommunicationContextLog {
+  id                String   @id @default(cuid())
+  agentRole         String
+  ownerMessage      String
+  queryCategory     String   @default("general")
+  retrievedCount    Int      @default(0)
+  sourceRefsJson     String   @default("[]")
+  evidenceJson      String   @default("[]")
+  latencyMs         Int      @default(0)
+  verificationStatus String  @default("UNVERIFIED")
+  usedInResponse    Boolean  @default(false)
+  cacheHit          Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  @@index([agentRole])
+  @@index([createdAt])
+  @@index([queryCategory])
+}
+
+// ─────────────────────────── Trading Knowledge RAG Platform ───────────────────────────
+
+model KnowledgeGap {
+  id            String   @id @default(cuid())
+  topic         String
+  description   String   @default("")
+  identifiedBy  String   @default("RESEARCH_AGENT")
+  priority      String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status        String   @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | WONT_FIX
+  resolvedDocId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status])
+  @@index([priority])
+}
+
+model ResearchExperiment {
+  id                String   @id @default(cuid())
+  title             String
+  hypothesis        String   @default("")
+  strategyName      String?
+  indicatorName     String?
+  methodology       String   @default("")
+  dataSource        String   @default("")
+  resultSummary     String   @default("")
+  metricsJson       String   @default("{}")
+  status            String   @default("PLANNED") // PLANNED | RUNNING | COMPLETED | FAILED | REJECTED
+  evidenceLabel     String   @default("UNVERIFIED")
+  validatedBy       String?
+  validationNotes   String?
+  documentId        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([status])
+  @@index([strategyName])
+}
+
+model ValidatedFinding {
+  id                String   @id @default(cuid())
+  title             String
+  summary           String   @default("")
+  sourceLayer       String   @default("RESEARCH") // SOURCE | RESEARCH | VALIDATED
+  evidenceLabel     String   @default("UNVERIFIED")
+  originalDocId     String?
+  experimentId      String?
+  approver          String?
+  approvedAt        DateTime?
+  supersededById    String?
+  status            String   @default("PENDING") // PENDING | APPROVED | REJECTED | SUPERSEDED
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([status])
+  @@index([evidenceLabel])
+}
+
+// ─────────────────────────── Knowledge-Driven Skill Development ───────────────────────────
+
+model Skill {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  description   String   @default("")
+  category      String   @default("General")
+  purpose       String   @default("")
+  inputs        String   @default("[]")
+  outputs       String   @default("[]")
+  dependencies  String   @default("[]")
+  permissions   String   @default("[]")
+  failureModes  String   @default("[]")
+  limitations   String   @default("[]")
+  testingReqs   String   @default("[]")
+  status        String   @default("DRAFT") // DRAFT | TESTING | REVIEW | APPROVED | REJECTED | DEPRECATED
+  version       String   @default("0.1.0")
+  knowledgeRefs String   @default("[]") // JSON array of doc ids / sources
+  evidenceLabel String   @default("UNVERIFIED")
+  createdBy     String   @default("SKILL_AGENT")
+  approvedBy    String?
+  approvedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  versions      SkillVersion[]
+  assignments   SkillAssignmentK[]
+  reviews       SkillReview[]
+
+  @@index([status])
+  @@index([category])
+}
+
+model SkillVersion {
+  id            String   @id @default(cuid())
+  skillId       String
+  version       String
+  content       String   @default("")
+  changelog     String   @default("")
+  createdBy     String   @default("SKILL_AGENT")
+  createdAt     DateTime @default(now())
+  skill         Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId])
+  @@unique([skillId, version])
+}
+
+model SkillGapK {
+  id            String   @id @default(cuid())
+  topic         String
+  description   String   @default("")
+  identifiedBy  String   @default("SKILL_AGENT")
+  priority      String   @default("MEDIUM")
+  status        String   @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | WONT_FIX
+  resolvedSkillId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status])
+}
+
+model SkillAssignmentK {
+  id            String   @id @default(cuid())
+  skillId       String
+  agentRole     String
+  assignedBy    String   @default("BOSS")
+  assignedAt    DateTime @default(now())
+  skill         Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([skillId, agentRole])
+  @@index([agentRole])
+}
+
+model SkillReview {
+  id            String   @id @default(cuid())
+  skillId       String
+  reviewer      String
+  reviewerRole  String   @default("VALIDATION_AGENT")
+  decision      String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  skill         Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId])
+}
+
+model SkillTestResult {
+  id            String   @id @default(cuid())
+  skillId       String
+  testName      String
+  passed        Boolean  @default(false)
+  details       String   @default("")
+  runBy         String   @default("VALIDATION_AGENT")
+  createdAt     DateTime @default(now())
+
+  @@index([skillId])
+}
+
+// ─────────────────────────── Knowledge Discovery & Documentation Pipeline ───────────────────────────
+
+model KnowledgeSource {
+  id               String   @id @default(cuid())
+  title            String
+  author           String?
+  publisher        String?
+  edition          String?
+  isbn             String?
+  sourceUrl        String?
+  sourceType       String   @default("BOOK") // BOOK | PAPER | DOCUMENT | REPOSITORY | OFFICIAL_DOC
+  discoveryMethod  String   @default("OWNER_UPLOAD") // OWNER_UPLOAD | DISCOVERY_AGENT
+  acquisitionStatus String  @default("REGISTERED") // REGISTERED | DISCOVERED | SUBMITTED | COMPLIANCE_REVIEW | APPROVED | REJECTED
+  complianceStatus  String  @default("PENDING") // PENDING | VERIFIED_OPEN_LICENSE | VERIFIED_PUBLIC_DOMAIN | VERIFIED_AUTHORIZED_ACCESS | VERIFIED_LIMITED_PERMISSION | PRIVATE_USE_REVIEW_REQUIRED | LICENSE_UNCLEAR | ACCESS_UNVERIFIED | COPYRIGHT_RESTRICTION | DRM_RESTRICTION | AUTHENTICITY_FAILED | EXTRACTION_NOT_AUTHORIZED | LEGAL_REVIEW_REQUIRED | APPROVED_FOR_PROCESSING | REJECTED
+  relevanceScore   Int      @default(0)
+  proposedScope    String   @default("")
+  jurisdiction     String   @default("")
+  authenticityEvidence String @default("")
+  licenseInfo      String   @default("")
+  accessMethod     String   @default("")
+  extractionAllowed Boolean @default(false)
+  ocrRequired      Boolean  @default(false)
+  localFilePath    String?
+  rawTextPath      String?
+  discoveredAt     DateTime @default(now())
+  verifiedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  provenance       SourceProvenance?
+  docs             KnowledgeDocument[]
+
+  @@index([complianceStatus])
+  @@index([acquisitionStatus])
+}
+
+model SourceProvenance {
+  id               String   @id @default(cuid())
+  sourceId         String   @unique
+  originalTitle    String
+  originalAuthor   String?
+  originalPublisher String?
+  edition          String?
+  isbn             String?
+  originalUrl      String?
+  license          String   @default("")
+  acquisitionMethod String  @default("")
+  accessEvidence   String   @default("")
+  verificationNotes String  @default("")
+  discoveredBy     String   @default("")
+  verifiedBy       String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  source           KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+}
+
+model ComplianceDecision {
+  id               String   @id @default(cuid())
+  sourceId         String
+  decision         String   // APPROVED | REJECTED | NEEDS_REVIEW
+  status           String   // compliance status code
+  reason           String   @default("")
+  reviewer         String   @default("COMPLIANCE_AGENT")
+  conditions       String   @default("")
+  createdAt        DateTime @default(now())
+
+  @@index([sourceId])
+}
+
+model DiscoveryCandidate {
+  id               String   @id @default(cuid())
+  topic            String
+  title            String
+  url              String?
+  author           String?
+  publisher        String?
+  sourceType       String   @default("BOOK")
+  relevanceScore   Int      @default(0)
+  notes            String   @default("")
+  submittedBy      String   @default("DISCOVERY_AGENT")
+  status           String   @default("DISCOVERED") // DISCOVERED | SUBMITTED | ACCEPTED | REJECTED
+  sourceId         String?
+  createdAt        DateTime @default(now())
+
+  @@index([status])
+}
+
+model DocumentationJob {
+  id               String   @id @default(cuid())
+  sourceId         String
+  stage            String   @default("QUEUED") // QUEUED | OCR | EXTRACT | STRUCTURE | ANONYMIZE | VERIFY | PUBLISH | DONE | FAILED
+  status           String   @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED
+  progress         Int      @default(0)
+  error            String?
+  documentId       String?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime @default(now())
+
+  @@index([sourceId])
+  @@index([status])
+}
+
+// ─────────────────────────── Agent Registry & Knowledge Relations ───────────────────────────
+
+model AgentRegistry {
+  id            String   @id @default(cuid())
+  role          String   @unique
+  name          String
+  title         String
+  department    String   @default("KNOWLEDGE_QA")
+  status        String   @default("ACTIVE") // ACTIVE | IDLE | DISABLED
+  capabilities  String   @default("[]")
+  permissions   String   @default("[]")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tasks         AgentTaskLog[]
+
+  @@index([status])
+}
+
+model AgentTaskLog {
+  id            String   @id @default(cuid())
+  agentRole     String
+  taskType      String
+  status        String   @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  details       String   @default("")
+  startedAt     DateTime @default(now())
+  completedAt   DateTime?
+  agent         AgentRegistry @relation(fields: [agentRole], references: [role], onDelete: Cascade)
+
+  @@index([agentRole])
+  @@index([status])
+}
+
+model KnowledgeRelation {
+  id            String   @id @default(cuid())
+  fromDocId     String
+  toDocId       String?
+  toSkillId     String?
+  toExperimentId String?
+  relationType  String   // DERIVES_FROM | SUPPORTS | CONTRADICTS | SUPERSEDES | RELATED_TO | USED_BY_SKILL | USED_BY_FEATURE | USED_BY_STRATEGY
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@index([fromDocId])
+  @@index([relationType])
+}
+
+// ─────────────────────────── Knowledge Classification & Routing ───────────────────────────
+
+model KnowledgeClassification {
+  id            String   @id @default(cuid())
+  documentId    String
+  classifications String  @default("[]") // JSON array: SKILL | STRATEGY | ML | GENERAL | MIXED
+  reason        String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@index([documentId])
+}
+
+model KnowledgeRoutingTask {
+  id            String   @id @default(cuid())
+  documentId    String
+  classification String
+  destinationAgent String
+  reason        String   @default("")
+  requiredAction String  @default("")
+  priority      String   @default("MEDIUM")
+  status        String   @default("PENDING") // PENDING | IN_PROGRESS | COMPLETED | SKIPPED
+  result        String   @default("")
+  createdAt     DateTime @default(now())
+  completedAt   DateTime?
+
+  @@index([documentId])
+  @@index([destinationAgent])
+  @@index([status])
+}
+
+model SkillUpdateNotification {
+  id            String   @id @default(cuid())
+  skillId       String
+  skillName     String
+  version       String
+  reason        String   @default("")
+  relatedDocIds String   @default("[]")
+  testsSummary  String   @default("")
+  approvalStatus String  @default("PENDING")
+  notifiedAt    DateTime @default(now())
+  acknowledged  Boolean  @default(false)
+
+  @@index([skillId])
+}
+
+model AgentHandoff {
+  id            String   @id @default(cuid())
+  fromAgent     String
+  toAgent       String
+  documentId    String?
+  payload       String   @default("{}")
+  createdAt     DateTime @default(now())
+
+  @@index([fromAgent])
+  @@index([toAgent])
+}
+
+model PiaIntake {
+  id            String   @id @default(cuid())
+  documentId    String
+  status        String   @default("PENDING") // PENDING | ASSIGNED | IN_PROGRESS | COMPLETED | FAILED
+  assignedAgents String  @default("[]")
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([documentId])
+  @@index([status])
+}
+
+// ─────────────────────────── Owner Upload, Temp Files, Cleanup, Rejection Notifications ───────────────────────────
+
+model UploadJob {
+  id               String   @id @default(cuid())
+  uploadId         String   @unique
+  filename         String
+  fileType         String
+  fileSize         Int      @default(0)
+  status           String   @default("RECEIVED") // RECEIVED | COMPLIANCE_REVIEW | PROCESSING | PUBLISHED | FAILED | REJECTED
+  complianceStatus String   @default("PENDING")
+  processingJobId  String?
+  sourceId         String?
+  generatedDocCount Int     @default(0)
+  error            String?
+  deletionConfirmed Boolean @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  tempFiles        TemporaryFile[]
+  cleanupJobs      CleanupJob[]
+
+  @@index([status])
+  @@index([uploadId])
+}
+
+model TemporaryFile {
+  id            String   @id @default(cuid())
+  uploadJobId   String
+  path          String
+  kind          String   @default("ORIGINAL") // ORIGINAL | EXTRACTED_TEXT | OCR_OUTPUT | PAGE_IMAGE | CONVERSION | CACHE
+  size          Int      @default(0)
+  deleted       Boolean  @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime @default(now())
+  uploadJob     UploadJob @relation(fields: [uploadJobId], references: [id], onDelete: Cascade)
+
+  @@index([uploadJobId])
+  @@index([deleted])
+}
+
+model ProcessingArtifact {
+  id            String   @id @default(cuid())
+  uploadJobId   String
+  kind          String
+  path          String
+  deleted       Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([uploadJobId])
+}
+
+model CleanupJob {
+  id            String   @id @default(cuid())
+  uploadJobId   String
+  status        String   @default("PENDING") // PENDING | RUNNING | COMPLETED | FAILED | RETRYING
+  attempts      Int      @default(0)
+  maxAttempts   Int      @default(3)
+  error         String?
+  verified      Boolean  @default(false)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+  uploadJob     UploadJob @relation(fields: [uploadJobId], references: [id], onDelete: Cascade)
+
+  logs          CleanupLog[]
+
+  @@index([uploadJobId])
+  @@index([status])
+}
+
+model CleanupLog {
+  id            String   @id @default(cuid())
+  cleanupJobId  String
+  action        String
+  path          String?
+  success       Boolean  @default(false)
+  detail        String   @default("")
+  createdAt     DateTime @default(now())
+  cleanupJob    CleanupJob @relation(fields: [cleanupJobId], references: [id], onDelete: Cascade)
+
+  @@index([cleanupJobId])
+}
+
+model RejectionEvent {
+  id            String   @id @default(cuid())
+  sourceId      String?
+  uploadJobId   String?
+  discoveryCandidateId String?
+  decision      String   @default("REJECTED")
+  reason        String
+  evidence      String   @default("")
+  permanent     Boolean  @default(false)
+  requiresHumanReview Boolean @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([sourceId])
+  @@index([uploadJobId])
+}
+
+model BossNotification {
+  id            String   @id @default(cuid())
+  type          String   // REJECTION | SKILL_UPDATE | COMPLETION | FAILURE
+  title         String
+  message       String
+  sourceId      String?
+  uploadJobId   String?
+  skillId       String?
+  delivered     Boolean  @default(false)
+  deliveredAt   DateTime?
+  acknowledged  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([type])
+  @@index([delivered])
+}

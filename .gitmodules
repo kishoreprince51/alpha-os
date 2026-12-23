@@ -1,0 +1,6 @@
+[submodule "vendor/quantdinger"]
+	path = vendor/quantdinger
+	url = https://github.com/OpenByteInc/QuantDinger.git
+[submodule "vendor/market-lab"]
+	path = vendor/market-lab
+	url = https://github.com/heysanjeevv/market-lab

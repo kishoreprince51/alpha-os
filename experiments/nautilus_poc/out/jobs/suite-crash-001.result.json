@@ -1,0 +1,14 @@
+{
+  "schema_version": "2b.1",
+  "job_id": "suite-crash-001",
+  "run_id": "5dd13c29-b09d-4430-ba0a-06d7a3c232a2",
+  "environment": "SIMULATION_ONLY",
+  "status": "FAILED",
+  "started_at": "2026-12-20T23:03:41.826465Z",
+  "completed_at": "2026-12-20T23:03:42.442689Z",
+  "execution_errors": [
+    "ValueError: invalid literal for int() with base 10: 'not-a-number'"
+  ],
+  "data_quality_warnings": [],
+  "raw_refs": {}
+}

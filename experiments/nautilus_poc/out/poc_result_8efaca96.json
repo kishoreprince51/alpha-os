@@ -1,0 +1,83 @@
+{
+  "run_id": "8efaca96-ab21-4be5-b503-0b4b9603fc07",
+  "environment": "SIMULATION_ONLY",
+  "strategy_id": "POC-BUYHOLD-001",
+  "strategy_version": "0.1.0-poc",
+  "engine": {
+    "name": "nautilus_trader",
+    "version": "2.0.0rc11"
+  },
+  "dataset": {
+    "dataset_id": "d9dabd8c74d11c6c",
+    "classification": "TEST_ONLY",
+    "source": "SYNTHETIC_DETERMINISTIC_FIXTURE",
+    "exchange": "XNSE (simulated venue)",
+    "instrument": "RELIANCE",
+    "instrument_type": "EQUITY",
+    "frequency": "1D",
+    "rows": 60
+  },
+  "simulation": {
+    "start": 1767584700000000000,
+    "end": 1774583100000000000,
+    "config_hash": "b4fc5732950f2563",
+    "initial_simulated_capital": 100000.0,
+    "currency": "INR",
+    "elapsed_secs": 0.0113
+  },
+  "summary": {
+    "positions.open": "0",
+    "orders.inflight": "0",
+    "venues.total": "1",
+    "iterations": "60",
+    "account.XNSE.balance.INR.free": "100000.00 INR",
+    "account.XNSE.base_currency": "INR",
+    "total_events": "0",
+    "orders.emulated": "0",
+    "account.XNSE.balance.INR.locked": "0.00 INR",
+    "account.XNSE.event_count": "1",
+    "orders.closed": "0",
+    "orders.total": "0",
+    "positions.total_with_snapshots": "0",
+    "positions.closed": "0",
+    "orders.open": "0",
+    "positions.total": "0",
+    "account.XNSE.type": "CASH",
+    "positions.snapshots": "0",
+    "account.XNSE.balance.INR.total": "100000.00 INR",
+    "account.XNSE.id": "XNSE-001"
+  },
+  "stats_pnls": {
+    "INR": {
+      "Avg Loser": NaN,
+      "Avg Winner": NaN,
+      "Expectancy": NaN,
+      "Max Loser": NaN,
+      "Max Winner": NaN,
+      "Min Loser": NaN,
+      "Min Winner": NaN,
+      "PnL (total)": 0.0,
+      "PnL% (total)": 0.0,
+      "Win Rate": NaN
+    }
+  },
+  "total_orders": 0,
+  "total_positions": 0,
+  "orders": [],
+  "fills": [],
+  "positions": [],
+  "account": [
+    {
+      "total": "100000.00",
+      "locked": "0.00",
+      "free": "100000.00",
+      "currency": "INR",
+      "account_id": "XNSE-001",
+      "account_type": "CASH",
+      "margins": [],
+      "reported": true,
+      "info": {},
+      "base_currency": "INR"
+    }
+  ]
+}

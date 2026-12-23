@@ -1,0 +1,38 @@
+password hashing
+  PASS  hash/verify roundtrip
+  PASS  wrong password is rejected
+  PASS  malformed stored hash never throws
+  PASS  hash is salted (two hashes differ)
+password policy
+  PASS  rejects short / single-class / repeated passwords
+  PASS  accepts 12+ chars with 3 classes
+  PASS  rejects over-long passwords
+session token + cookie signing
+  PASS  token is 256-bit base64url and unique
+  PASS  signed value verifies
+  PASS  tampered token fails
+  PASS  expired value fails
+  PASS  wrong secret fails
+  PASS  unsigned cookie fails when a secret is configured
+  PASS  timingSafeEqualString: equal true, different false
+edge verification (WebCrypto)
+  PASS  edge verifier accepts a valid cookie
+  PASS  edge verifier rejects tampering / expiry / unsigned
+attempt limiter
+  PASS  blocks after max failures, resets afterwards
+  PASS  limiter keys are independent
+database session lifecycle
+  PASS  createSession returns a token and persists its hash
+  PASS  authenticateToken accepts the raw token
+  PASS  authenticateToken rejects garbage
+  PASS  revokeToken ends the session
+  PASS  expired session is rejected and marked EXPIRED
+  PASS  revokeAllForOwner revokes every active session
+  PASS  changeOwnerPassword rotates the hash and revokes other sessions
+  PASS  countActiveSessions reflects reality
+  PASS  purgeExpiredSessions removes long-dead rows
+  PASS  auditAuth writes an AuthEvent row
+
+════════════════════════════════════════════════
+  AUTH TESTS: 28 passed, 0 failed
+════════════════════════════════════════════════

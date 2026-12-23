@@ -1,0 +1,62 @@
+=== 1. fresh E2E database ===
+migrated (test DB only — real db untouched)
+
+=== 2. boot dev server on :3111 ===
+server UP (cold webpack compile finished)
+
+=== 3. unauthenticated access is refused ===
+PASS  GET / without session → 307 redirect (got 307)
+PASS  redirect target is /login (http://127.0.0.1:3111/login?next=%2F)
+PASS  GET /api/risk without session → 401 (got 401)
+PASS  GET /api/health is public → 200 (got 200)
+    session: {"ok":true,"data":{"setupRequired":true,"authenticated":false,"authConfigured":true,"dbReady":true}}
+PASS  no owner yet (setup mode)
+
+=== 4. first-time owner setup ===
+PASS  POST /api/auth/setup → 200 (got 200)
+PASS  session cookie issued
+PASS  cookie is HttpOnly
+PASS  cookie is SameSite=Lax
+
+=== 5. authenticated access works ===
+    session: {"ok":true,"data":{"setupRequired":false,"authenticated":true,"authConfigured":true,"dbReady":true}}
+PASS  session reports authenticated
+PASS  GET / with session → 200 (got 200)
+PASS  GET /api/risk with session → 200 (got 200)
+PASS  GET /api/settings with session → 200 (got 200)
+PASS  authenticated /login redirects to / (http://127.0.0.1:3111/)
+
+=== 6. login + logout + revocation ===
+PASS  wrong password → 401 (got 401)
+PASS  correct password → 200 (got 200)
+PASS  second session authenticated (got 200)
+PASS  same-origin browser-style POST → 200 (CSRF check uses Host) (got 200)
+PASS  logout → 200 (got 200)
+PASS  revoked session → 401 (DB check wins over still-valid signature) (got 401)
+
+=== 7. CSRF + MCP access control ===
+PASS  cross-origin mutation → 403 (got 403)
+PASS  MCP with remote forwarding header (no token) → 401 (got 401)
+PASS  MCP local request (no token configured) → 200 (got 200)
+
+=== 8. health reports real auth state ===
+PASS  health exposes auth component
+PASS  AUTH_SESSION_SECRET configured
+
+=== server log: auth-related lines ===
+ GET / 200 in 7.6s (compile: 7.3s, proxy.ts: 5ms, render: 287ms)
+ GET /api/risk 200 in 8.1s (compile: 5.4s, proxy.ts: 1429ms, render: 1258ms)
+ GET /api/settings 200 in 661ms (compile: 453ms, proxy.ts: 193ms, render: 16ms)
+ POST /api/auth/login 401 in 611ms (compile: 493ms, proxy.ts: 36ms, render: 82ms)
+ POST /api/auth/login 200 in 187ms (compile: 10ms, proxy.ts: 102ms, render: 75ms)
+ GET /api/auth/session 200 in 86ms (compile: 6ms, proxy.ts: 59ms, render: 21ms)
+ POST /api/auth/login 200 in 89ms (compile: 4ms, proxy.ts: 14ms, render: 72ms)
+ POST /api/auth/logout 200 in 455ms (compile: 428ms, proxy.ts: 6ms, render: 21ms)
+ GET /api/risk 401 in 104ms (compile: 20ms, proxy.ts: 77ms, render: 7ms)
+ GET /api/mcp/market-data 401 in 1140ms (compile: 1122ms, proxy.ts: 10ms, render: 8ms)
+ GET /api/mcp/market-data 200 in 200ms (compile: 10ms, proxy.ts: 187ms, render: 3ms)
+ GET /api/health 200 in 2.9s (compile: 35ms, proxy.ts: 6ms, render: 2.8s)
+
+════════════════════════════════════════════
+  E2E AUTH: 25 passed, 0 failed
+════════════════════════════════════════════

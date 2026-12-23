@@ -1,0 +1,3883 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-29T00:04:10.834Z",
+  "verified_suites": {
+    "engine/tests": true,
+    "scripts/test_market_data.mjs": true,
+    "scripts/test_office_v4.mjs": true,
+    "scripts/test_auth.mjs": true,
+    "scripts/test_skills_manager.mjs": true
+  },
+  "summary": {
+    "employees": 57,
+    "departments": 19,
+    "IMPLEMENTED": 129,
+    "PARTIAL": 34,
+    "PROMPT_ONLY": 13,
+    "MISSING": 17,
+    "OUTDATED": 0,
+    "UNVERIFIED": 0,
+    "BLOCKED": 8
+  },
+  "employees": [
+    {
+      "employee_id": "master_manager",
+      "employee_name": "The CEO",
+      "role": "MASTER_MANAGER",
+      "department": "Executive Management",
+      "department_key": "EXEC",
+      "job_title": "Chief Investment Officer",
+      "manager": "Owner (human)",
+      "permission_level": "MANAGEMENT",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Chair the committee with evidence-backed decisions",
+        "Report honestly to the owner",
+        "Escalate risk halts"
+      ],
+      "required_skills": [
+        "FTS/BM25 knowledge retrieval",
+        "Autonomous scheduler",
+        "Owner day-end reporting",
+        "Committee bull/bear debate"
+      ],
+      "skills": [
+        {
+          "name": "FTS/BM25 knowledge retrieval",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/office/knowledge.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_office_v4.mjs"
+        },
+        {
+          "name": "Autonomous scheduler",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/office/scheduler.ts",
+            "src/lib/workflow/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "durable workflows with leases; restart-recovery covered by scripts/workflow_test.mjs (not re-run this session)"
+        },
+        {
+          "name": "Owner day-end reporting",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/office/reports.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "report pipeline exists; covered indirectly by office suite"
+        },
+        {
+          "name": "Committee bull/bear debate",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/app/api/committee/run/route.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "LLM narrative requires provider credentials; template fallback tested via office suite"
+        },
+        {
+          "name": "Telegram two-way updates",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/telegram.ts",
+            "src/lib/office/tg-inbound.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "no bot token in this environment — code path verified by auth suite boot only"
+        },
+        {
+          "name": "Assignment planning/completion",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/office/assignments.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "allocation truthfulness covered by office t32"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 5,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 58,
+      "development_priority": "High",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "market_analyst",
+      "employee_name": "Arjun",
+      "role": "MARKET_ANALYST",
+      "department": "Market Intelligence",
+      "department_key": "MARKET_INTEL",
+      "job_title": "Market Analyst",
+      "manager": "Rajesh (MARKET_INTEL_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Market Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Market-regime classification",
+        "Quote ingestion + provenance",
+        "Multi-timeframe confluence",
+        "Trading-calendar / session phases"
+      ],
+      "skills": [
+        {
+          "name": "Market-regime classification",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/regime.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Multi-timeframe confluence",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Trading-calendar / session phases",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/session.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Freshness/source classification",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/freshness.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 5,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "news_analyst",
+      "employee_name": "Priya",
+      "role": "NEWS_ANALYST",
+      "department": "Market Intelligence",
+      "department_key": "MARKET_INTEL",
+      "job_title": "News & Intelligence Analyst",
+      "manager": "Rajesh (MARKET_INTEL_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "News & Intelligence Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "News ingestion",
+        "Financial news sentiment (NLP)",
+        "News summarisation (LLM)"
+      ],
+      "skills": [
+        {
+          "name": "News ingestion",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "prisma/schema.prisma"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "NewsItem model + seed data; live RSS ingestion absent"
+        },
+        {
+          "name": "Financial news sentiment (NLP)",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "recommendedResource": "candidate to be verified by discovery cycle"
+        },
+        {
+          "name": "News summarisation (LLM)",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/llm.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "requires provider credentials"
+        },
+        {
+          "name": "Macro event calendar",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/events.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 2,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "High",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "market_intel_manager",
+      "employee_name": "Rajesh",
+      "role": "MARKET_INTEL_MANAGER",
+      "department": "Market Intelligence",
+      "department_key": "MARKET_INTEL",
+      "job_title": "Market Intelligence Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Market Intelligence Manager duties per department charter"
+      ],
+      "required_skills": [
+        "News ingestion",
+        "Quote ingestion + provenance"
+      ],
+      "skills": [
+        {
+          "name": "News ingestion",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "prisma/schema.prisma"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "NewsItem model + seed data; live RSS ingestion absent"
+        },
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Event-window gap-risk flags",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/events.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 83,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "technical_analyst",
+      "employee_name": "Vikram",
+      "role": "TECHNICAL_ANALYST",
+      "department": "Technical Research",
+      "department_key": "TECH_RESEARCH",
+      "job_title": "Technical Analyst",
+      "manager": "Suresh (TECH_RESEARCH_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Technical Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "RSI calculation",
+        "MACD calculation",
+        "Bollinger Bands",
+        "ATR / true range",
+        "ADX / trend strength",
+        "VWAP",
+        "Supertrend",
+        "Swing support/resistance levels",
+        "Candlestick pattern detection",
+        "Multi-timeframe confluence"
+      ],
+      "skills": [
+        {
+          "name": "RSI calculation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "MACD calculation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Bollinger Bands",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "ATR / true range",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "ADX / trend strength",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "VWAP",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Supertrend",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Swing support/resistance levels",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Candlestick pattern detection",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Multi-timeframe confluence",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "TA-Lib indicator breadth",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "candidate: TA-Lib/ta-lib-python (BSD-3) — evaluated by the Skills Lab, not integrated",
+          "recommendedResource": "TA-Lib/ta-lib-python (BSD-3-Clause)"
+        },
+        {
+          "name": "Advanced chart-pattern recognition (ML)",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 10,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 2,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 83,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "tech_research_manager",
+      "employee_name": "Suresh",
+      "role": "TECH_RESEARCH_MANAGER",
+      "department": "Technical Research",
+      "department_key": "TECH_RESEARCH",
+      "job_title": "Technical Research Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Technical Research Manager duties per department charter"
+      ],
+      "required_skills": [
+        "RSI calculation",
+        "Multi-timeframe confluence"
+      ],
+      "skills": [
+        {
+          "name": "RSI calculation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Multi-timeframe confluence",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "TA-Lib indicator breadth",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "candidate: TA-Lib/ta-lib-python (BSD-3) — evaluated by the Skills Lab, not integrated",
+          "recommendedResource": "TA-Lib/ta-lib-python (BSD-3-Clause)"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 67,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "price_action_analyst",
+      "employee_name": "Nikhil",
+      "role": "PRICE_ACTION_ANALYST",
+      "department": "Technical Research",
+      "department_key": "TECH_RESEARCH",
+      "job_title": "Price Action & Chart Pattern Analyst",
+      "manager": "Suresh (TECH_RESEARCH_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Price Action & Chart Pattern Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Candlestick pattern detection",
+        "Swing support/resistance levels",
+        "Advanced chart-pattern recognition (ML)"
+      ],
+      "skills": [
+        {
+          "name": "Candlestick pattern detection",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Swing support/resistance levels",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/indicators.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_indicators.py"
+        },
+        {
+          "name": "Advanced chart-pattern recognition (ML)",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 67,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "fundamental_analyst",
+      "employee_name": "Meera",
+      "role": "FUNDAMENTAL_ANALYST",
+      "department": "Fundamental Research",
+      "department_key": "FUND_RESEARCH",
+      "job_title": "Fundamental Analyst",
+      "manager": "Lakshmi (FUND_RESEARCH_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Fundamental Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Fundamentals (financial statements) ingestion",
+        "Valuation ratios (PE/PB/ROE)",
+        "DCF / intrinsic-value models"
+      ],
+      "skills": [
+        {
+          "name": "Fundamentals (financial statements) ingestion",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Valuation ratios (PE/PB/ROE)",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "DCF / intrinsic-value models",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Earnings calendar data",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 3,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 0,
+      "development_priority": "High",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "fund_research_manager",
+      "employee_name": "Lakshmi",
+      "role": "FUND_RESEARCH_MANAGER",
+      "department": "Fundamental Research",
+      "department_key": "FUND_RESEARCH",
+      "job_title": "Fundamental Research Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Fundamental Research Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Fundamentals (financial statements) ingestion",
+        "Valuation ratios (PE/PB/ROE)"
+      ],
+      "skills": [
+        {
+          "name": "Fundamentals (financial statements) ingestion",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Valuation ratios (PE/PB/ROE)",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 2,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 0,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "valuation_analyst",
+      "employee_name": "Ramesh",
+      "role": "VALUATION_ANALYST",
+      "department": "Fundamental Research",
+      "department_key": "FUND_RESEARCH",
+      "job_title": "Valuation Analyst",
+      "manager": "Lakshmi (FUND_RESEARCH_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Valuation Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Valuation ratios (PE/PB/ROE)",
+        "DCF / intrinsic-value models"
+      ],
+      "skills": [
+        {
+          "name": "Valuation ratios (PE/PB/ROE)",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "DCF / intrinsic-value models",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 2,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 0,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "quant_analyst",
+      "employee_name": "Rohan",
+      "role": "QUANT_ANALYST",
+      "department": "Quantitative Research",
+      "department_key": "QUANT_RESEARCH",
+      "job_title": "Quantitative Analyst",
+      "manager": "Dr. Anand (QUANT_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Quantitative Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Feature engineering for ML",
+        "Walk-forward validation",
+        "ML prediction with honest metrics"
+      ],
+      "skills": [
+        {
+          "name": "Feature engineering for ML",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Walk-forward validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "ML prediction with honest metrics",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Market-regime classification",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/regime.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Factor research (IC, OOS, redundancy, experiments)",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/factors.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_factors.py"
+        },
+        {
+          "name": "Parameter sensitivity + look-ahead guards",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/robustness.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_robustness.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 6,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "kronos_specialist",
+      "employee_name": "Kavya",
+      "role": "KRONOS_SPECIALIST",
+      "department": "Quantitative Research",
+      "department_key": "QUANT_RESEARCH",
+      "job_title": "Kronos Forecasting Specialist",
+      "manager": "Dr. Anand (QUANT_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Kronos Forecasting Specialist duties per department charter"
+      ],
+      "required_skills": [
+        "Statistical forecasting fallback (labelled)",
+        "Forecast error / calibration tracking",
+        "Kronos-mini real model inference"
+      ],
+      "skills": [
+        {
+          "name": "Statistical forecasting fallback (labelled)",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/kronos.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_kronos.py"
+        },
+        {
+          "name": "Forecast error / calibration tracking",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/kronos.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_kronos.py",
+          "note": "partial coverage — drift monitoring absent"
+        },
+        {
+          "name": "Kronos-mini real model inference",
+          "status": "BLOCKED",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "weights from github.com/shiyu-coder/Kronos (HF: NeoQuasar/Kronos-base) not present in this environment",
+          "recommendedResource": "shiyu-coder/Kronos + HF NeoQuasar/Kronos-base"
+        },
+        {
+          "name": "Model drift monitoring",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 1
+      },
+      "competency_score": 50,
+      "development_priority": "High",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "quant_manager",
+      "employee_name": "Dr. Anand",
+      "role": "QUANT_MANAGER",
+      "department": "Quantitative Research",
+      "department_key": "QUANT_RESEARCH",
+      "job_title": "Quant Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Quant Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Feature engineering for ML",
+        "Walk-forward validation"
+      ],
+      "skills": [
+        {
+          "name": "Feature engineering for ML",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Walk-forward validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "fno_specialist",
+      "employee_name": "Karan",
+      "role": "FNO_SPECIALIST",
+      "department": "F&O and Options Research",
+      "department_key": "FNO_RESEARCH",
+      "job_title": "F&O Specialist",
+      "manager": "Sanjay (DERIVATIVES_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "F&O Specialist duties per department charter"
+      ],
+      "required_skills": [
+        "Black-Scholes greeks",
+        "Option payoff / strategy legs",
+        "Option-chain metrics + liquidity validation",
+        "Live option-chain / OI feed"
+      ],
+      "skills": [
+        {
+          "name": "Black-Scholes greeks",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/fno.py",
+            "src/lib/market-data/greeks.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Option payoff / strategy legs",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/fno.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Option-chain metrics + liquidity validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/fno.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Live option-chain / OI feed",
+          "status": "BLOCKED",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "no authorised NSE feed; scraping forbidden — metrics only from sourced data"
+        },
+        {
+          "name": "Max-pain analysis",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Implied-volatility surface",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Market-depth (L2) access",
+          "status": "BLOCKED",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "requires an authorised/exchange feed — the app honestly reports UNAVAILABLE (test t65)"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 2,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 2
+      },
+      "competency_score": 43,
+      "development_priority": "High",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "derivatives_manager",
+      "employee_name": "Sanjay",
+      "role": "DERIVATIVES_MANAGER",
+      "department": "F&O and Options Research",
+      "department_key": "FNO_RESEARCH",
+      "job_title": "Derivatives Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Derivatives Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Black-Scholes greeks",
+        "Option-chain metrics + liquidity validation"
+      ],
+      "skills": [
+        {
+          "name": "Black-Scholes greeks",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/fno.py",
+            "src/lib/market-data/greeks.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Option-chain metrics + liquidity validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/fno.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "bull_researcher",
+      "employee_name": "Aditya",
+      "role": "BULL_RESEARCHER",
+      "department": "Portfolio Construction",
+      "department_key": "PORTFOLIO",
+      "job_title": "Bull Researcher",
+      "manager": "Gita (PORTFOLIO_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Bull Researcher duties per department charter"
+      ],
+      "required_skills": [
+        "Committee bull/bear debate",
+        "Quote ingestion + provenance"
+      ],
+      "skills": [
+        {
+          "name": "Committee bull/bear debate",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/app/api/committee/run/route.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "LLM narrative requires provider credentials; template fallback tested via office suite"
+        },
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "FTS/BM25 knowledge retrieval",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/office/knowledge.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_office_v4.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 83,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "bear_researcher",
+      "employee_name": "Neha",
+      "role": "BEAR_RESEARCHER",
+      "department": "Portfolio Construction",
+      "department_key": "PORTFOLIO",
+      "job_title": "Bear Researcher",
+      "manager": "Gita (PORTFOLIO_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Bear Researcher duties per department charter"
+      ],
+      "required_skills": [
+        "Committee bull/bear debate",
+        "Quote ingestion + provenance"
+      ],
+      "skills": [
+        {
+          "name": "Committee bull/bear debate",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/app/api/committee/run/route.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "LLM narrative requires provider credentials; template fallback tested via office suite"
+        },
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "FTS/BM25 knowledge retrieval",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/office/knowledge.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_office_v4.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 83,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "portfolio_manager",
+      "employee_name": "Gita",
+      "role": "PORTFOLIO_MANAGER",
+      "department": "Portfolio Construction",
+      "department_key": "PORTFOLIO",
+      "job_title": "Portfolio Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Portfolio Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Portfolio optimisation (weight-centric allocators)",
+        "Portfolio accounting / P&L"
+      ],
+      "skills": [
+        {
+          "name": "Portfolio optimisation (weight-centric allocators)",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/portfolio.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_portfolio.py",
+          "note": "equal/min-var/mean-var/risk-parity/inverse-vol + risk-constraint overlay; PyPortfolioOpt kept as cross-validation reference"
+        },
+        {
+          "name": "Portfolio accounting / P&L",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/paper.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_paper.py"
+        },
+        {
+          "name": "Correlation-aware portfolio exposure",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/portfolio.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_portfolio.py"
+        },
+        {
+          "name": "Rebalancing simulation with cost accounting",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/portfolio.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_portfolio.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "risk_manager",
+      "employee_name": "Sunita",
+      "role": "RISK_MANAGER",
+      "department": "Risk Management",
+      "department_key": "RISK_MGMT",
+      "job_title": "Chief Risk Officer",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RISK_GATE",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Enforce deterministic risk limits",
+        "Own the kill switch",
+        "Block any trade failing the gate"
+      ],
+      "required_skills": [
+        "Deterministic position sizing",
+        "Daily-loss / weekly-drawdown limits",
+        "Kill switch override",
+        "Leverage prohibition",
+        "Consecutive-loss halt",
+        "Symbol/sector exposure limits",
+        "Peak-to-trough drawdown analytics"
+      ],
+      "skills": [
+        {
+          "name": "Deterministic position sizing",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Daily-loss / weekly-drawdown limits",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Kill switch override",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py",
+            "src/app/api/risk/kill/route.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Leverage prohibition",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Consecutive-loss halt",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Symbol/sector exposure limits",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Peak-to-trough drawdown analytics",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py",
+          "note": "portfolio-level DD curves partial"
+        },
+        {
+          "name": "Monte-Carlo / bootstrap robustness analysis",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/robustness.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_robustness.py"
+        },
+        {
+          "name": "Correlation-aware portfolio exposure",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/portfolio.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_portfolio.py"
+        },
+        {
+          "name": "Parameter sensitivity + look-ahead guards",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/robustness.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_robustness.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 10,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Critical",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "operations_manager",
+      "employee_name": "Dev",
+      "role": "OPERATIONS_MANAGER",
+      "department": "Executive Management",
+      "department_key": "EXEC",
+      "job_title": "Chief Operating Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "MANAGEMENT",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Chief Operating Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Crash recovery / dead-letter",
+        "Assignment planning/completion",
+        "Owner budget gate",
+        "Kill switch override"
+      ],
+      "skills": [
+        {
+          "name": "Crash recovery / dead-letter",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/workflow/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "leases + reconciler implemented; restart test not re-run this session"
+        },
+        {
+          "name": "Assignment planning/completion",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/office/assignments.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "allocation truthfulness covered by office t32"
+        },
+        {
+          "name": "Owner budget gate",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/budget.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "enforced in order placement; budget coherence covered by QA fix commit"
+        },
+        {
+          "name": "Kill switch override",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/risk.py",
+            "src/app/api/risk/kill/route.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_risk.py"
+        },
+        {
+          "name": "Owner day-end reporting",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/office/reports.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "report pipeline exists; covered indirectly by office suite"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 4,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 60,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "executive_assistant",
+      "employee_name": "Tara",
+      "role": "EXECUTIVE_ASSISTANT",
+      "department": "Executive Management",
+      "department_key": "EXEC",
+      "job_title": "Executive Assistant",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "MANAGEMENT",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Executive Assistant duties per department charter"
+      ],
+      "required_skills": [
+        "Noticeboard publishing",
+        "Owner day-end reporting"
+      ],
+      "skills": [
+        {
+          "name": "Noticeboard publishing",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/office/store.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Owner day-end reporting",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/office/reports.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "report pipeline exists; covered indirectly by office suite"
+        },
+        {
+          "name": "Committee bull/bear debate",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/app/api/committee/run/route.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "LLM narrative requires provider credentials; template fallback tested via office suite"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 3,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "red_team",
+      "employee_name": "Ishaan",
+      "role": "RED_TEAM",
+      "department": "Knowledge Management, QA, Security and Observability",
+      "department_key": "KNOWLEDGE_QA",
+      "job_title": "Skeptic / Red Team Auditor",
+      "manager": "Asha (TECH_KNOWLEDGE_MANAGER)",
+      "permission_level": "QA_SECURITY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Skeptic / Red Team Auditor duties per department charter"
+      ],
+      "required_skills": [
+        "FTS/BM25 knowledge retrieval",
+        "Freshness/source classification"
+      ],
+      "skills": [
+        {
+          "name": "FTS/BM25 knowledge retrieval",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/office/knowledge.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_office_v4.mjs"
+        },
+        {
+          "name": "Freshness/source classification",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/freshness.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "OHLC / timestamp validation",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/validation.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "tech_knowledge_manager",
+      "employee_name": "Asha",
+      "role": "TECH_KNOWLEDGE_MANAGER",
+      "department": "Knowledge Management, QA, Security and Observability",
+      "department_key": "KNOWLEDGE_QA",
+      "job_title": "Technology & Knowledge Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "QA_SECURITY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Technology & Knowledge Manager duties per department charter"
+      ],
+      "required_skills": [
+        "FTS/BM25 knowledge retrieval",
+        "Vector/FTS infrastructure",
+        "Automated test frameworks"
+      ],
+      "skills": [
+        {
+          "name": "FTS/BM25 knowledge retrieval",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/office/knowledge.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_office_v4.mjs"
+        },
+        {
+          "name": "Vector/FTS infrastructure",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/office/knowledge.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_office_v4.mjs"
+        },
+        {
+          "name": "Automated test frameworks",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/tests",
+            "scripts/test_market_data.mjs"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "LLM tracing / observability",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/llm.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "provider stats + breaker exist; full tracing absent"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 88,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "qa_agent",
+      "employee_name": "Manoj",
+      "role": "QA_AGENT",
+      "department": "Knowledge Management, QA, Security and Observability",
+      "department_key": "KNOWLEDGE_QA",
+      "job_title": "QA Engineer",
+      "manager": "Asha (TECH_KNOWLEDGE_MANAGER)",
+      "permission_level": "QA_SECURITY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "QA Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Automated test frameworks"
+      ],
+      "skills": [
+        {
+          "name": "Automated test frameworks",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/tests",
+            "scripts/test_market_data.mjs"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Secrets hygiene audit",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/audit.ts",
+            ".gitignore"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "redact() + gitignore policy; periodic scanner absent"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 75,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "security_auditor",
+      "employee_name": "Kiran",
+      "role": "SECURITY_AUDITOR",
+      "department": "Knowledge Management, QA, Security and Observability",
+      "department_key": "KNOWLEDGE_QA",
+      "job_title": "Security Auditor",
+      "manager": "Asha (TECH_KNOWLEDGE_MANAGER)",
+      "permission_level": "QA_SECURITY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Security Auditor duties per department charter"
+      ],
+      "required_skills": [
+        "Secrets hygiene audit",
+        "Dependency/manifest security screening"
+      ],
+      "skills": [
+        {
+          "name": "Secrets hygiene audit",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/audit.ts",
+            ".gitignore"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "redact() + gitignore policy; periodic scanner absent"
+        },
+        {
+          "name": "Dependency/manifest security screening",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Continuous vulnerability scanning",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 1,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "skills_dev_manager",
+      "employee_name": "Dr. Nandini",
+      "role": "SKILLS_DEV_MANAGER",
+      "department": "Skills Intelligence and Agent Development",
+      "department_key": "SKILLS_LAB",
+      "job_title": "Skills Development Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "SKILLS_ADMIN",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Audit the whole workforce's skills",
+        "Research GitHub for capability upgrades",
+        "Propose tested, reversible upgrades"
+      ],
+      "required_skills": [
+        "Workforce audit + registry",
+        "Skill lifecycle orchestration",
+        "GitHub repository search (rate-limit aware)",
+        "License compatibility checking",
+        "Upgrade proposals + owner approval"
+      ],
+      "skills": [
+        {
+          "name": "Workforce audit + registry",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/registry.ts",
+            "src/lib/skills/manager.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Skill lifecycle orchestration",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "12-stage pipeline; API actions exercised manually, dedicated suite partial"
+        },
+        {
+          "name": "GitHub repository search (rate-limit aware)",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "License compatibility checking",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/manager.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Upgrade proposals + owner approval",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "approval flow implemented; merge-through-PR requires GitHub credentials (BLOCKED)"
+        },
+        {
+          "name": "Repository classification",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Dependency/manifest security screening",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Training programs",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Skill version tracking",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Upgrade rollback",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 5,
+        "PARTIAL": 5,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 75,
+      "development_priority": "High",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "github_discovery_agent",
+      "employee_name": "Omkar",
+      "role": "GITHUB_DISCOVERY_AGENT",
+      "department": "Skills Intelligence and Agent Development",
+      "department_key": "SKILLS_LAB",
+      "job_title": "GitHub Skills Discovery Agent",
+      "manager": "Dr. Nandini (SKILLS_DEV_MANAGER)",
+      "permission_level": "SKILLS_ADMIN",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "GitHub Skills Discovery Agent duties per department charter"
+      ],
+      "required_skills": [
+        "GitHub repository search (rate-limit aware)",
+        "Repository classification"
+      ],
+      "skills": [
+        {
+          "name": "GitHub repository search (rate-limit aware)",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Repository classification",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Dependency/manifest security screening",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "skills_evaluation_agent",
+      "employee_name": "Rekha",
+      "role": "SKILLS_EVALUATION_AGENT",
+      "department": "Skills Intelligence and Agent Development",
+      "department_key": "SKILLS_LAB",
+      "job_title": "Skills Evaluation & Security Agent",
+      "manager": "Dr. Nandini (SKILLS_DEV_MANAGER)",
+      "permission_level": "SKILLS_ADMIN",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Skills Evaluation & Security Agent duties per department charter"
+      ],
+      "required_skills": [
+        "Dependency/manifest security screening",
+        "License compatibility checking"
+      ],
+      "skills": [
+        {
+          "name": "Dependency/manifest security screening",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "License compatibility checking",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/manager.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        },
+        {
+          "name": "Repository classification",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/github.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_skills_manager.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "skill_trainer_agent",
+      "employee_name": "Guru",
+      "role": "SKILL_TRAINER_AGENT",
+      "department": "Skills Intelligence and Agent Development",
+      "department_key": "SKILLS_LAB",
+      "job_title": "Agent Skill Trainer",
+      "manager": "Dr. Nandini (SKILLS_DEV_MANAGER)",
+      "permission_level": "SKILLS_ADMIN",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Agent Skill Trainer duties per department charter"
+      ],
+      "required_skills": [
+        "Training programs"
+      ],
+      "skills": [
+        {
+          "name": "Training programs",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Agent evaluation benchmarks",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 1,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 25,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "skills_version_agent",
+      "employee_name": "Vidya",
+      "role": "SKILLS_VERSION_AGENT",
+      "department": "Skills Intelligence and Agent Development",
+      "department_key": "SKILLS_LAB",
+      "job_title": "Skills Performance & Version Control Agent",
+      "manager": "Dr. Nandini (SKILLS_DEV_MANAGER)",
+      "permission_level": "SKILLS_ADMIN",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Skills Performance & Version Control Agent duties per department charter"
+      ],
+      "required_skills": [
+        "Skill version tracking",
+        "Upgrade rollback"
+      ],
+      "skills": [
+        {
+          "name": "Skill version tracking",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Upgrade rollback",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Upgrade proposals + owner approval",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/skills/lifecycle.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "approval flow implemented; merge-through-PR requires GitHub credentials (BLOCKED)"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 3,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "data_eng_manager",
+      "employee_name": "Harish",
+      "role": "DATA_ENG_MANAGER",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Market Data Engineering Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Market Data Engineering Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Quote ingestion + provenance",
+        "Provider registry + capability model",
+        "OHLC / timestamp validation"
+      ],
+      "skills": [
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Provider registry + capability model",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/registry.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "OHLC / timestamp validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/validation.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Freshness/source classification",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/freshness.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Bad-data quarantine",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 5,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "data_source_discovery_agent",
+      "employee_name": "Vikas",
+      "role": "DATA_SOURCE_DISCOVERY_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Data Source Discovery Specialist",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Data Source Discovery Specialist duties per department charter"
+      ],
+      "required_skills": [
+        "Provider registry + capability model",
+        "Provider adapter framework"
+      ],
+      "skills": [
+        {
+          "name": "Provider registry + capability model",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/registry.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Provider adapter framework",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/adapters/yahoo.ts",
+            "src/lib/market-data/adapters/mock.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Paid-vendor owner-approval gate",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/registry.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "live_market_data_agent",
+      "employee_name": "Anita",
+      "role": "LIVE_MARKET_DATA_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Live Market Data Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Live Market Data Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Quote ingestion + provenance",
+        "Freshness/source classification"
+      ],
+      "skills": [
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Freshness/source classification",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/freshness.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Authorised live exchange feed",
+          "status": "BLOCKED",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "requires licensed vendor / exchange authorisation"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 1
+      },
+      "competency_score": 67,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "historical_data_agent",
+      "employee_name": "Gopal",
+      "role": "HISTORICAL_DATA_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Historical Data Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Historical Data Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "EOD history sync (append-only)",
+        "OHLC / timestamp validation"
+      ],
+      "skills": [
+        {
+          "name": "EOD history sync (append-only)",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "OHLC / timestamp validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/validation.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Corporate-actions adjustment",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "recommendedResource": "yfinance corporate-actions endpoints (Apache-2.0) — to be evaluated"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 67,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "fno_data_agent",
+      "employee_name": "Zoya",
+      "role": "FNO_DATA_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "F&O Data Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "F&O Data Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Live option-chain / OI feed",
+        "Option-chain metrics + liquidity validation"
+      ],
+      "skills": [
+        {
+          "name": "Live option-chain / OI feed",
+          "status": "BLOCKED",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "no authorised NSE feed; scraping forbidden — metrics only from sourced data"
+        },
+        {
+          "name": "Option-chain metrics + liquidity validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/fno.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Market-depth (L2) access",
+          "status": "BLOCKED",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "requires an authorised/exchange feed — the app honestly reports UNAVAILABLE (test t65)"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 2
+      },
+      "competency_score": 33,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "data_validation_agent",
+      "employee_name": "Arun",
+      "role": "DATA_VALIDATION_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Data Validation Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Data Validation Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "OHLC / timestamp validation",
+        "Bad-data quarantine",
+        "Cross-source conflict detection"
+      ],
+      "skills": [
+        {
+          "name": "OHLC / timestamp validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/validation.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Bad-data quarantine",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Cross-source conflict detection",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/validation.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Trading-calendar / session phases",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/session.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "data_normalisation_agent",
+      "employee_name": "Ritu",
+      "role": "DATA_NORMALISATION_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Data Normalisation Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Data Normalisation Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Symbol normalisation",
+        "IST timezone normalisation"
+      ],
+      "skills": [
+        {
+          "name": "Symbol normalisation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "IST timezone normalisation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/normalise.ts",
+            "src/lib/market-data/session.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "api_integration_agent",
+      "employee_name": "Deepa",
+      "role": "API_INTEGRATION_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "API Integration Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "API Integration Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Provider adapter framework",
+        "Paid-vendor owner-approval gate"
+      ],
+      "skills": [
+        {
+          "name": "Provider adapter framework",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/adapters/yahoo.ts",
+            "src/lib/market-data/adapters/mock.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Paid-vendor owner-approval gate",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/registry.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Provider registry + capability model",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/registry.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 3,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "data_storage_agent",
+      "employee_name": "Mohan",
+      "role": "DATA_STORAGE_AGENT",
+      "department": "Market Data Engineering",
+      "department_key": "DATA_ENG",
+      "job_title": "Data Storage & Retention Engineer",
+      "manager": "Harish (DATA_ENG_MANAGER)",
+      "permission_level": "DATA_ENGINEERING",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Data Storage & Retention Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Bad-data quarantine"
+      ],
+      "skills": [
+        {
+          "name": "Bad-data quarantine",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Backtest engine",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "microstructure_manager",
+      "employee_name": "Farhan",
+      "role": "MICROSTRUCTURE_MANAGER",
+      "department": "Market Microstructure",
+      "department_key": "MICROSTRUCTURE",
+      "job_title": "Microstructure Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Microstructure Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Quote ingestion + provenance",
+        "Trading-calendar / session phases"
+      ],
+      "skills": [
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Trading-calendar / session phases",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/session.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "liquidity_analyst",
+      "employee_name": "Bela",
+      "role": "LIQUIDITY_ANALYST",
+      "department": "Market Microstructure",
+      "department_key": "MICROSTRUCTURE",
+      "job_title": "Liquidity & Spread Analyst",
+      "manager": "Farhan (MICROSTRUCTURE_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Liquidity & Spread Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Market-depth (L2) access",
+        "Quote ingestion + provenance"
+      ],
+      "skills": [
+        {
+          "name": "Market-depth (L2) access",
+          "status": "BLOCKED",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "requires an authorised/exchange feed — the app honestly reports UNAVAILABLE (test t65)"
+        },
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Trading-calendar / session phases",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/session.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 1
+      },
+      "competency_score": 67,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "orderbook_analyst",
+      "employee_name": "Yash",
+      "role": "ORDERBOOK_ANALYST",
+      "department": "Market Microstructure",
+      "department_key": "MICROSTRUCTURE",
+      "job_title": "Order Book & Volume Profile Analyst",
+      "manager": "Farhan (MICROSTRUCTURE_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Order Book & Volume Profile Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Market-depth (L2) access"
+      ],
+      "skills": [
+        {
+          "name": "Market-depth (L2) access",
+          "status": "BLOCKED",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "blockedReason": "requires an authorised/exchange feed — the app honestly reports UNAVAILABLE (test t65)"
+        },
+        {
+          "name": "Quote ingestion + provenance",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/engine.ts",
+            "src/lib/market-data/normalise.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        },
+        {
+          "name": "Trading-calendar / session phases",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "src/lib/market-data/session.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "scripts/test_market_data.mjs"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 1
+      },
+      "competency_score": 67,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "strategy_manager",
+      "employee_name": "Pooja",
+      "role": "STRATEGY_MANAGER",
+      "department": "Strategy Research",
+      "department_key": "STRATEGY_RESEARCH",
+      "job_title": "Strategy Research Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Strategy Research Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Strategy simulation harness"
+      ],
+      "skills": [
+        {
+          "name": "Strategy simulation harness",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "Backtest engine",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "momentum_analyst",
+      "employee_name": "Ravi",
+      "role": "MOMENTUM_ANALYST",
+      "department": "Strategy Research",
+      "department_key": "STRATEGY_RESEARCH",
+      "job_title": "Momentum & Breakout Strategist",
+      "manager": "Pooja (STRATEGY_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Momentum & Breakout Strategist duties per department charter"
+      ],
+      "required_skills": [
+        "Strategy simulation harness",
+        "Backtest engine"
+      ],
+      "skills": [
+        {
+          "name": "Strategy simulation harness",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "Backtest engine",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "ML prediction with honest metrics",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Factor research (IC, OOS, redundancy, experiments)",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/factors.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_factors.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "mean_reversion_analyst",
+      "employee_name": "Sneha",
+      "role": "MEAN_REVERSION_ANALYST",
+      "department": "Strategy Research",
+      "department_key": "STRATEGY_RESEARCH",
+      "job_title": "Mean Reversion Strategist",
+      "manager": "Pooja (STRATEGY_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Mean Reversion Strategist duties per department charter"
+      ],
+      "required_skills": [
+        "Strategy simulation harness",
+        "Backtest engine"
+      ],
+      "skills": [
+        {
+          "name": "Strategy simulation harness",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "Backtest engine",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "validation_manager",
+      "employee_name": "Amit",
+      "role": "VALIDATION_MANAGER",
+      "department": "Strategy Validation",
+      "department_key": "STRATEGY_VALIDATION",
+      "job_title": "Strategy Validation Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Strategy Validation Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Walk-forward validation"
+      ],
+      "skills": [
+        {
+          "name": "Walk-forward validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Automated test frameworks",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/tests",
+            "scripts/test_market_data.mjs"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "walk_forward_analyst",
+      "employee_name": "Nisha",
+      "role": "WALK_FORWARD_ANALYST",
+      "department": "Strategy Validation",
+      "department_key": "STRATEGY_VALIDATION",
+      "job_title": "Walk-Forward & Overfitting Analyst",
+      "manager": "Amit (VALIDATION_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Walk-Forward & Overfitting Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Walk-forward validation"
+      ],
+      "skills": [
+        {
+          "name": "Walk-forward validation",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "Monte-Carlo / bootstrap robustness analysis",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/robustness.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_robustness.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "simulation_manager",
+      "employee_name": "Vivek",
+      "role": "SIMULATION_MANAGER",
+      "department": "Backtesting and Simulation",
+      "department_key": "BACKTESTING",
+      "job_title": "Simulation Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Simulation Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Backtest engine",
+        "Slippage modelling"
+      ],
+      "skills": [
+        {
+          "name": "Backtest engine",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "Slippage modelling",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "backtest_engineer",
+      "employee_name": "Ira",
+      "role": "BACKTEST_ENGINEER",
+      "department": "Backtesting and Simulation",
+      "department_key": "BACKTESTING",
+      "job_title": "Backtest Engineer",
+      "manager": "Vivek (SIMULATION_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Backtest Engineer duties per department charter"
+      ],
+      "required_skills": [
+        "Backtest engine",
+        "Date-aware Indian charges model",
+        "Slippage modelling"
+      ],
+      "skills": [
+        {
+          "name": "Backtest engine",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "Date-aware Indian charges model",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/paper.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_paper.py"
+        },
+        {
+          "name": "Slippage modelling",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/backtest.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_backtest.py"
+        },
+        {
+          "name": "Parameter sensitivity + look-ahead guards",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/robustness.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_robustness.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 4,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 100,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "macro_manager",
+      "employee_name": "Meenakshi",
+      "role": "MACRO_MANAGER",
+      "department": "Macro Economics and Global Markets",
+      "department_key": "MACRO",
+      "job_title": "Macro Research Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Macro Research Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Macro event calendar"
+      ],
+      "skills": [
+        {
+          "name": "Macro event calendar",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/events.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "FX / currency data",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 0,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "Low",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "global_markets_analyst",
+      "employee_name": "Joe",
+      "role": "GLOBAL_MARKETS_ANALYST",
+      "department": "Macro Economics and Global Markets",
+      "department_key": "MACRO",
+      "job_title": "Global Markets & Currency Analyst",
+      "manager": "Meenakshi (MACRO_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Global Markets & Currency Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Macro event calendar",
+        "FX / currency data"
+      ],
+      "skills": [
+        {
+          "name": "Macro event calendar",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/events.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        },
+        {
+          "name": "FX / currency data",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "News summarisation (LLM)",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/llm.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "requires provider credentials"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "corp_intel_manager",
+      "employee_name": "Narayan",
+      "role": "CORP_INTEL_MANAGER",
+      "department": "Corporate Intelligence",
+      "department_key": "CORP_INTEL",
+      "job_title": "Corporate Intelligence Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Corporate Intelligence Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Corporate filings intelligence"
+      ],
+      "skills": [
+        {
+          "name": "Corporate filings intelligence",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Earnings calendar data",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 0,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "earnings_analyst",
+      "employee_name": "Divya",
+      "role": "EARNINGS_ANALYST",
+      "department": "Corporate Intelligence",
+      "department_key": "CORP_INTEL",
+      "job_title": "Earnings & Corporate Actions Analyst",
+      "manager": "Narayan (CORP_INTEL_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Earnings & Corporate Actions Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Corporate filings intelligence",
+        "Earnings calendar data"
+      ],
+      "skills": [
+        {
+          "name": "Corporate filings intelligence",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Earnings calendar data",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Corporate-actions adjustment",
+          "status": "PROMPT_ONLY",
+          "required": false,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "recommendedResource": "yfinance corporate-actions endpoints (Apache-2.0) — to be evaluated"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 1,
+        "MISSING": 2,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 0,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "compliance_manager",
+      "employee_name": "Justice Rao",
+      "role": "COMPLIANCE_MANAGER",
+      "department": "Regulatory and Compliance Intelligence",
+      "department_key": "COMPLIANCE",
+      "job_title": "Compliance Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Compliance Manager duties per department charter"
+      ],
+      "required_skills": [
+        "SEBI/NSE/BSE circular monitoring",
+        "Secrets hygiene audit"
+      ],
+      "skills": [
+        {
+          "name": "SEBI/NSE/BSE circular monitoring",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Secrets hygiene audit",
+          "status": "PARTIAL",
+          "required": true,
+          "evidence": [
+            "src/lib/audit.ts",
+            ".gitignore"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "redact() + gitignore policy; periodic scanner absent"
+        },
+        {
+          "name": "News ingestion",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "prisma/schema.prisma"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "NewsItem model + seed data; live RSS ingestion absent"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 2,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 33,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "regulatory_watchdog",
+      "employee_name": "Padma",
+      "role": "REGULATORY_WATCHDOG",
+      "department": "Regulatory and Compliance Intelligence",
+      "department_key": "COMPLIANCE",
+      "job_title": "SEBI / NSE / BSE Regulatory Watchdog",
+      "manager": "Justice Rao (COMPLIANCE_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "SEBI / NSE / BSE Regulatory Watchdog duties per department charter"
+      ],
+      "required_skills": [
+        "SEBI/NSE/BSE circular monitoring"
+      ],
+      "skills": [
+        {
+          "name": "SEBI/NSE/BSE circular monitoring",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "News ingestion",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "prisma/schema.prisma"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "NewsItem model + seed data; live RSS ingestion absent"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 0,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 25,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "ai_research_manager",
+      "employee_name": "Dr. Sangeeta",
+      "role": "AI_RESEARCH_MANAGER",
+      "department": "AI Model and Agent Research",
+      "department_key": "AI_RESEARCH",
+      "job_title": "AI Research Manager",
+      "manager": "The CEO (MASTER_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "AI Research Manager duties per department charter"
+      ],
+      "required_skills": [
+        "Agent evaluation benchmarks",
+        "Statistical forecasting fallback (labelled)"
+      ],
+      "skills": [
+        {
+          "name": "Agent evaluation benchmarks",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Statistical forecasting fallback (labelled)",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/kronos.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_kronos.py"
+        },
+        {
+          "name": "Multi-agent orchestration tooling",
+          "status": "PARTIAL",
+          "required": false,
+          "evidence": [
+            "src/lib/workflow/engine.ts"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": null,
+          "note": "in-house durable workflows; external frameworks evaluated-only"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 1,
+        "PARTIAL": 1,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 50,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    },
+    {
+      "employee_id": "model_drift_analyst",
+      "employee_name": "Abhay",
+      "role": "MODEL_DRIFT_ANALYST",
+      "department": "AI Model and Agent Research",
+      "department_key": "AI_RESEARCH",
+      "job_title": "Model Drift & Forecasting Evaluation Analyst",
+      "manager": "Dr. Sangeeta (AI_RESEARCH_MANAGER)",
+      "permission_level": "RESEARCH_ONLY",
+      "trading_permission": "NONE",
+      "responsibilities": [
+        "Model Drift & Forecasting Evaluation Analyst duties per department charter"
+      ],
+      "required_skills": [
+        "Model drift monitoring",
+        "Forecast error / calibration tracking"
+      ],
+      "skills": [
+        {
+          "name": "Model drift monitoring",
+          "status": "MISSING",
+          "required": true,
+          "evidence": [],
+          "evidenceMissing": [],
+          "verifiedSuite": null
+        },
+        {
+          "name": "Forecast error / calibration tracking",
+          "status": "IMPLEMENTED",
+          "required": true,
+          "evidence": [
+            "engine/alpha/kronos.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_kronos.py",
+          "note": "partial coverage — drift monitoring absent"
+        },
+        {
+          "name": "ML prediction with honest metrics",
+          "status": "IMPLEMENTED",
+          "required": false,
+          "evidence": [
+            "engine/alpha/quant.py"
+          ],
+          "evidenceMissing": [],
+          "verifiedSuite": "engine/tests/test_engine_modules.py"
+        }
+      ],
+      "counts": {
+        "IMPLEMENTED": 2,
+        "PARTIAL": 0,
+        "PROMPT_ONLY": 0,
+        "MISSING": 1,
+        "OUTDATED": 0,
+        "UNVERIFIED": 0,
+        "BLOCKED": 0
+      },
+      "competency_score": 67,
+      "development_priority": "Medium",
+      "last_audited": "2026-11-29T00:04:10.834Z"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "job_id": "suite-crash-001",
+  "strategy_id": "ALPHA-SMA-CROSS",
+  "strategy_version": "1.0.0",
+  "engine": "nautilus_trader",
+  "engine_version": "2.0.0rc11",
+  "dataset": {
+    "dataset_id": "018bdbe46cf6d640",
+    "path": "fixtures/test_only_RELIANCE_daily_240.csv",
+    "source": "SYNTHETIC_DETERMINISTIC_FIXTURE",
+    "provenance": "Phase 2B deterministic TEST_ONLY generator (not market data)",
+    "exchange": "XNSE",
+    "instrument": "RELIANCE",
+    "instrument_type": "EQUITY",
+    "frequency": "1D",
+    "start": "2025-01-01",
+    "end": "2026-01-01",
+    "classification": "TEST_ONLY",
+    "rows": 300
+  },
+  "strategy": {
+    "type": "SMA_CROSS",
+    "params": {
+      "fast": "not-a-number",
+      "slow": 50
+    }
+  },
+  "initial_capital": 100000,
+  "currency": "INR",
+  "owner_approved_budget": 100000,
+  "position_sizing": {
+    "mode": "FIXED_QTY",
+    "quantity": 10
+  },
+  "costs": {
+    "fee_model": "FIXED_PER_FILL",
+    "fee_per_fill": 20
+  },
+  "slippage": {
+    "model": "NONE"
+  },
+  "execution": {
+    "model": "BAR_MARKET"
+  },
+  "risk": {
+    "snapshot": {
+      "max_deploy_pct": 90,
+      "owner_limit_unchanged": true
+    }
+  },
+  "environment": "SIMULATION_ONLY",
+  "config_hash": "cb2b5d91b131094f"
+}

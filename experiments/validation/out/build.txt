@@ -1,0 +1,658 @@
+$ next build && cp -R .next/static .next/standalone/.next/ && cp -R public .next/standalone/
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 1303ms
+
+  Creating an optimized production build ...
+(node:14724) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:16252) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ Compiled successfully in 3.6min
+  Running TypeScript ...
+✓ Finished writing to filesystem cache in 21.1s
+✓ Finished filesystem cache database compaction in 16.5s
+  Finished TypeScript in 66s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/84) ...
+  Generating static pages using 7 workers (21/84) 
+  Generating static pages using 7 workers (42/84) 
+  Generating static pages using 7 workers (63/84) 
+✓ Generating static pages using 7 workers (84/84) in 2.6s
+Turbopack build encountered 12 warnings:
+./src/lib/skills/registry.ts:318:20
+Warning: The file pattern ('/ROOT/' <dynamic> | '/ROOT' <dynamic>) matches 38412 files in [project]/
+  [90m316 |[0m   [36mlet[0m verifiedSuite: string | [36mnull[0m = [36mnull[0m;
+  [90m317 |[0m   [36mfor[0m ([36mconst[0m p [36mof[0m spec.ev ?? []) {
+[33m[1m>[0m [90m318 |[0m     [36mif[0m (existsSync(path.resolve(process.cwd(), p))) evidence.push(p);
+  [90m    |[0m                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m319 |[0m     [36melse[0m evidenceMissing.push(p);
+  [90m320 |[0m   }
+  [90m321 |[0m   [36mlet[0m testSuite: string | [36mnull[0m = [36mnull[0m;
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  App Route:
+    ./src/lib/skills/registry.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  Instrumentation:
+    ./src/lib/skills/registry.ts
+    ./src/lib/skills/manager.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/skills/registry.ts:323:20
+Warning: The file pattern ('/ROOT/' <dynamic> | '/ROOT' <dynamic>) matches 38412 files in [project]/
+  [90m321 |[0m   [36mlet[0m testSuite: string | [36mnull[0m = [36mnull[0m;
+  [90m322 |[0m   [36mfor[0m ([36mconst[0m t [36mof[0m spec.tests ?? []) {
+[33m[1m>[0m [90m323 |[0m     [36mif[0m (existsSync(path.resolve(process.cwd(), t))) {
+  [90m    |[0m                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m324 |[0m       [36mconst[0m suiteKey = [33mObject[0m.keys([33mVERIFIED_SUITES[0m).find((k) => t.startsWith(k) || t === ...
+  [90m325 |[0m       [36mif[0m (suiteKey && [33mVERIFIED_SUITES[0m[suiteKey]) { testSuite = t; [36mbreak[0m; }
+  [90m326 |[0m       testSuite = testSuite ?? t; [90m// exists but suite not verified → UNVERIFIED[0m
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  App Route:
+    ./src/lib/skills/registry.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  Instrumentation:
+    ./src/lib/skills/registry.ts
+    ./src/lib/skills/manager.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/engine.ts:70:7
+Warning: The file pattern ('python' | 'python3' | 'py' | <dynamic>) matches 19206 files in [project]/
+  [90m68 |[0m   [36mfor[0m ([36mconst[0m candidate [36mof[0m candidates) {
+  [90m69 |[0m     [36mtry[0m {
+[33m[1m>[0m [90m70 |[0m       execFileSync(candidate, [[32m"--version"[0m], { stdio: [32m"ignore"[0m, timeout: [35m5000[0m });
+  [90m   |[0m       [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m71 |[0m       resolvedPython = candidate;
+  [90m72 |[0m       [36mreturn[0m candidate;
+  [90m73 |[0m     } [36mcatch[0m {
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/engine.ts
+    ./src/app/api/fno/route.ts
+
+  #2 [App Route]:
+    ./src/lib/engine.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  #3 [Instrumentation]:
+    ./src/lib/engine.ts
+    ./src/lib/office/state.ts
+    ./src/lib/office/scheduler.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/validation/runner.ts:30:35
+Warning: The file pattern (<dynamic> | '/ROOT/experiments/alpha_engine_venv/Scripts/python.exe' | 'python') matches 19207 files in [project]/
+  [90m28 |[0m ...[36mxport[0m [36mfunction[0m validationEngineAvailable(): { available: boolean; python: string; detai...
+  [90m29 |[0m ... [36mconst[0m python = resolveValidationPython();
+[33m[1m>[0m [90m30 |[0m ... [36mif[0m (path.isAbsolute(python) && !fs.existsSync(python)) {
+  [90m   |[0m                                     [33m[1m^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m31 |[0m ...   [36mreturn[0m { available: [36mfalse[0m, python, detail: [32m"isolated validation venv not found"[0m };
+  [90m32 |[0m ... }
+  [90m33 |[0m ... [36mif[0m (!fs.existsSync([33mCLI[0m)) [36mreturn[0m { available: [36mfalse[0m, python, detail: [32m"engine/cli.py not...[0m
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import trace:
+  App Route:
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+
+./src/lib/validation/runner.ts:68:19
+Warning: The file pattern (<dynamic> | '/ROOT/experiments/alpha_engine_venv/Scripts/python.exe' | 'python') matches 19207 files in [project]/
+  [90m66 |[0m   [36mconst[0m python = resolveValidationPython();
+  [90m67 |[0m   [36mconst[0m raw = [36mawait[0m [36mnew[0m [33mPromise[0m<{ ok: boolean; data?: unknown; error?: string; detail?: st...
+[33m[1m>[0m [90m68 |[0m     [36mconst[0m child = execFile(
+  [90m   |[0m                   [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m69 |[0m       python,
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m70 |[0m       [[33mCLI[0m, [32m"strategy_validation"[0m],
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m71 |[0m       { timeout: timeoutMs, maxBuffer: [35m1[0m << [35m28[0m, encoding: [32m"utf8"[0m, cwd: process.cwd() },
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m72 |[0m       (err, stdout, stderr) => {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m73 |[0m         [36mif[0m (err && !stdout) {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m74 |[0m           [36mreturn[0m reject([36mnew[0m [33mError[0m([32m`VALIDATION_ENGINE_SPAWN_FAILED: [0m${err.message[32m} [0m${[33mString[0m...
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m75 |[0m         }
+  [90m   |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m76 |[0m         [36mtry[0m {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m77 |[0m           resolve([33mJSON[0m.parse(stdout || [32m"{}"[0m));
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m78 |[0m         } [36mcatch[0m {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m79 |[0m           reject([36mnew[0m [33mError[0m([32m`VALIDATION_ENGINE_BAD_OUTPUT: [0m${[33mString[0m(stdout || [32m""[0m).slice([35m0[0m, [35m...[0m
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m80 |[0m         }
+  [90m   |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m81 |[0m       },
+  [90m   |[0m [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m82 |[0m     );
+  [90m   |[0m [33m[1m^^^^^[0m
+  [90m83 |[0m     [36mtry[0m {
+  [90m84 |[0m       child.stdin?.write([33mJSON[0m.stringify(payload));
+  [90m85 |[0m       child.stdin?.end();
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import trace:
+  App Route:
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+
+./src/lib/engine.ts:83:19
+Warning: The file pattern (<dynamic> | 'null' | 'python' | 'python3' | 'py') matches 19206 files in [project]/
+  [90m 81 |[0m [36masync[0m [36mfunction[0m callEngineCli<[33mT[0m>(command: string, payload: [33mRecord[0m<string, unknown>, timeou...
+  [90m 82 |[0m   [36mreturn[0m [36mnew[0m [33mPromise[0m<[33mEngineResult[0m<[33mT[0m>>((resolve, reject) => {
+[33m[1m>[0m [90m 83 |[0m     [36mconst[0m child = execFile(
+  [90m    |[0m                   [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m 84 |[0m       resolvePython(),
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 85 |[0m       [[33mCLI[0m, command],
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 86 |[0m       { timeout: timeoutMs, maxBuffer: [35m1[0m << [35m28[0m, encoding: [32m"utf8"[0m },
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 87 |[0m       (err, stdout) => {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 88 |[0m         [36mif[0m (err && !stdout) {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 89 |[0m           [36mreturn[0m reject([36mnew[0m [33mEngineError[0m([32m"ENGINE_SPAWN_FAILED"[0m, [33mString[0m(err.message)));
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 90 |[0m         }
+  [90m    |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m 91 |[0m         [36mtry[0m {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 92 |[0m           resolve([33mJSON[0m.parse(stdout || [32m"{}"[0m));
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 93 |[0m         } [36mcatch[0m {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 94 |[0m           reject([36mnew[0m [33mEngineError[0m([32m"ENGINE_BAD_OUTPUT"[0m, stdout?.slice([35m0[0m, [35m200[0m)));
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 95 |[0m         }
+  [90m    |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m 96 |[0m       },
+  [90m    |[0m [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m 97 |[0m     );
+  [90m    |[0m [33m[1m^^^^^[0m
+  [90m 98 |[0m     [36mtry[0m {
+  [90m 99 |[0m       child.stdin?.write([33mJSON[0m.stringify(payload));
+  [90m100 |[0m       child.stdin?.end();
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/engine.ts
+    ./src/app/api/fno/route.ts
+
+  #2 [App Route]:
+    ./src/lib/engine.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  #3 [Instrumentation]:
+    ./src/lib/engine.ts
+    ./src/lib/office/state.ts
+    ./src/lib/office/scheduler.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/engine.ts:83:19
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 81 |[0m [36masync[0m [36mfunction[0m callEngineCli<[33mT[0m>(command: string, payload: [33mRecord[0m<string, unknown>, timeou...
+  [90m 82 |[0m   [36mreturn[0m [36mnew[0m [33mPromise[0m<[33mEngineResult[0m<[33mT[0m>>((resolve, reject) => {
+[33m[1m>[0m [90m 83 |[0m     [36mconst[0m child = execFile(
+  [90m    |[0m                   [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m 84 |[0m       resolvePython(),
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 85 |[0m       [[33mCLI[0m, command],
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 86 |[0m       { timeout: timeoutMs, maxBuffer: [35m1[0m << [35m28[0m, encoding: [32m"utf8"[0m },
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 87 |[0m       (err, stdout) => {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 88 |[0m         [36mif[0m (err && !stdout) {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 89 |[0m           [36mreturn[0m reject([36mnew[0m [33mEngineError[0m([32m"ENGINE_SPAWN_FAILED"[0m, [33mString[0m(err.message)));
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 90 |[0m         }
+  [90m    |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m 91 |[0m         [36mtry[0m {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 92 |[0m           resolve([33mJSON[0m.parse(stdout || [32m"{}"[0m));
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 93 |[0m         } [36mcatch[0m {
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 94 |[0m           reject([36mnew[0m [33mEngineError[0m([32m"ENGINE_BAD_OUTPUT"[0m, stdout?.slice([35m0[0m, [35m200[0m)));
+  [90m    |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m 95 |[0m         }
+  [90m    |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m 96 |[0m       },
+  [90m    |[0m [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m 97 |[0m     );
+  [90m    |[0m [33m[1m^^^^^[0m
+  [90m 98 |[0m     [36mtry[0m {
+  [90m 99 |[0m       child.stdin?.write([33mJSON[0m.stringify(payload));
+  [90m100 |[0m       child.stdin?.end();
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: child_process.execFile(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/engine.ts
+    ./src/app/api/fno/route.ts
+
+  #2 [App Route]:
+    ./src/lib/engine.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  #3 [Instrumentation]:
+    ./src/lib/engine.ts
+    ./src/lib/office/state.ts
+    ./src/lib/office/scheduler.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/engine.ts:70:7
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m68 |[0m   [36mfor[0m ([36mconst[0m candidate [36mof[0m candidates) {
+  [90m69 |[0m     [36mtry[0m {
+[33m[1m>[0m [90m70 |[0m       execFileSync(candidate, [[32m"--version"[0m], { stdio: [32m"ignore"[0m, timeout: [35m5000[0m });
+  [90m   |[0m       [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m71 |[0m       resolvedPython = candidate;
+  [90m72 |[0m       [36mreturn[0m candidate;
+  [90m73 |[0m     } [36mcatch[0m {
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: child_process.execFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/engine.ts
+    ./src/app/api/fno/route.ts
+
+  #2 [App Route]:
+    ./src/lib/engine.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  #3 [Instrumentation]:
+    ./src/lib/engine.ts
+    ./src/lib/office/state.ts
+    ./src/lib/office/scheduler.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/skills/registry.ts:318:20
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m316 |[0m   [36mlet[0m verifiedSuite: string | [36mnull[0m = [36mnull[0m;
+  [90m317 |[0m   [36mfor[0m ([36mconst[0m p [36mof[0m spec.ev ?? []) {
+[33m[1m>[0m [90m318 |[0m     [36mif[0m (existsSync(path.resolve(process.cwd(), p))) evidence.push(p);
+  [90m    |[0m                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m319 |[0m     [36melse[0m evidenceMissing.push(p);
+  [90m320 |[0m   }
+  [90m321 |[0m   [36mlet[0m testSuite: string | [36mnull[0m = [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./src/lib/skills/registry.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  Instrumentation:
+    ./src/lib/skills/registry.ts
+    ./src/lib/skills/manager.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/skills/registry.ts:323:20
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m321 |[0m   [36mlet[0m testSuite: string | [36mnull[0m = [36mnull[0m;
+  [90m322 |[0m   [36mfor[0m ([36mconst[0m t [36mof[0m spec.tests ?? []) {
+[33m[1m>[0m [90m323 |[0m     [36mif[0m (existsSync(path.resolve(process.cwd(), t))) {
+  [90m    |[0m                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m324 |[0m       [36mconst[0m suiteKey = [33mObject[0m.keys([33mVERIFIED_SUITES[0m).find((k) => t.startsWith(k) || t === ...
+  [90m325 |[0m       [36mif[0m (suiteKey && [33mVERIFIED_SUITES[0m[suiteKey]) { testSuite = t; [36mbreak[0m; }
+  [90m326 |[0m       testSuite = testSuite ?? t; [90m// exists but suite not verified → UNVERIFIED[0m
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  App Route:
+    ./src/lib/skills/registry.ts
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+  Instrumentation:
+    ./src/lib/skills/registry.ts
+    ./src/lib/skills/manager.ts
+    ./src/instrumentation-node.ts
+    ./src/instrumentation.ts
+
+
+./src/lib/validation/runner.ts:68:19
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m66 |[0m   [36mconst[0m python = resolveValidationPython();
+  [90m67 |[0m   [36mconst[0m raw = [36mawait[0m [36mnew[0m [33mPromise[0m<{ ok: boolean; data?: unknown; error?: string; detail?: st...
+[33m[1m>[0m [90m68 |[0m     [36mconst[0m child = execFile(
+  [90m   |[0m                   [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m69 |[0m       python,
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m70 |[0m       [[33mCLI[0m, [32m"strategy_validation"[0m],
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m71 |[0m       { timeout: timeoutMs, maxBuffer: [35m1[0m << [35m28[0m, encoding: [32m"utf8"[0m, cwd: process.cwd() },
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m72 |[0m       (err, stdout, stderr) => {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m73 |[0m         [36mif[0m (err && !stdout) {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m74 |[0m           [36mreturn[0m reject([36mnew[0m [33mError[0m([32m`VALIDATION_ENGINE_SPAWN_FAILED: [0m${err.message[32m} [0m${[33mString[0m...
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m75 |[0m         }
+  [90m   |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m76 |[0m         [36mtry[0m {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m77 |[0m           resolve([33mJSON[0m.parse(stdout || [32m"{}"[0m));
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m78 |[0m         } [36mcatch[0m {
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m79 |[0m           reject([36mnew[0m [33mError[0m([32m`VALIDATION_ENGINE_BAD_OUTPUT: [0m${[33mString[0m(stdout || [32m""[0m).slice([35m0[0m, [35m...[0m
+  [90m   |[0m [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[33m[1m>[0m [90m80 |[0m         }
+  [90m   |[0m [33m[1m^^^^^^^^^[0m
+[33m[1m>[0m [90m81 |[0m       },
+  [90m   |[0m [33m[1m^^^^^^^^[0m
+[33m[1m>[0m [90m82 |[0m     );
+  [90m   |[0m [33m[1m^^^^^[0m
+  [90m83 |[0m     [36mtry[0m {
+  [90m84 |[0m       child.stdin?.write([33mJSON[0m.stringify(payload));
+  [90m85 |[0m       child.stdin?.end();
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: child_process.execFile(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+
+./src/lib/validation/runner.ts:30:35
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m28 |[0m ...[36mxport[0m [36mfunction[0m validationEngineAvailable(): { available: boolean; python: string; detai...
+  [90m29 |[0m ... [36mconst[0m python = resolveValidationPython();
+[33m[1m>[0m [90m30 |[0m ... [36mif[0m (path.isAbsolute(python) && !fs.existsSync(python)) {
+  [90m   |[0m                                     [33m[1m^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m31 |[0m ...   [36mreturn[0m { available: [36mfalse[0m, python, detail: [32m"isolated validation venv not found"[0m };
+  [90m32 |[0m ... }
+  [90m33 |[0m ... [36mif[0m (!fs.existsSync([33mCLI[0m)) [36mreturn[0m { available: [36mfalse[0m, python, detail: [32m"engine/cli.py not...[0m
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/lib/validation/runner.ts
+    ./src/app/api/validation/strategy/route.ts
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api
+├ ƒ /api/agents
+├ ƒ /api/approvals
+├ ƒ /api/audit
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/password
+├ ƒ /api/auth/session
+├ ƒ /api/auth/setup
+├ ƒ /api/backtest
+├ ƒ /api/boss/delegate
+├ ƒ /api/boss/notifications
+├ ƒ /api/boss/overview
+├ ƒ /api/budget
+├ ƒ /api/capital
+├ ƒ /api/capital/allocate
+├ ƒ /api/capital/check
+├ ƒ /api/capital/ledger
+├ ƒ /api/capital/live
+├ ƒ /api/capital/lock
+├ ƒ /api/capital/reconcile
+├ ƒ /api/ceo/chat
+├ ƒ /api/ceo/messages
+├ ƒ /api/chief/decision
+├ ƒ /api/committee
+├ ƒ /api/committee/[id]
+├ ƒ /api/committee/run
+├ ƒ /api/communication/activity
+├ ƒ /api/communication/retrieve
+├ ƒ /api/communication/stats
+├ ƒ /api/companions/[agent]/chat
+├ ƒ /api/companions/[agent]/history
+├ ƒ /api/companions/status
+├ ƒ /api/decision/checklist
+├ ƒ /api/decision/classify
+├ ƒ /api/decision/compare
+├ ƒ /api/decision/evaluate
+├ ƒ /api/decision/feedback
+├ ƒ /api/decision/health
+├ ƒ /api/decision/history
+├ ƒ /api/decision/metrics
+├ ƒ /api/decision/models
+├ ƒ /api/decision/rank
+├ ƒ /api/decision/sizing
+├ ƒ /api/decision/status
+├ ƒ /api/decision/validate
+├ ƒ /api/departments
+├ ƒ /api/events
+├ ƒ /api/fno
+├ ƒ /api/fno/analyze
+├ ƒ /api/governance/authorize-live
+├ ƒ /api/governance/eligibility
+├ ƒ /api/governance/policy-check
+├ ƒ /api/health
+├ ƒ /api/instruments
+├ ƒ /api/instruments/[symbol]
+├ ƒ /api/knowledge/books
+├ ƒ /api/knowledge/books/ingest-text
+├ ƒ /api/knowledge/cleanup
+├ ƒ /api/knowledge/collections
+├ ƒ /api/knowledge/compliance
+├ ƒ /api/knowledge/discovery
+├ ƒ /api/knowledge/documentation
+├ ƒ /api/knowledge/documents
+├ ƒ /api/knowledge/experiments
+├ ƒ /api/knowledge/findings
+├ ƒ /api/knowledge/formula-search
+├ ƒ /api/knowledge/gaps
+├ ƒ /api/knowledge/indicator-search
+├ ƒ /api/knowledge/ingest
+├ ƒ /api/knowledge/jobs
+├ ƒ /api/knowledge/permissions
+├ ƒ /api/knowledge/pia-intake
+├ ƒ /api/knowledge/provenance
+├ ƒ /api/knowledge/relations
+├ ƒ /api/knowledge/retrieval-activity
+├ ƒ /api/knowledge/routing
+├ ƒ /api/knowledge/search
+├ ƒ /api/knowledge/sources
+├ ƒ /api/knowledge/status
+├ ƒ /api/knowledge/storage
+├ ƒ /api/knowledge/strategy-search
+├ ƒ /api/knowledge/trading-stats
+├ ƒ /api/knowledge/upload
+├ ƒ /api/kronos
+├ ƒ /api/leaderboard
+├ ƒ /api/learning
+├ ƒ /api/learning/experiences
+├ ƒ /api/learning/experiences/[id]
+├ ƒ /api/learning/lessons
+├ ƒ /api/learning/lessons/[id]
+├ ƒ /api/learning/retrieve
+├ ƒ /api/ledger
+├ ƒ /api/market-data/activity
+├ ƒ /api/market-data/calendar
+├ ƒ /api/market-data/connections
+├ ƒ /api/market-data/consume
+├ ƒ /api/market-data/discovery
+├ ƒ /api/market-data/fno
+├ ƒ /api/market-data/history
+├ ƒ /api/market-data/overview
+├ ƒ /api/market-data/quality
+├ ƒ /api/market-data/quotes
+├ ƒ /api/market-data/sources
+├ ƒ /api/market-lab/overview
+├ ƒ /api/market-lab/symbol
+├ ƒ /api/market/monitor
+├ ƒ /api/market/timeframes
+├ ƒ /api/mcp/market-data
+├ ƒ /api/models
+├ ƒ /api/noticeboard
+├ ƒ /api/office/agent/[id]
+├ ƒ /api/office/assignments
+├ ƒ /api/office/finance
+├ ƒ /api/office/knowledge
+├ ƒ /api/office/reports
+├ ƒ /api/office/state
+├ ƒ /api/office/stream
+├ ƒ /api/org/hierarchy
+├ ƒ /api/paper/accounts
+├ ƒ /api/paper/forensics
+├ ƒ /api/paper/journal
+├ ƒ /api/paper/orders
+├ ƒ /api/paper/orders/process
+├ ƒ /api/paper/portfolio
+├ ƒ /api/paper/positions
+├ ƒ /api/paper/reconcile
+├ ƒ /api/paper/risk-monitor
+├ ƒ /api/pia/coordinate
+├ ƒ /api/pia/kpis
+├ ƒ /api/pia/status
+├ ƒ /api/pipeline/evidence
+├ ƒ /api/pipeline/registries
+├ ƒ /api/pipeline/runs
+├ ƒ /api/providers
+├ ƒ /api/recommendations
+├ ƒ /api/recommendations/[id]/approve
+├ ƒ /api/recommendations/[id]/reject
+├ ƒ /api/regime
+├ ƒ /api/review
+├ ƒ /api/risk
+├ ƒ /api/risk/alerts
+├ ƒ /api/risk/config
+├ ƒ /api/risk/evaluate
+├ ƒ /api/risk/exposure
+├ ƒ /api/risk/kill
+├ ƒ /api/scan
+├ ƒ /api/scheduler
+├ ƒ /api/settings
+├ ƒ /api/simulation/nautilus
+├ ƒ /api/skills
+├ ƒ /api/skills/[id]
+├ ƒ /api/skills/assignments
+├ ƒ /api/skills/gaps
+├ ƒ /api/skills/knowledge-to-draft
+├ ƒ /api/skills/notifications
+├ ƒ /api/skills/reviews
+├ ƒ /api/skills/stats
+├ ƒ /api/skills/tests
+├ ƒ /api/strategies
+├ ƒ /api/suggestions
+├ ƒ /api/suggestions/[id]
+├ ƒ /api/sync
+├ ƒ /api/telegram
+├ ƒ /api/trades
+├ ƒ /api/trades/events
+├ ƒ /api/trades/manage
+├ ƒ /api/trades/stop
+├ ƒ /api/validation/strategy
+├ ƒ /api/workflows
+├ ƒ /api/workflows/[id]
+├ ƒ /api/workflows/[id]/retry
+├ ƒ /api/workflows/reconcile
+├ ƒ /api/workflows/test-sleep
+├ ○ /capital
+├ ƒ /login
+└ ○ /market-lab
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+BUILD_EXIT=0

@@ -1,0 +1,36 @@
+{
+  "phase": "PHASE_3",
+  "ts_tests": {
+    "pass": 88,
+    "fail": 0,
+    "failures": []
+  },
+  "engine": {
+    "available": true,
+    "python": "D:\\ai_agent_email\\PROJECT_ALPHA_SENIOR_TRADER_UPGRADE 2\\experiments\\alpha_engine_venv\\Scripts\\python.exe",
+    "detail": "isolated Python venv with numpy/pandas/scikit-learn"
+  },
+  "real_run": {
+    "run_id": "0a813859-f7b8-49d1-8137-e2ef4b0f0a97",
+    "decision": "INSUFFICIENT_EVIDENCE",
+    "stages_passed": 9,
+    "stage_summary": {
+      "1": "PASSED",
+      "2": "PASSED",
+      "3": "PASSED",
+      "4": "PASSED",
+      "5": "PASSED",
+      "6": "PASSED",
+      "7": "PASSED",
+      "8": "PASSED",
+      "9": "PASSED",
+      "10": "REQUIRES_REVIEW",
+      "11": "BLOCKED",
+      "12": "BLOCKED",
+      "13": "BLOCKED"
+    },
+    "dataset_fingerprint": "bce7fdc4b71d321b325212fc08e2a9ce933a6643f136abb8eb9ae0c6d24e68a2",
+    "live_trading_authorized": false
+  },
+  "generated_at": "2026-12-21T00:23:17.290Z"
+}

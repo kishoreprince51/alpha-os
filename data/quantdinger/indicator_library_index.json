@@ -1,0 +1,31 @@
+{
+  "total": 444,
+  "note": "Read-only library index. Not connected to any agent tool, chart endpoint or calculation engine yet.",
+  "records": [
+    {
+      "catalog_id": "444",
+      "name": "UT Bot LinReg Confluence",
+      "category": "Other studies",
+      "description": "Runs independent buy and sell UT trails, applies the resulting regime to linear-regression candles and maintains ATR-thick longevity…",
+      "detail_url": "https://quantdinger.com/indicators/444-ut-bot-linreg-confluence.html",
+      "github_path": "library/indicators/444_quantdinger_ut_bot_linreg_confluence.py",
+      "commit": "b46e6a3e589d8f51a8b0232c99a8d0c48643a0de",
+      "license": "Apache-2.0 (root LICENSE + library/README.md license statement)",
+      "inputs": "OHLCV (open, high, low, close)",
+      "parameters": "buy_sensitivity=2 (float, 0:50:0.1, Buy sensitivity); buy_atr_period=1 (int, 0:500:1, Buy ATR period); sell_sensitivity=2 (float, 0:50:0.1, Sell sensitivity); sell_atr_period=1 (int, 0:500:1, Sell ATR period); linreg_length=11 (int, 1:200:1, LinReg length); signal_length=7 (int, 1:200:1, Signal smoothing); signal_method=SMA (str, values=SMA,EMA, Signal method); longevity_length=5 (int, 2:100:1, Longevity length); show_trails=false (bool, Show UT trails); show_zones=true (bool, Show longevity zones); show_support_resistance=true (bool, Show support resistance)",
+      "outputs": "LinReg Signal · UT Buy Trail · UT Sell Trail",
+      "dependencies": "pandas, numpy (QuantDinger indicator runtime globals); no third-party imports in source",
+      "warmup": "Not documented on catalog/source; period-based estimate from largest lookback default = 11 bars",
+      "repainting": "No — confirmed-bar calculation (no forward shift or future index detected)",
+      "numerical_behavior": "NaN guards present in source; no explicit zero-division guard detected",
+      "alpha_os_equivalent": "None",
+      "presence_status": "MISSING",
+      "chart_availability": "Unavailable — no registered chart endpoint renders this indicator",
+      "strategy_compatibility": "REQUIRES_CONVERSION — chart-only indicator (no order logic); needs separate executable strategy wrapper with completed-bar rules",
+      "indian_suitability": "ADAPTABLE — market-agnostic OHLCV calculation; requires validation on NSE/BSE bars with Indian symbols and sessions",
+      "test_status": "NOT_TESTED",
+      "final_decision": "ADAPT",
+      "local_path": "vendor/quantdinger/library/indicators/444_quantdinger_ut_bot_linreg_confluence.py"
+    }
+  ]
+}

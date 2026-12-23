@@ -1,0 +1,13 @@
+{
+  "job_id": "suite-repeat-001",
+  "config_hash": "bb632df2faffb370",
+  "state": "COMPLETED",
+  "started_at": "2026-12-20T23:03:43.396Z",
+  "finished_at": "2026-12-20T23:03:48.758Z",
+  "duration_ms": 4733,
+  "run_id": "55d4a0b3-fcaa-4dcc-8118-0eb0d23f4484",
+  "validation_errors": [],
+  "warnings": [
+    "open position present at end of simulation"
+  ]
+}

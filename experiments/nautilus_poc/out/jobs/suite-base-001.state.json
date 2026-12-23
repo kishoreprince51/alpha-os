@@ -1,0 +1,13 @@
+{
+  "job_id": "suite-base-001",
+  "config_hash": "937bfedd612b484e",
+  "state": "COMPLETED",
+  "started_at": "2026-12-20T23:03:34.524Z",
+  "finished_at": "2026-12-20T23:03:40.516Z",
+  "duration_ms": 5832,
+  "run_id": "a616d00e-089c-4d20-a295-e15d3e929434",
+  "validation_errors": [],
+  "warnings": [
+    "open position present at end of simulation"
+  ]
+}

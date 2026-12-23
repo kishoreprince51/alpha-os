@@ -1,0 +1,36 @@
+{
+  "total": 205,
+  "note": "Read-only library index. Not connected to any agent tool yet. No order capability.",
+  "records": [
+    {
+      "catalog_id": "205",
+      "name": "Y-Profit Maximizer Strategy with Exit Points",
+      "category": "Trend",
+      "family": "trend",
+      "description": "For a long, the prior close must be at most two ATR above its 100-bar trend line and the new close over half an ATR…",
+      "source_url": "https://quantdinger.com/strategies/205-y-profit-maximizer-strategy-with-exit-points.html",
+      "github_path": "library/strategies/205_quantdinger_y_profit_maximizer_strategy_with_exit_points.py",
+      "commit": "b46e6a3e589d8f51a8b0232c99a8d0c48643a0de",
+      "license": "Apache-2.0 (root LICENSE + library/README.md license statement; public catalog strategies/LICENSE.txt)",
+      "original_market": "Crypto:BTC/USDT@swap — BTC/USDT perpetual",
+      "timeframe": "1h",
+      "indicators": "RSI; Standard deviation / bands; ATR / true range; MACD; VWAP; OBV / volume; ADX/DI; SuperTrend; Stochastic",
+      "entry_rules": "Order logic in handle_data(); see description and source. Order calls: order; y_profit_maximizer_strategy_with_exi_long_exit",
+      "exit_rules": "y_profit_maximizer_strategy_with_exi_long_exit: elif short_signal and amount > 0",
+      "stop_loss": "Implemented in source (stop-related logic detected; see source)",
+      "take_profit": "Implemented in source (take-profit/target logic detected; see source)",
+      "position_sizing": "order_target_percent with target_pct fraction (default 0.95)",
+      "long_support": "Long: Yes; Short: No (metadata direction_mode=long_only)",
+      "short_support": "Long: Yes; Short: No (metadata direction_mode=long_only)",
+      "parameters": "fast_length=10 (int, 2:100:1); slow_length=30 (int, 3:250:1); trend_length=100 (int, 5:500:1); rsi_length=14 (int, 2:100:1); breakout_length=20 (int, 3:250:1); stop_loss_pct=0.030000 (float, 0.001:0.3:0.001); take_profit_pct=0.040000 (float, 0:1:0.001); trailing_stop_pct=0.020000 (float, 0:0.3:0.001); trailing_activation_pct=0.010000 (float, 0:1:0.001); target_pct=0.95 (float, 0.05:1:0.05); long_partial_exit_fraction=0.250000 (float, 0.01:1:0.01); short_partial_exit_fraction=1.000000 (float, 0.01:1:0.01)",
+      "dependencies": "QuantDinger Strategy API V2 runtime (context, g, get_history, get_position, order_target_percent, set_metadata); no third-party imports in source",
+      "warmup_bars": "500",
+      "alpha_os_equivalent": "None — no native Alpha OS implementation; registered only as QD-STRAT-205 in alpha/strategy_registry.py via quantdinger_adapter.py",
+      "presence_status": "PRESENT_BUT_NOT_CONNECTED_TO_AGENT",
+      "indian_compatibility": "ADAPTABLE — crypto perpetual strategy; needs NSE/BSE symbol, session, lot size, costs, margin and slippage mapping; not validated on Indian data",
+      "test_status": "NOT_TESTED",
+      "final_decision": "ADAPT",
+      "local_path": "vendor/quantdinger/library/strategies/205_quantdinger_y_profit_maximizer_strategy_with_exit_points.py"
+    }
+  ]
+}

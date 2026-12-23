@@ -1,0 +1,98 @@
+{
+  "environment": "SIMULATION_ONLY",
+  "engine": {
+    "name": "alpha_os_existing",
+    "version": "engine-1.0.0"
+  },
+  "dataset": {
+    "path": "fixtures/test_only_RELIANCE_daily_240.csv",
+    "instrument": "RELIANCE",
+    "instrument_type": "EQUITY",
+    "exchange": "NSE (simulated daily OHLC)",
+    "frequency": "1D",
+    "rows": 300,
+    "start": "2025-01-01T09:15:00+05:30",
+    "end": "2026-02-24T09:15:00+05:30",
+    "classification": "TEST_ONLY"
+  },
+  "config": {
+    "strategy": "SMA_CROSS",
+    "fast": 20,
+    "slow": 50,
+    "initial_capital": 100000.0,
+    "risk_pct_per_trade": 0.3,
+    "spread_bps": 6.0,
+    "product": "DELIVERY",
+    "execution": "signal on close \u2192 filled NEXT_OPEN; statutory Indian charges + spread slippage; end-of-period liquidation; stop/target intrabar"
+  },
+  "metrics": {
+    "initial_capital": 100000.0,
+    "final_equity": 102106.73,
+    "net_pnl": 2106.73,
+    "gross_pnl": 2144.7,
+    "total_fees": 23.67,
+    "slippage_cost": 14.3,
+    "max_drawdown_pct": 1.03,
+    "win_rate": 1.0,
+    "profit_factor": null,
+    "trade_count": 1,
+    "entries_rejected": 0
+  },
+  "trades": [
+    {
+      "side": "LONG",
+      "qty": 10,
+      "entry_price": 964.44,
+      "exit_price": 1177.48,
+      "entry_ts": "2025-06-02T09:15:00+05:30",
+      "exit_ts": "2026-02-24T09:15:00+05:30",
+      "entry_bar": 108,
+      "exit_bar": 299,
+      "exit_reason": "END_OF_TEST",
+      "intrabar_ambiguity": null,
+      "partial": false,
+      "remaining_qty": 0,
+      "partial_entry": false,
+      "gross_pnl": 2130.4,
+      "entry_charges": 11.46,
+      "exit_charges": 12.21,
+      "charges": 23.67,
+      "net_pnl": 2106.73,
+      "equity_after": 102106.73
+    }
+  ],
+  "n_trades_total": 1,
+  "raw": {
+    "n_trades": 1,
+    "win_rate_pct": 100.0,
+    "profit_factor": null,
+    "expectancy_rs": 2106.73,
+    "net_return_pct": 2.107,
+    "max_drawdown_pct": 1.03,
+    "sharpe": 1.674,
+    "sortino": 1.432,
+    "avg_win": 2106.73,
+    "avg_loss": 0.0,
+    "monthly_returns_pct": {
+      "2025-01": 0.0,
+      "2025-02": 0.0,
+      "2025-03": 0.0,
+      "2025-04": 0.0,
+      "2025-05": 0.0,
+      "2025-06": 0.68,
+      "2025-07": 0.1,
+      "2025-08": -0.13,
+      "2025-09": 0.2,
+      "2025-10": 0.69,
+      "2025-11": -0.09,
+      "2025-12": -0.48,
+      "2026-01": 0.88,
+      "2026-02": 0.24
+    },
+    "final_equity": 102106.73,
+    "start_idx": 0,
+    "charges_total": 23.67,
+    "slippage_total": 14.3,
+    "entries_rejected": 0
+  }
+}

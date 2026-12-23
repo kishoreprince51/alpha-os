@@ -1,0 +1,7 @@
+{
+  "errors": [],
+  "warnings": [],
+  "network_failures": [
+    "GET http://localhost:3000/login?_rsc=4aJJxgcLnMp4DK8O - net::ERR_ABORTED"
+  ]
+}

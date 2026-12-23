@@ -1,0 +1,42 @@
+── 1. profitable absolute return + benchmark outperformance
+  PASS absolute POSITIVE
+  PASS relative OUTPERFORMED
+  PASS expectancy POSITIVE
+  PASS decision RESEARCH_CANDIDATE
+  PASS primary RESEARCH_CANDIDATE
+  PASS never EDGE
+── 2. NEGATIVE absolute return but benchmark outperformance (the shipped bug)
+  PASS absolute NEGATIVE
+  PASS relative OUTPERFORMED (still true)
+  PASS expectancy NEGATIVE
+  PASS decision REJECTED
+  PASS NOT promoted for beating the benchmark
+  PASS never EDGE
+── 3. profitable return but benchmark underperformance
+  PASS absolute POSITIVE
+  PASS relative UNDERPERFORMED
+  PASS decision RESEARCH_CANDIDATE (absolute still positive)
+  PASS summary states underperformance
+── 4. negative return and benchmark underperformance
+  PASS absolute NEGATIVE
+  PASS relative UNDERPERFORMED
+  PASS decision REJECTED
+── 5. positive gross but negative net (costs erode the edge)
+  PASS absolute NEGATIVE after costs
+  PASS expectancy NEGATIVE
+  PASS decision REJECTED
+  PASS never EDGE
+── 6. insufficient sample size
+  PASS expectancy measurable (>= evidence floor)
+  PASS primary INSUFFICIENT_EVIDENCE
+  PASS codes include INSUFFICIENT_EVIDENCE
+  PASS decision REJECTED
+── 7. strong in-sample, poor out-of-sample
+  PASS primary UNSTABLE_OUT_OF_SAMPLE
+  PASS codes include UNSTABLE_OUT_OF_SAMPLE
+  PASS decision REJECTED
+── 8. excessive drawdown blocks promotion even when profitable
+  PASS absolute POSITIVE
+  PASS decision REJECTED on drawdown
+
+RESULT: 32 passed, 0 failed

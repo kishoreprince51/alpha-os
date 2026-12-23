@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, "release/**"]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck-and-build:
+    name: TypeScript + production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Generate Prisma client
+        run: bunx prisma generate
+      - name: Type check
+        run: node node_modules/typescript/bin/tsc --noEmit
+      - name: Production build
+        run: bun run build
+        env:
+          DATABASE_URL: "file:../db/ci.db"
+          AUTH_SESSION_SECRET: "ci-only-secret-placeholder-32chars!!"
+          ENGINE_MODE: "cli"
+          LLM_PROVIDER: "none"
+          LIVE_TRADING_ENABLED: "false"
+          ENABLE_LIVE_ORDER_EXECUTION: "false"
+
+  engine-tests:
+    name: Python engine tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: engine/requirements.txt
+      - name: Install engine dependencies
+        run: pip install -r requirements.txt
+      - name: Run pytest
+        run: python -m pytest tests/ -q

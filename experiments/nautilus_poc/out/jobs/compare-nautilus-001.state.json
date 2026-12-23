@@ -1,0 +1,13 @@
+{
+  "job_id": "compare-nautilus-001",
+  "config_hash": "e18ce31899b6156f",
+  "state": "COMPLETED",
+  "started_at": "2026-12-20T22:57:38.118Z",
+  "finished_at": "2026-12-20T22:58:06.655Z",
+  "duration_ms": 28286,
+  "run_id": "c0eac9da-fb73-4619-aa2b-958dab98f9c3",
+  "validation_errors": [],
+  "warnings": [
+    "open position present at end of simulation"
+  ]
+}

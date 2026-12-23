@@ -1,0 +1,12 @@
+$ next build && cp -R .next/static .next/standalone/.next/ && cp -R public .next/standalone/
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 996ms
+
+  Creating an optimized production build ...
+(node:18796) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ Compiled successfully in 5.9min
+  Running TypeScript ...
+✓ Finished writing to filesystem cache in 15.4s
+error: script "build" exited with code 255

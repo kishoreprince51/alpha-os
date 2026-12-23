@@ -1,0 +1,75 @@
+# Project Alpha OS — production deployment (single node, ARM64-friendly)
+#
+# Quick start:
+#   cp .env.example .env            # then fill AUTH_SESSION_SECRET (>=16 chars)
+#   docker compose up --build -d
+#   app: http://localhost:3000     # bound to 127.0.0.1 — put Caddy in front
+#
+# Required secrets (fail-fast):
+#   AUTH_SESSION_SECRET   owner session signing key — the app REFUSES to start
+#                         in production without an explicit persistent secret
+#                         (a generated key would invalidate sessions on restart).
+#
+# Security posture:
+#   * owner authentication is ENABLED (login + HttpOnly signed session cookie);
+#   * the app port is bound to 127.0.0.1 — put Caddy with real access controls
+#     in front before exposing this machine;
+#   * cross-origin mutations are rejected; per-IP rate limits apply;
+#   * live trading is disabled by policy (LIVE_TRADING_ENABLED=false).
+#
+# Engine modes:
+#   * cli (default) — the app image runs the Python engine as a subprocess.
+#     No sidecar is started; `docker compose up` is enough.
+#   * http — optional FastAPI sidecar, internal only. Enable with:
+#       docker compose --profile engine-http up -d
+#     and set ENGINE_MODE=http. NEVER expose 8810 publicly.
+services:
+  engine:
+    profiles: ["engine-http"]
+    build:
+      context: ./engine
+      dockerfile: Dockerfile
+    expose: ["8810"]
+    environment:
+      - ENGINE_BIND=0.0.0.0:8810
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8810/health',timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      - DATABASE_URL=file:/app/db/custom.db
+      - AUTH_SESSION_SECRET=${AUTH_SESSION_SECRET:?AUTH_SESSION_SECRET must be set (>=16 chars) — the app refuses to start in production without it}
+      - ENGINE_MODE=${ENGINE_MODE:-cli}
+      - LLM_PROVIDER=${LLM_PROVIDER:-zai}
+      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.1}
+      - KITE_API_KEY=${KITE_API_KEY:-}
+      - KITE_API_SECRET=${KITE_API_SECRET:-}
+      - ANGEL_API_KEY=${ANGEL_API_KEY:-}
+      - ANGEL_CLIENT_CODE=${ANGEL_CLIENT_CODE:-}
+      - UPSTOX_API_KEY=${UPSTOX_API_KEY:-}
+      - UPSTOX_SECRET=${UPSTOX_SECRET:-}
+      - LIVE_TRADING_ENABLED=false
+      - ENABLE_LIVE_ORDER_EXECUTION=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    volumes:
+      - app-data:/app/db
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  app-data:

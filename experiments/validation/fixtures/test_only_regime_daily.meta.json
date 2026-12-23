@@ -1,0 +1,16 @@
+{
+  "dataset_id": "TEST_ONLY_REGIME_DAILY_V1",
+  "classification": "TEST_ONLY",
+  "securities_label": "SYNTHETIC TEST FIXTURE \u2014 NOT MARKET DATA",
+  "rows": 2168,
+  "first_ts": "2015-01-02",
+  "last_ts": "2023-04-25",
+  "provider": "ALPHA_OS_SYNTHETIC_FIXTURE",
+  "exchange": "SYNTHETIC",
+  "instrument": "TEST_INDEX",
+  "timeframe": "1D",
+  "provenance": "deterministic generator scripts/gen_phase3_fixture.py seed=20260303; alternating up/down/chop/high-vol legs repeated twice",
+  "license": "INTERNAL_TEST_ONLY_NOT_FOR_REDISTRIBUTION",
+  "generator": "scripts/gen_phase3_fixture.py",
+  "seed": 20260303
+}

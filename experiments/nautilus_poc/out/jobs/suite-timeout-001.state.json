@@ -1,0 +1,9 @@
+{
+  "job_id": "suite-timeout-001",
+  "config_hash": "7bf4dd645b89a6cb",
+  "state": "FAILED",
+  "started_at": "2026-12-20T23:03:40.607Z",
+  "finished_at": "2026-12-20T23:03:40.660Z",
+  "error": "SIMULATION_TIMEOUT",
+  "duration_ms": 53
+}

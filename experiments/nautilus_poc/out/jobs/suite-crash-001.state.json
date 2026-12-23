@@ -1,0 +1,14 @@
+{
+  "job_id": "suite-crash-001",
+  "config_hash": "cb2b5d91b131094f",
+  "state": "FAILED",
+  "started_at": "2026-12-20T23:03:40.700Z",
+  "finished_at": "2026-12-20T23:03:42.658Z",
+  "duration_ms": 1954,
+  "run_id": "5dd13c29-b09d-4430-ba0a-06d7a3c232a2",
+  "validation_errors": [
+    "required_fields: missing strategy_id, strategy_version, engine, dataset, config_hash, initial_capital, final_equity, gross_pnl, net_pnl, total_fees, slippage_cost, max_drawdown, win_rate, profit_factor, trade_count, order_count, filled_order_count, rejected_order_count, partial_fill_count, positions, orders, fills"
+  ],
+  "warnings": [],
+  "error": "required_fields: missing strategy_id, strategy_version, engine, dataset, config_hash, initial_capital, final_equity, gross_pnl, net_pnl, total_fees, slippage_cost, max_drawdown, win_rate, profit_factor, trade_count, order_count, filled_order_count, rejected_order_count, partial_fill_count, positions, orders, fills"
+}

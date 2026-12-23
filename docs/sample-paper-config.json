@@ -1,0 +1,32 @@
+{
+  "_comment": "Sample paper-trading configuration — engineering defaults for SIMULATED testing only. Not financial advice.",
+  "mode": "PAPER",
+  "live_trading": false,
+  "risk": {
+    "capital": 1000000,
+    "maxRiskPerTradePct": 0.5,
+    "dailyLossLimitPct": 1.5,
+    "weeklyDdLimitPct": 6,
+    "maxSingleStockPct": 10,
+    "maxSectorPct": 25,
+    "maxOpenPositions": 8,
+    "maxDailyOrders": 10,
+    "consecutiveLossDaysHalt": 3,
+    "minRiskReward": 1.2,
+    "eventBlockHoursBefore": 4,
+    "leverageEnabled": false
+  },
+  "fill_model": {
+    "spread_bps_default": 6,
+    "product": "INTRADAY",
+    "note": "Charges are indicative estimates (brokerage/STT/txn/SEBI/stamp/GST); verify with broker."
+  },
+  "committee": {
+    "llm_provider": "zai",
+    "llm_max_calls_per_session": 8,
+    "debate_rounds": 1,
+    "quant_horizon_days": 5
+  },
+  "watchlist": ["RELIANCE", "TCS", "HDFCBANK", "INFY", "TATAMOTORS", "SBIN"],
+  "disclaimers": ["Research-educational only", "MOCK data labeled", "UNOFFICIAL Yahoo labeled", "SIMULATED fills", "No guaranteed returns"]
+}

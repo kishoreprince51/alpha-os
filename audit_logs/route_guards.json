@@ -1,0 +1,357 @@
+{
+  "routes": 174,
+  "byGuard": {
+    "ownerGuard": 131,
+    "NONE": 42,
+    "mcpAuthorized": 1
+  },
+  "noGuard": [
+    {
+      "path": "/api/auth/login",
+      "file": "src/app/api/auth/login/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/auth/logout",
+      "file": "src/app/api/auth/logout/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/auth/session",
+      "file": "src/app/api/auth/session/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/auth/setup",
+      "file": "src/app/api/auth/setup/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/companions/[agent]/chat",
+      "file": "src/app/api/companions/[agent]/chat/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/companions/[agent]/history",
+      "file": "src/app/api/companions/[agent]/history/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/companions/status",
+      "file": "src/app/api/companions/status/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/classify",
+      "file": "src/app/api/decision/classify/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/compare",
+      "file": "src/app/api/decision/compare/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/evaluate",
+      "file": "src/app/api/decision/evaluate/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/feedback",
+      "file": "src/app/api/decision/feedback/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/health",
+      "file": "src/app/api/decision/health/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/history",
+      "file": "src/app/api/decision/history/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/metrics",
+      "file": "src/app/api/decision/metrics/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/models",
+      "file": "src/app/api/decision/models/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/rank",
+      "file": "src/app/api/decision/rank/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/status",
+      "file": "src/app/api/decision/status/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/decision/validate",
+      "file": "src/app/api/decision/validate/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/events",
+      "file": "src/app/api/events/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/governance/authorize-live",
+      "file": "src/app/api/governance/authorize-live/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/governance/eligibility",
+      "file": "src/app/api/governance/eligibility/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/governance/policy-check",
+      "file": "src/app/api/governance/policy-check/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/health",
+      "file": "src/app/api/health/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/activity",
+      "file": "src/app/api/market-data/activity/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/calendar",
+      "file": "src/app/api/market-data/calendar/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/consume",
+      "file": "src/app/api/market-data/consume/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/fno",
+      "file": "src/app/api/market-data/fno/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/history",
+      "file": "src/app/api/market-data/history/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/overview",
+      "file": "src/app/api/market-data/overview/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/quality",
+      "file": "src/app/api/market-data/quality/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market-data/quotes",
+      "file": "src/app/api/market-data/quotes/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market/monitor",
+      "file": "src/app/api/market/monitor/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/market/timeframes",
+      "file": "src/app/api/market/timeframes/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/pia/coordinate",
+      "file": "src/app/api/pia/coordinate/route.ts",
+      "verbs": [
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/pia/kpis",
+      "file": "src/app/api/pia/kpis/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/pia/status",
+      "file": "src/app/api/pia/status/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/pipeline/evidence",
+      "file": "src/app/api/pipeline/evidence/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/pipeline/registries",
+      "file": "src/app/api/pipeline/registries/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/pipeline/runs",
+      "file": "src/app/api/pipeline/runs/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api",
+      "file": "src/app/api/route.ts",
+      "verbs": [
+        "GET"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/suggestions/[id]",
+      "file": "src/app/api/suggestions/[id]/route.ts",
+      "verbs": [
+        "PATCH"
+      ],
+      "guard": "NONE"
+    },
+    {
+      "path": "/api/suggestions",
+      "file": "src/app/api/suggestions/route.ts",
+      "verbs": [
+        "GET",
+        "POST"
+      ],
+      "guard": "NONE"
+    }
+  ],
+  "originOnly": []
+}

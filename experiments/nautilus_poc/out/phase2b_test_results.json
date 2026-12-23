@@ -1,0 +1,230 @@
+{
+  "generated_at": "2026-12-20T23:03:49.070Z",
+  "environment": "SIMULATION_ONLY",
+  "label": "SIMULATION — NOT LIVE TRADING",
+  "total": 55,
+  "passed": 55,
+  "failed": 0,
+  "results": [
+    {
+      "name": "JOB: canonical valid job passes validation and hash matches",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: missing required field rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: capital above owner-approved budget rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: hard budget ceiling (owner_approved_budget > 100000) rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: options instrument rejected explicitly",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: futures instrument rejected explicitly",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: non-EQUITY instrument_type rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: dataset path traversal rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: tampered config_hash rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: environment must be SIMULATION_ONLY",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: unsupported execution/slippage assumptions rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: bad job_id (path characters) rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "JOB: rejected by API layer does not create any state file",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: service health exposes Python 3.14 and Nautilus 2.0.0rc11",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: real job submitted, completed and independently validated",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: result retrieval returns persisted state and result",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: job idempotency returns cached result without rerunning",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: duplicate job id with different config is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: timeout produces FAILED, not success",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: engine process failure is reported as FAILED",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: cancellation of a running job results in CANCELLED",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: cancelling terminal job is a no-op with terminal state; unknown job rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "INTEGRATION: repeated run is deterministic (repeatability)",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: baseline real result passes all independent checks",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: gross P&L arithmetic inconsistency rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: tampered net_pnl only is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: fees must equal sum of fill commissions",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: initial capital must match the job and stay within budget",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: drawdown must be non-negative and match the equity curve",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: position arithmetic rejects FLAT position with non-zero quantity",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: fill record validation rejects negative price and bad side",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: partial fill count consistency (mismatch rejected, correct recount accepted)",
+      "result": "PASS"
+    },
+    {
+      "name": "FINANCIAL: nonzero slippage under NONE model rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: duplicate fill event rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: duplicate / missing order ids rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: unexpected result fields rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: missing required field rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: job id / run id / config hash mismatch rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: wrong strategy version rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: wrong dataset provenance / instrument / date range rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: incomplete / failed / RUNNING results are INVALID_RESULT (HTTP 200 not success)",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: unsupported/invalid order status rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: SIMULATION_ONLY and label preserved; tampered label rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "RESULT: duplicate fill qty/order arithmetic mismatch rejected (trade_count)",
+      "result": "PASS"
+    },
+    {
+      "name": "PIPELINE: validated positive result does NOT auto-promote",
+      "result": "PASS"
+    },
+    {
+      "name": "PIPELINE: invalid result fails the stage",
+      "result": "PASS"
+    },
+    {
+      "name": "COMPARISON: same dataset on both engines, differences explained, repeatable",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: simulation modules do not import ledger, OMS, risk, paper or DB modules",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: no broker credentials or live-order handlers in simulation code",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: simulation API route is owner-guarded and has no live execution action",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: no live-order endpoints exist under the simulation API tree",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: pipeline attachment writes only EvidenceRecord/PipelineStage/AuditLog, never strategies or trading tables",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: service.py enforces SIMULATION_ONLY, EQUITY only and fixture path containment",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: adapter writes only under experiments/nautilus_poc/out and has no network calls",
+      "result": "PASS"
+    },
+    {
+      "name": "SECURITY: result claims cannot change capital authority (no capital/risk fields applied)",
+      "result": "PASS"
+    }
+  ]
+}

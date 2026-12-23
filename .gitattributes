@@ -1,0 +1,21 @@
+# Normalise line endings across platforms
+* text=auto eol=lf
+
+# Windows scripts keep CRLF so cmd.exe parses them correctly
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets — never diff or convert
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.db binary
+
+# Lockfiles: generated, do not merge by hand
+bun.lock -diff linguist-generated
