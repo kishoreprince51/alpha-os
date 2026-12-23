@@ -30,7 +30,7 @@ function useApi<T>(path: string, deps: unknown[] = []) {
       setLoading(false);
     }
   }, [path]);
-  React.useEffect(() => { load();   }, deps);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); }, deps);
   return { data, error, loading, reload: load };
 }
 
@@ -631,7 +631,7 @@ export function IntradayDesk() {
     catch (e: any) { setError(e.message); }
     setBusy(false);
   };
-  React.useEffect(() => { run(symbol);   }, []);
+  React.useEffect(() => { queueMicrotask(() => { void run(symbol); }); }, []);
   const suite = data?.suite;
   return (
     <div className="space-y-5">

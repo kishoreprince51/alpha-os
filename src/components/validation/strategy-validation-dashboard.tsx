@@ -278,7 +278,7 @@ export function StrategyValidationDashboard() {
     }
   }, []);
 
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
 
   const selected = runs.find((r) => r.id === selectedId) ?? runs[0] ?? null;
   const record = selected?.record ?? null;

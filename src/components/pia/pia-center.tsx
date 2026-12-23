@@ -13,7 +13,7 @@ export function PiaCenter() {
   const load = React.useCallback(async () => {
     try { setStatus(await api("/api/pia/status")); } catch { /* ignore */ }
   }, []);
-  React.useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const coordinate = async () => {
     setCoordinating(true);

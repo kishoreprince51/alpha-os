@@ -26,7 +26,7 @@ process.env.DATABASE_URL = `file:${TMP_DB}`;
 let pass = 0, fail = 0;
 const check = (name: string, ok: boolean, detail = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
-  ok ? pass++ : fail++;
+  if (ok) pass++; else fail++;
 };
 
 async function main() {

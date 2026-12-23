@@ -16,7 +16,7 @@ export function Scanner({ onSendToCommittee }: { onSendToCommittee: (symbol: str
   const load = React.useCallback(async () => {
     try { const d = await api("/api/scan"); if (d.run) setData(d); } catch {}
   }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
 
   const runScan = async () => {
     setBusy(true); setError(null);

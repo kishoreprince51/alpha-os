@@ -118,7 +118,7 @@ export function CapitalManagement({ standalone = false }: { standalone?: boolean
     }
   }, []);
   React.useEffect(() => {
-    load();
+    queueMicrotask(() => { void load(); });
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
   }, [load]);

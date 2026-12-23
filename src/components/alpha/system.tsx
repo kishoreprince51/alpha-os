@@ -17,7 +17,7 @@ export function Providers() {
   const [busy, setBusy] = React.useState(false);
   const { toast } = useToast();
   const load = React.useCallback(async () => { try { setData(await api("/api/providers")); } catch {} }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
   const test = async () => {
     setBusy(true);
     try {
@@ -140,7 +140,7 @@ export function Settings() {
       setYahoo(d.settings.yahoo_enabled === "true");
     } catch {}
   }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
   const save = async () => {
     try {
       await api("/api/settings", { method: "PUT", body: JSON.stringify({ llm_provider: provider, yahoo_enabled: yahoo }) });

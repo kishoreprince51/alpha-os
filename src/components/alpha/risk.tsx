@@ -32,7 +32,7 @@ export function RiskManagement({ onKilled }: { onKilled?: () => void }) {
       });
     } catch {}
   }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); }, [load]);
 
   const saveConfig = async () => {
     setBusy(true);

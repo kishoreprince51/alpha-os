@@ -59,7 +59,7 @@ const NAV = [
     { key: "pia", label: "PIA Dashboard", icon: Brain },
     { key: "decision", label: "Decision Intelligence", icon: Cpu },
     { key: "knowledge", label: "Knowledge Center", icon: Database },
-    { key: "skills", label: "Skill Center", icon: GraduationCap },
+    { key: "skill-center", label: "Skill Center", icon: GraduationCap },
     { key: "discovery", label: "Discovery Center", icon: ScanSearch },
     { key: "overview", label: "Overview", icon: LayoutDashboard },
     { key: "departments", label: "Department HQ", icon: Building2 },
@@ -173,7 +173,7 @@ function StatusChip({ label, value, ok = true }: { label: string; value: string;
 function ThemeToggle() {
   const [dark, setDark] = React.useState(true);
   React.useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
+    queueMicrotask(() => setDark(document.documentElement.classList.contains("dark")));
   }, []);
   const toggle = () => {
     const next = !dark;
@@ -200,7 +200,7 @@ function ThemeToggle() {
   );
 }
 
-export function AlphaApp() {
+export function AlphaApp({ onBackToOffice }: { onBackToOffice?: () => void }) {
   const [view, setView] = React.useState("overview");
   const [navOpen, setNavOpen] = React.useState(false);
   const [kill, setKill] = React.useState(false);
@@ -233,6 +233,11 @@ export function AlphaApp() {
             <Button variant="ghost" size="icon" className="lg:hidden h-8 w-8" onClick={() => setNavOpen(!navOpen)} aria-label="Toggle navigation">
               {navOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
+            {onBackToOffice && (
+              <Button variant="outline" size="sm" className="h-8 gap-1.5 border-primary/40 text-primary" onClick={onBackToOffice}>
+                <Building2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Office</span>
+              </Button>
+            )}
             <motion.button
               className="flex items-center gap-2.5 min-w-0 text-left"
               onClick={() => go("overview")}
@@ -384,7 +389,7 @@ export function AlphaApp() {
               {view === "pia" && <PiaCenter />}
               {view === "decision" && <DecisionCenter />}
               {view === "knowledge" && <KnowledgeCenter />}
-              {view === "skills" && <SkillCenter />}
+              {view === "skill-center" && <SkillCenter />}
               {view === "discovery" && <DiscoveryCenter />}
               {view === "monitor" && <MarketMonitor />}
               {view === "scanner" && <Scanner onSendToCommittee={(s) => { setCommitteeSymbol(s); go("committee"); }} />}

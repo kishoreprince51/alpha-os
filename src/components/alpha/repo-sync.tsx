@@ -49,7 +49,7 @@ export function RepoSync() {
     finally { setLoading(false); }
   }, []);
 
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
 
   async function post(action: string, payload: Record<string, unknown> = {}) {
     setBusy(action + ":" + String(payload.fullName ?? ""));

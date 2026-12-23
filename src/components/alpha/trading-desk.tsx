@@ -157,7 +157,7 @@ function ChecklistTab({ decision }: { decision: Any | null }) {
       setResult(await api<Any>("/api/decision/checklist", { method: "POST", body: JSON.stringify({ symbol: s }) }));
     } catch { setResult(null); } finally { setBusy(false); }
   };
-  React.useEffect(() => { if (decision?.symbol && decision.verdict === "TRADE_CANDIDATE") { setSymbol(decision.symbol); run(decision.symbol); } }, [decision?.planId, symbol]);
+  React.useEffect(() => { if (decision?.symbol && decision.verdict === "TRADE_CANDIDATE") { const sym = decision.symbol; queueMicrotask(() => { setSymbol(sym); void run(sym); }); } }, [decision?.planId, symbol]);
   const items: Any[] = result?.items ?? [];
   return (
     <div className="space-y-4">
@@ -287,7 +287,7 @@ function TradeMgmtTab({ onChanged }: { onChanged?: () => void }) {
       if (!sel && d.positions?.length) setSel(d.positions[0].positionId);
     } catch (e: any) { setError(new Error(e?.message ?? "load failed")); }
   }, [sel]);
-  React.useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const pos = data?.positions?.find((p: Any) => p.positionId === sel) ?? null;
 
@@ -631,7 +631,7 @@ function FnoTab() {
 export function TradingDesk({ refreshKey = 0 }: { refreshKey?: number }) {
   const [decision, setDecision] = React.useState<Any | null>(null);
   const [, setTick] = React.useState(0);
-  React.useEffect(() => { setTick((t) => t + 1); }, [refreshKey]);
+  React.useEffect(() => { queueMicrotask(() => setTick((t) => t + 1)); }, [refreshKey]);
   return (
     <div className="space-y-5">
       <SectionTitle eyebrow="EXECUTION" title="Senior Trader Desk"

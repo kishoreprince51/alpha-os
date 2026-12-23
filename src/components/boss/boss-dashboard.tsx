@@ -54,7 +54,7 @@ export function BossDashboard() {
     try { setData(await api("/api/boss/overview")); setErr(null); }
     catch (e: any) { setErr(String(e?.message ?? e)); }
   }, []);
-  React.useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
 
   const delegate = async () => {
     if (!objective.trim()) { toast({ title: "Objective is required", variant: "destructive" as any }); return; }

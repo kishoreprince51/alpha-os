@@ -21,7 +21,7 @@ export function MarketMonitor() {
   }, []);
 
   React.useEffect(() => {
-    load();
+    queueMicrotask(() => { void load(); });
     const iv = setInterval(load, 5000);
     return () => clearInterval(iv);
   }, [load]);

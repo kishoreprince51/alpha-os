@@ -99,11 +99,11 @@ export function MarketLab({
 
   /* theme + clock */
   React.useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
+    queueMicrotask(() => setDark(document.documentElement.classList.contains("dark")));
     const t = setInterval(() => {
       setIstNow(new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false }));
     }, 1000);
-    setIstNow(new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false }));
+    queueMicrotask(() => setIstNow(new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false })));
     return () => clearInterval(t);
   }, []);
   const toggleTheme = () => {
@@ -126,7 +126,7 @@ export function MarketLab({
     }
   }, []);
   React.useEffect(() => {
-    loadOv();
+    queueMicrotask(() => { void loadOv(); });
     const t = setInterval(loadOv, 60_000);
     return () => clearInterval(t);
   }, [loadOv, tick]);

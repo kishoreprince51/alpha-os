@@ -35,8 +35,8 @@ export function Committee({ initialSymbol, onDecided }: { initialSymbol?: string
   const loadSessions = React.useCallback(async () => {
     try { const d = await api("/api/committee"); setSessions(d.sessions); if (d.sessions.length) await open(d.sessions[0].id); } catch {}
   }, [open]);
-  React.useEffect(() => { loadSessions(); }, [loadSessions]);
-  React.useEffect(() => { if (initialSymbol) setSymbol(initialSymbol); }, [initialSymbol]);
+  React.useEffect(() => { queueMicrotask(() => { void loadSessions(); }); }, [loadSessions]);
+  React.useEffect(() => { if (initialSymbol) queueMicrotask(() => setSymbol(initialSymbol)); }, [initialSymbol]);
 
   const run = async () => {
     setRunning(true); setError(null); setDetail(null);

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { canProcess } from "@/lib/compliance";
 
 import { ingestDocument } from "@/lib/knowledge/ingestion";
+import { isCollection } from "@/lib/knowledge/collections";
 
 
 
@@ -235,11 +236,7 @@ export async function processSource(sourceId: string, input: {
 
 
 function isValidCollection(v: string): boolean {
-
-  const { isCollection } = require("@/lib/knowledge/collections");
-
   return isCollection(v);
-
 }
 
 

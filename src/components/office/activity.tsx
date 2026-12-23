@@ -108,8 +108,7 @@ export function MeetingTranscript({ sessionId, onBack }: { sessionId: string; on
   const [err, setErr] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    setData(null);
-    setErr(null);
+    queueMicrotask(() => { setData(null); setErr(null); });
     api(`/api/committee/${sessionId}`)
       .then((d: any) => setData(d.session ?? d))
       .catch((e) => setErr(String(e.message ?? e)));

@@ -48,7 +48,7 @@ export function Workflows() {
   }, [refresh]);
 
   React.useEffect(() => {
-    if (!open) { setDetail(null); return; }
+    if (!open) { queueMicrotask(() => setDetail(null)); return; }
     api(`/api/workflows/${open}`).then((d: any) => setDetail(d)).catch(() => setDetail(null));
   }, [open, rows?.length]);
 

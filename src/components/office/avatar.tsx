@@ -47,10 +47,10 @@ export function AgentAvatar({
     prevKey.current = target.key;
     const from = leg ? leg.path[leg.i] : pos;
     fromRef.current = from;
-    if (reduce) { setPos(target.pt); setLeg(null); return; }
+    if (reduce) { queueMicrotask(() => { setPos(target.pt); setLeg(null); }); return; }
     const path = findPath(from, target.pt);
-    if (path.length <= 1) { setPos(target.pt); setLeg(null); return; }
-    setLeg({ path, i: 1 });
+    if (path.length <= 1) { queueMicrotask(() => { setPos(target.pt); setLeg(null); }); return; }
+    queueMicrotask(() => setLeg({ path, i: 1 }));
      
   }, [target.key]);
 
@@ -71,7 +71,7 @@ export function AgentAvatar({
   const msgTs = agent.lastMessage ? new Date(agent.lastMessage.ts).getTime() : 0;
   const fresh = allowBubble && !stale && !!msgTs && Date.now() - msgTs < bubbleMs;
   React.useEffect(() => {
-    setShowBubble(fresh);
+    queueMicrotask(() => setShowBubble(fresh));
     if (!fresh) return;
     const t = setTimeout(() => setShowBubble(false), Math.max(1000, bubbleMs - (Date.now() - msgTs)));
     return () => clearTimeout(t);

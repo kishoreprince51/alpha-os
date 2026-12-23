@@ -52,7 +52,7 @@ export function ModelPerformance() {
   const [busy, setBusy] = React.useState(false);
   const { toast } = useToast();
   const load = React.useCallback(async () => { try { const d = await api("/api/models"); setRuns(d.runs); } catch {} }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
   const train = async () => {
     setBusy(true);
     try {
@@ -116,10 +116,11 @@ export function FnoResearch() {
     try { setChain(await api(`/api/fno?symbol=${symbol}`)); } catch {}
     setBusy(false);
   };
-  React.useEffect(() => { loadChain(); }, [symbol]);
+  React.useEffect(() => { queueMicrotask(() => { void loadChain; }) }, [symbol]);
   React.useEffect(() => {
     if (chain?.metrics?.atm_strike) {
-      setLegs((l: any[]) => l.map((x) => ({ ...x, strike: x.strike || chain.metrics.atm_strike, premium: x.premium || chain.chain.find((c: any) => c.strike === chain.metrics.atm_strike && c.option === "CE")?.ltp || 0, lot_size: chain.chain[0]?.lotSize ?? 75 })));
+      const ch = chain;
+      queueMicrotask(() => setLegs((l: any[]) => l.map((x) => ({ ...x, strike: x.strike || ch.metrics.atm_strike, premium: x.premium || ch.chain.find((c: any) => c.strike === ch.metrics.atm_strike && c.option === "CE")?.ltp || 0, lot_size: ch.chain[0]?.lotSize ?? 75 }))));
     }
   }, [chain]);
   const computePayoff = async () => {

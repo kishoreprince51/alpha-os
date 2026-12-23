@@ -1,7 +1,7 @@
 /** Local-process adapter from Alpha OS (Next.js/TS) to the isolated
  *  NautilusTrader service (WSL2 Python 3.14 venv). SIMULATION_ONLY.
  *  No broker credentials, no network calls, writes only under experiments/nautilus_poc/out. */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -287,7 +287,6 @@ export function cancelSimulationJob(jobId: string): { state: SimulationState; er
   const wslRoot = toWslPath(NAUTILUS_ROOT);
   const wslJobFile = toWslPath(path.join(OUT_DIR, `job_${jobId}.request.json`));
   try {
-    const { spawnSync } = require("node:child_process") as typeof import("node:child_process");
     spawnSync("wsl.exe", ["-d", WSL_DISTRO, "--", "bash", "-lc", `cd ${shQuote(wslRoot)} && pkill -f ${shQuote(wslJobFile)} || true`], { windowsHide: true });
   } catch { /* ignore */ }
   writeJobState(jobId, { ...existing, state: "CANCELLED", finished_at: new Date().toISOString(), error: "CANCELLED_BY_OWNER" });

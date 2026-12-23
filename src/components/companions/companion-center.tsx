@@ -57,8 +57,8 @@ export function CompanionCenter() {
     } catch { setMessages([]); }
   }, []);
 
-  React.useEffect(() => { loadStatus(); const t = setInterval(loadStatus, 15000); return () => clearInterval(t); }, [loadStatus]);
-  React.useEffect(() => { loadHistory(active); }, [active, loadHistory]);
+  React.useEffect(() => { queueMicrotask(() => { void loadStatus(); }); const t = setInterval(loadStatus, 15000); return () => clearInterval(t); }, [loadStatus]);
+  React.useEffect(() => { queueMicrotask(() => { void loadHistory(active); }); }, [active, loadHistory]);
 
   React.useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, streamText]);
 

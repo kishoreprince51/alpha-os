@@ -37,7 +37,7 @@ function useApi<T>(path: string, deps: unknown[] = []) {
       setLoading(false);
     }
   }, [path]);
-  React.useEffect(() => { load(); }, deps);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, deps);
   return { data, error, loading, reload: load };
 }
 
@@ -63,7 +63,7 @@ export function InvFinance() {
   React.useEffect(() => {
     if (data?.profile) {
       const p = data.profile;
-      setForm({
+      queueMicrotask(() => setForm({
         totalCapital: p.totalCapital == null ? "" : String(p.totalCapital),
         investmentHorizon: p.investmentHorizon ?? "",
         riskTolerance: p.riskTolerance ?? "",
@@ -72,7 +72,7 @@ export function InvFinance() {
         targetReturnPct: p.targetReturnPct == null ? "" : String(p.targetReturnPct),
         maxDrawdownPct: p.maxDrawdownPct == null ? "" : String(p.maxDrawdownPct),
         notes: p.notes ?? "",
-      });
+      }));
     }
   }, [data]);
 

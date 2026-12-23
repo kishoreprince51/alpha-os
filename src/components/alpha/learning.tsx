@@ -43,7 +43,7 @@ export function LearningIntelligence({ refreshKey = 0 }: { refreshKey?: number }
     finally { setLoading(false); }
   }, []);
 
-  React.useEffect(() => { void load(); }, [load, refreshKey]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); }, [load, refreshKey]);
 
   const act = async (label: string, body: Record<string, unknown>, confirmText?: string) => {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -317,7 +317,7 @@ function MemoryExplorer() {
       setRows(res.rows ?? []);
     } catch (e: any) { setErr(e); } finally { setLoading(false); }
   };
-  React.useEffect(() => { void search(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  React.useEffect(() => { queueMicrotask(() => { void search(); }); }, []);
 
   const open = async (id: string) => {
     setDetail(null);

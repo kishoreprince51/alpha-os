@@ -23,7 +23,7 @@ function AccountsTab({ onDone }: { onDone: () => void }) {
   const load = React.useCallback(async () => {
     try { setAccounts(await api("/api/paper/accounts")); } catch { /* backend unreachable */ }
   }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
 
   const create = async () => {
     setBusy(true);
@@ -194,7 +194,7 @@ function RiskMonitorTab() {
   const load = React.useCallback(async () => {
     try { setData(await api("/api/paper/risk-monitor")); } catch { /* unreachable */ }
   }, []);
-  React.useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const proc = async () => {
     try {
@@ -258,7 +258,7 @@ function ForensicsTab() {
     try { setData(await api(`/api/paper/forensics?window=${w}`)); }
     catch (e: any) { setErr(e.message ?? "unavailable"); }
   }, []);
-  React.useEffect(() => { load(win); }, [load, win]);
+  React.useEffect(() => { queueMicrotask(() => { void load(win); }); }, [load, win]);
 
   return (
     <div className="space-y-4">
@@ -333,7 +333,7 @@ function StrategyLabTab() {
   const loadRuns = React.useCallback(async () => {
     try { setRuns(await api("/api/backtest")); } catch { /* unreachable */ }
   }, []);
-  React.useEffect(() => { loadRuns(); }, [loadRuns]);
+  React.useEffect(() => { queueMicrotask(() => { void loadRuns; }) }, [loadRuns]);
 
   const run = async () => {
     setBusy(true);
@@ -472,7 +472,7 @@ export function PaperTrading({ refreshKey }: { refreshKey: number }) {
     if (results.every((r) => r.status === "rejected")) setError(new Error("Paper-trading backend unreachable"));
     else setError(null);
   }, []);
-  React.useEffect(() => { load(); }, [load, refreshKey]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); }, [load, refreshKey]);
 
   const evaluateTriggers = async () => {
     setBusy(true);

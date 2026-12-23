@@ -36,7 +36,7 @@ export function SkillCenter() {
     } catch { /* ignore */ }
   }, []);
 
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
 
   const createDraft = async () => {
     if (!title || !query) return;

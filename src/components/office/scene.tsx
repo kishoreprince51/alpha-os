@@ -187,7 +187,7 @@ function WallClock() {
   // guaranteed hydration attribute mismatch).
   const [now, setNow] = React.useState<Date | null>(null);
   React.useEffect(() => {
-    setNow(new Date());
+    queueMicrotask(() => setNow(new Date()));
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);

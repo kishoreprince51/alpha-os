@@ -27,8 +27,7 @@ export function EmployeePanel({
 
   React.useEffect(() => {
     if (!open || !role) return;
-    setDetail(null);
-    setErr(null);
+    queueMicrotask(() => { setDetail(null); setErr(null); });
     api(`/api/office/agent/${role}`)
       .then((d: any) => setDetail(d))
       .catch((e) => setErr(String(e.message ?? e)));

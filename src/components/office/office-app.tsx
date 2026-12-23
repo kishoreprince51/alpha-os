@@ -27,9 +27,10 @@ import {
 } from "@/lib/office/roster";
 import {
   Sun, Moon, ShieldAlert, Building2, Activity, ClipboardList, Send,
-  MessagesSquare, Map as MapIcon, Settings2, CandlestickChart,
+  MessagesSquare, Map as MapIcon, Settings2, CandlestickChart, TerminalSquare,
 } from "lucide-react";
 import { Settings } from "@/components/alpha/system";
+import { AlphaApp } from "@/components/alpha/alpha-app";
 import { MarketLab } from "@/components/market-lab/market-lab";
 import { CapitalManagement } from "@/components/capital/capital-management";
 import { Wallet } from "lucide-react";
@@ -144,7 +145,7 @@ function LiveClock() {
 
 function ThemeToggle() {
   const [dark, setDark] = React.useState(true);
-  React.useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  React.useEffect(() => { queueMicrotask(() => setDark(document.documentElement.classList.contains("dark"))); }, []);
   const toggle = () => {
     const next = !dark;
     setDark(next);
@@ -169,6 +170,7 @@ export function OfficeApp() {
   const [room, setRoom] = React.useState<string | null>(null);
   const [directory, setDirectory] = React.useState(false);
   const [meetingId, setMeetingId] = React.useState<string | null>(null);
+  const [workstation, setWorkstation] = React.useState(false);
   // periodic re-render source — re-evaluates snapshot staleness for the offline banner
   const [, forceTick] = React.useState(0);
   React.useEffect(() => {
@@ -186,6 +188,10 @@ export function OfficeApp() {
     if (v) { setRoom(v); setDirectory(false); }
   };
   const sendToCommittee = (symbol: string) => { setRoom("committee"); };
+
+  if (workstation) {
+    return <AlphaApp onBackToOffice={() => setWorkstation(false)} />;
+  }
 
   const agents: any[] = state?.agents ?? [];
   const activeMeeting = state?.activeMeeting ?? null;
@@ -229,6 +235,9 @@ export function OfficeApp() {
                   <ShieldAlert className="mr-1 h-3 w-3" /> KILL SWITCH
                 </Badge>
               )}
+              <Button size="sm" variant="outline" className="h-8 gap-1.5 border-primary/40 text-primary" onClick={() => setWorkstation(true)}>
+                <TerminalSquare className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Workstation</span>
+              </Button>
               <Button size="sm" className="h-8 gap-1.5 bg-amber-500/90 text-black hover:bg-amber-500" onClick={() => setCeoOpen(true)}>
                 <MessagesSquare className="h-3.5 w-3.5" /> Ask CEO
               </Button>
@@ -237,10 +246,13 @@ export function OfficeApp() {
           </div>
 
           {/* primary tabs */}
-          <div className="mx-auto flex max-w-[1500px] items-center gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
+          <div role="tablist" aria-label="Primary sections" className="mx-auto flex max-w-[1500px] items-center gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
             {TABS.map((t) => (
               <button
                 key={t.key}
+                role="tab"
+                aria-selected={tab === t.key && !room}
+                aria-current={tab === t.key && !room ? "page" : undefined}
                 onClick={() => { setTab(t.key); setRoom(null); }}
                 className={cn(
                   "relative flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-colors sm:px-3.5",

@@ -57,7 +57,7 @@ export function Overview({ go }: { go: (v: string) => void }) {
     setLoading(false);
   }, []);
 
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
 
   if (loading) return <Loading rows={6} />;
   const acct = portfolio?.account;

@@ -75,21 +75,23 @@ export function KnowledgeCenter() {
   }, []);
 
   React.useEffect(() => {
-    load();
+    queueMicrotask(() => { void load(); });
     const t = setInterval(load, 20000);
     return () => clearInterval(t);
   }, [load]);
 
   React.useEffect(() => {
-    if (tab === "documents") loadDocuments();
-    if (tab === "jobs") loadJobs();
-    if (tab === "activity") loadActivity();
-    if (tab === "storage") loadStorage();
-    if (tab === "permissions") loadPerms();
-    if (tab === "books") loadBooks();
-    if (tab === "communication") loadComm();
-    if (tab === "trading") loadTrading();
-    if (tab === "uploads") loadUploads();
+    queueMicrotask(() => {
+      if (tab === "documents") loadDocuments();
+      if (tab === "jobs") loadJobs();
+      if (tab === "activity") loadActivity();
+      if (tab === "storage") loadStorage();
+      if (tab === "permissions") loadPerms();
+      if (tab === "books") loadBooks();
+      if (tab === "communication") loadComm();
+      if (tab === "trading") loadTrading();
+      if (tab === "uploads") loadUploads();
+    });
   }, [tab, loadDocuments, loadJobs, loadActivity, loadStorage, loadPerms, loadBooks, loadComm, loadTrading, loadUploads]);
 
   const runSearch = async () => {
