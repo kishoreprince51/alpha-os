@@ -51,7 +51,7 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.977 0.005 250);
+  --background: #080D18;
   --foreground: oklch(0.215 0.02 255);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.215 0.02 255);
@@ -85,7 +85,7 @@
 }
 
 .dark {
-  --background: oklch(0.147 0.014 257);
+  --background: #080D18;
   --foreground: oklch(0.94 0.006 250);
   --card: oklch(0.184 0.016 256);
   --card-foreground: oklch(0.94 0.006 250);
