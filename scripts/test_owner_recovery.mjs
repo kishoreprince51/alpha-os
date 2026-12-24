@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
-if (!databaseUrl || /custom\.db/i.test(databaseUrl)) {
-  console.error("Refusing to run against the application database. Set DATABASE_URL to an isolated test DB.");
+if (!/test-owner-recovery\.db(?:\?.*)?$/i.test(databaseUrl)) {
+  console.error("Refusing to run against a non-dedicated database. Set DATABASE_URL to file:../db/test-owner-recovery.db.");
   process.exit(1);
 }
 
@@ -279,6 +279,7 @@ await test("IP request limit prevents delivery despite changing unknown identifi
   assert.equal(sends, 0);
   const audit = await db.recoveryAudit.findMany({ where: { ipHash: { not: null } } });
   assert.ok(audit.length >= 10);
+  assert.ok(await db.recoveryAudit.count({ where: { event: "RATE_LIMITED" } }) >= 2);
 });
 
 console.log("Telegram pairing and OTP");
@@ -342,6 +343,26 @@ await test("Telegram Bot API delivery uses the official sendMessage endpoint", a
     assert.match(requests[0].url, /\/bot[^/]+\/sendMessage$/);
     assert.equal(requests[0].body.chat_id, "123456789");
     assert.match(requests[0].body.text, /87654321/);
+  } finally {
+    process.env.TELEGRAM_API_BASE = oldBase;
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+await test("Telegram Bot API rejects unstarted chats without claiming delivery", async () => {
+  const server = createServer((_request, response) => {
+    response.writeHead(403, { "content-type": "application/json" });
+    response.end(JSON.stringify({ ok: false, error_code: 403, description: "Forbidden" }));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const oldBase = process.env.TELEGRAM_API_BASE;
+  process.env.TELEGRAM_API_BASE = `http://127.0.0.1:${address.port}`;
+  try {
+    await assert.rejects(
+      delivery.sendRecoveryTelegram("123456789", "87654321", "PASSWORD_RESET"),
+      (error) => error instanceof delivery.RecoveryDeliveryError && error.code === "TELEGRAM_BOT_NOT_STARTED",
+    );
   } finally {
     process.env.TELEGRAM_API_BASE = oldBase;
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

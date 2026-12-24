@@ -313,7 +313,15 @@ async function main(): Promise<number> {
     log("[migrate] FATAL: prisma CLI not found — run `bun install` first.");
     return 1;
   }
-  const runner = typeof Bun !== "undefined" ? "bun" : process.execPath;
+  let runner = typeof Bun !== "undefined" ? "bun" : process.execPath;
+  if (process.platform === "win32") {
+    try {
+      execFileSync("node", ["--version"], { stdio: "ignore", timeout: 10_000 });
+      runner = "node";
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
   const absUrl = `file:${DB_FILE}`;
   let diffSql = "";
   try {
