@@ -98,9 +98,8 @@ inspected for every provider/freshness label in this pass.
   global command palette. A first implementation of both is now present.
 - Numerous views share large client components; component boundaries and
   repeated visual patterns need a measured follow-up, not a rewrite.
-- The existing data-health chips and source wording should be checked against
-  current provider/freshness metadata before presenting a universal source
-  label.
+- Workstation service chips now read the canonical `/api/health` component
+  statuses; detailed provider freshness/source display remains a follow-up.
 - Roadmap-marked Backtest Lab and Tournament entries are explicitly scaffolded;
   they must not be presented as complete execution features.
 - The login page supports setup/sign-in. Recovery settings are present in
@@ -117,6 +116,9 @@ inspected for every provider/freshness label in this pass.
   entries and the owner-authorized `/api/instruments?q=...` endpoint.
 - Selecting an instrument opens its existing Market Lab symbol view and
   fetches data through its existing Market Lab endpoint.
+- Connected the Workstation engine, LLM, and market-data chips to the actual
+  `/api/health` component status, including explicit unavailable and
+  unverified states instead of a green synthetic-data status.
 - Shifted the global primary accent tokens to restrained blue/cyan.
 - Kept backend contracts, order/risk calculations, authentication behavior,
   and simulated/live-trading controls unchanged.

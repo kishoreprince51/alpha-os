@@ -168,13 +168,41 @@ function LiveClock() {
   );
 }
 
+type StatusTone = "healthy" | "warning" | "unavailable";
+type HealthComponent = {
+  status: "UP" | "DEGRADED" | "DOWN" | "NOT_CONFIGURED";
+  operational: boolean;
+};
+type HealthSnapshot = {
+  components?: {
+    engine?: HealthComponent & { version?: string | null };
+    llm?: HealthComponent & { selected?: string; breakerOpen?: boolean };
+    marketData?: HealthComponent & {
+      providersOperational?: number;
+      providersEnabled?: number;
+    };
+  };
+  risk?: { killSwitch?: boolean };
+};
+
+function healthTone(component?: HealthComponent, requestFailed = false): StatusTone {
+  if (requestFailed || component?.status === "DOWN") return "unavailable";
+  if (component?.status === "UP" && component.operational) return "healthy";
+  return "warning";
+}
+
 /* System status chip */
-function StatusChip({ label, value, ok = true }: { label: string; value: string; ok?: boolean }) {
+function StatusChip({ label, value, tone }: { label: string; value: string; tone: StatusTone }) {
+  const dotColor =
+    tone === "healthy" ? "bg-emerald-400" :
+    tone === "warning" ? "bg-amber-400" :
+    "bg-rose-400";
+
   return (
     <motion.span variants={chipVar} className="hidden md:inline-flex items-center gap-1.5 rounded-md border bg-card/60 px-2 py-1 text-[10px] text-muted-foreground">
       <span className="relative flex h-1.5 w-1.5">
-        {ok && <span className="absolute inline-flex h-full w-full animate-alpha-ping rounded-full bg-emerald-400 opacity-60" />}
-        <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", ok ? "bg-emerald-400" : "bg-rose-400")} />
+        {tone === "healthy" && <span className={cn("absolute inline-flex h-full w-full animate-alpha-ping rounded-full", dotColor, "opacity-60")} />}
+        <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", dotColor)} />
       </span>
       <span className="uppercase tracking-wider">{label}</span>
       <span className="num text-foreground/80">{value}</span>
@@ -222,7 +250,8 @@ export function AlphaApp({ onBackToOffice }: { onBackToOffice?: () => void }) {
   const [instrumentError, setInstrumentError] = React.useState<string | null>(null);
   const [marketLabSymbol, setMarketLabSymbol] = React.useState<string | undefined>();
   const [kill, setKill] = React.useState(false);
-  const [health, setHealth] = React.useState<any>(null);
+  const [health, setHealth] = React.useState<HealthSnapshot | null>(null);
+  const [healthUnavailable, setHealthUnavailable] = React.useState(false);
   const [refreshKey, setRefreshKey] = React.useState(0);
   const [committeeSymbol, setCommitteeSymbol] = React.useState<string | undefined>();
   const { toast } = useToast();
@@ -286,16 +315,44 @@ export function AlphaApp({ onBackToOffice }: { onBackToOffice?: () => void }) {
   }, [commandQuery]);
 
   React.useEffect(() => {
-    api("/api/health")
-      .then((h: any) => {
+    api<HealthSnapshot>("/api/health")
+      .then((h) => {
         setHealth(h);
+        setHealthUnavailable(false);
         setKill(!!h?.risk?.killSwitch);
       })
-      .catch(() => {});
+      .catch(() => {
+        setHealthUnavailable(true);
+      });
   }, [refreshKey]);
 
-  const engineUp = !!health?.engine?.version;
-  const llm = health?.llm;
+  const engine = health?.components?.engine;
+  const llm = health?.components?.llm;
+  const marketData = health?.components?.marketData;
+  const serviceValue = (component?: HealthComponent) => {
+    if (!component) return healthUnavailable ? "unavailable" : "checking";
+    if (component.status === "UP" && component.operational) return "up";
+    if (component.status === "UP") return "unverified";
+    return component.status.toLowerCase();
+  };
+  const llmValue = healthUnavailable
+    ? "unavailable"
+    : !llm
+    ? "checking"
+    : llm.status === "NOT_CONFIGURED"
+      ? "not configured"
+      : `${llm.selected?.toUpperCase() ?? "LLM"} · ${serviceValue(llm)}`;
+  const marketDataCountsAvailable =
+    typeof marketData?.providersOperational === "number" &&
+    typeof marketData.providersEnabled === "number";
+  const marketDataValue = healthUnavailable
+    ? "unavailable"
+    : marketData
+    ? `${serviceValue(marketData)}${marketDataCountsAvailable ? ` · ${marketData.providersOperational}/${marketData.providersEnabled} providers` : ""}`
+    : "checking";
+  const engineValue = healthUnavailable
+    ? "unavailable"
+    : engine?.operational && engine.version ? engine.version : serviceValue(engine);
   const commandItems = NAV.flatMap((group) =>
     group.items.map((item) => ({
       ...item,
@@ -378,9 +435,9 @@ export function AlphaApp({ onBackToOffice }: { onBackToOffice?: () => void }) {
               animate="show"
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.055, delayChildren: 0.12 } } }}
             >
-              <StatusChip label="ENGINE" value={health?.engine?.version ?? "down"} ok={engineUp} />
-              <StatusChip label="LLM" value={(llm?.provider ?? "—").toUpperCase() + (llm?.breakerOpen ? " · BREAKER" : "")} ok={!!llm?.provider && !llm?.breakerOpen} />
-              <StatusChip label="DATA" value="MOCK · SYNTHETIC" ok={true} />
+              <StatusChip label="ENGINE" value={engineValue} tone={healthTone(engine, healthUnavailable)} />
+              <StatusChip label="LLM" value={llmValue} tone={healthTone(llm, healthUnavailable)} />
+              <StatusChip label="DATA" value={marketDataValue} tone={healthTone(marketData, healthUnavailable)} />
               <LiveClock />
               <motion.span variants={chipVar}>
                 <Button
