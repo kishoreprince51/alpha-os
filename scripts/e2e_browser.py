@@ -7,6 +7,7 @@ Every recorded step reflects what actually happened in the browser.
 """
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -156,6 +157,11 @@ with sync_playwright() as p:
     order_placed = {"ok": False, "detail": ""}
     def paper_trading():
         text = goto_view("Paper Trading", "12_paper_trading")
+        try:
+            page.get_by_role("tab", name=re.compile("Orders")).first.click()
+            page.wait_for_timeout(1200)
+        except Exception:
+            pass
         # ensure a virtual account exists
         if "Create (virtual)" in text and page.locator('input[placeholder="Account name"]').count() > 0:
             page.fill('input[placeholder="Account name"]', "E2E Virtual Book")
@@ -218,6 +224,11 @@ with sync_playwright() as p:
         record("kill switch: engaged via UI", engaged, f"engaged={engaged}", shot(page, "16_kill_switch_engaged"))
         # attempt order while engaged
         goto_view("Paper Trading")
+        try:
+            page.get_by_role("tab", name=re.compile("Orders")).first.click()
+            page.wait_for_timeout(1200)
+        except Exception:
+            pass
         m = page.get_by_placeholder("SYMBOL")
         if m.count() > 0:
             m.first.fill("RELIANCE")
@@ -252,6 +263,11 @@ with sync_playwright() as p:
     # 9. Detail after risk rejection: paper order with absurd size should be rejected
     def risk_rejection():
         goto_view("Paper Trading")
+        try:
+            page.get_by_role("tab", name=re.compile("Orders")).first.click()
+            page.wait_for_timeout(1200)
+        except Exception:
+            pass
         m = page.get_by_placeholder("SYMBOL")
         if m.count() == 0:
             record("risk rejection: ticket present", False, "SYMBOL not found")
