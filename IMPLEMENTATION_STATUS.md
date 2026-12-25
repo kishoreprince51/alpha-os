@@ -75,6 +75,15 @@ Conditions: genuine verified data, independent Nautilus comparison, real paper-t
 - No Indian market support upstream, so all strategies require adaptation + new Indian backtests before paper testing.
 - No broker/live-data credentials.
 
+## Alpha OS Phase 8 — Continuous Operations (2026-12-25, updated)
+
+**Additional work this session:**
+- Scheduled backup integration: daily automated DB snapshot via scheduler
+- Telegram health alerts: daily health check with Telegram notification
+- Structured logging: correlation ID utility in src/lib/logging.ts
+- Seeded evaluation datasets: 3 benchmark datasets with SHA-256 checksums
+- Schema migration: added lastBackupAt, lastHealthAlertAt to SchedulerState
+
 ## Alpha OS Phase 8 — Continuous Operations (2026-12-25)
 
 **Status: IMPLEMENTED / TESTED (partial — see remaining work).**

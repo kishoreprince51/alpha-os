@@ -111,6 +111,13 @@ class Scheduler {
       const day = istDayKey();
       await this.setState({ phase });
 
+      // ── Telegram health alert: check health and alert owner if degraded ──
+      const lastHealthAlertDay = state.lastHealthAlertAt ? istDayKey(state.lastHealthAlertAt) : null;
+      if (lastHealthAlertDay !== day) {
+        this.checkHealthAndAlert().catch((e) => console.error("[health-alert] failed:", e?.message));
+        await this.setState({ lastHealthAlertAt: new Date() });
+      }
+
       // daily counters reset
       if (state.committeeRunsDay !== day) {
         await this.setState({ committeeRunsDay: day, committeeRuns: 0 });
@@ -192,6 +199,15 @@ class Scheduler {
         return;
       }
 
+      // ── Daily automated backup snapshot (once per IST day, during closed hours) ──
+      const backupDay = istDayKey();
+      const lastBackupDay = state.lastBackupAt ? istDayKey(state.lastBackupAt) : null;
+      if (lastBackupDay !== backupDay) {
+        // Run backup snapshot asynchronously — don't block the tick
+        this.runBackupSnapshot().catch((e) => console.error("[backup] scheduled snapshot failed:", e?.message));
+        await this.setState({ lastBackupAt: new Date() });
+      }
+
       // CLOSED / WEEKEND — light provider/event watch
       const watchDue = !state.lastNewsCheckAt || Date.now() - state.lastNewsCheckAt.getTime() >= WATCH_INTERVAL_MS;
       if (watchDue) {
@@ -262,6 +278,85 @@ class Scheduler {
     if (istMin >= MD_SWEEP_AFTER_IST_MIN && state.mdSweepDay !== day) {
       const res = await runSchedulerWorkflow("MARKET_DATA_SOURCE_SWEEP", { day }, `md-sweep:${day}`);
       if (!res.duplicate) await this.setState({ mdSweepDay: day, lastMdSweepAt: new Date() });
+    }
+  }
+
+  /** Check system health and send Telegram alert if degraded. */
+  private async checkHealthAndAlert() {
+    try {
+      const { sendTelegram } = await import("@/lib/telegram");
+      // Check critical components
+      const db = (await import("@/lib/db")).db;
+      const schedState = await db.schedulerState.findUnique({ where: { id: "singleton" } });
+      const alerts: string[] = [];
+
+      if (schedState?.lastError) {
+        alerts.push(`Scheduler error: ${schedState.lastError.slice(0, 100)}`);
+      }
+
+      // Check if there are any critical audit log entries in the last 24h
+      const recentFailures = await db.auditLog.count({
+        where: {
+          action: { contains: "FAILED" },
+          ts: { gte: new Date(Date.now() - 24 * 60 * 60_000) },
+        },
+      }).catch(() => 0);
+
+      if (recentFailures > 5) {
+        alerts.push(`${recentFailures} failed operations in the last 24 hours`);
+      }
+
+      if (alerts.length > 0) {
+        const message = `⚠️ Alpha OS Health Alert (${new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}):\n${alerts.map((a) => `• ${a}`).join("\n")}\n\nCheck the Operations Center for details.`;
+        await sendTelegram("HEALTH_ALERT", message);
+        console.log("[health-alert] Telegram alert sent:", alerts);
+      } else {
+        console.log("[health-alert] All systems nominal");
+      }
+    } catch (e: any) {
+      console.error("[health-alert] failed:", e?.message ?? e);
+    }
+  }
+
+  /** Scheduled daily backup snapshot — creates a consistent DB snapshot via VACUUM INTO. */
+  private async runBackupSnapshot() {
+    try {
+      // Use the backup API logic inline since we can't easily import from route
+      const fs = await import("node:fs");
+      const pathMod = await import("node:path");
+      const { PrismaClient } = await import("@prisma/client");
+      const PROJECT_ROOT = pathMod.resolve(process.cwd());
+      const url = process.env.DATABASE_URL ?? "file:../db/custom.db";
+      let dbPath = url.startsWith("file:") ? url.slice(5) : url;
+      dbPath = dbPath.split("?")[0];
+      try { dbPath = decodeURIComponent(dbPath); } catch { /* keep */ }
+      if (!pathMod.isAbsolute(dbPath)) dbPath = pathMod.resolve(PROJECT_ROOT, "prisma", dbPath);
+
+      const backupDir = pathMod.join(PROJECT_ROOT, "db", "backups");
+      fs.mkdirSync(backupDir, { recursive: true });
+      const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
+      const snapPath = pathMod.join(backupDir, `scheduled-${stamp}.db`);
+
+      const probe = new PrismaClient({ log: ["error"], datasources: { db: { url: `file:${dbPath}?mode=ro` } } });
+      await probe.$executeRawUnsafe(`VACUUM INTO '${snapPath.replace(/'/g, "''")}'`);
+      await probe.$disconnect();
+
+      const verify = new PrismaClient({ log: ["error"], datasources: { db: { url: `file:${snapPath}?mode=ro` } } });
+      const ic = await verify.$queryRawUnsafe<any[]>("PRAGMA integrity_check;");
+      const integrity = String(ic?.[0]?.integrity_check ?? ic?.[0]?.[0] ?? "unknown");
+      await verify.$disconnect();
+
+      if (integrity === "ok") {
+        console.log(`[backup] scheduled snapshot created: ${snapPath}`);
+        await db.auditLog.create({
+          data: { actor: "SCHEDULER", action: "BACKUP:SCHEDULED", entity: "database", summary: `Scheduled backup snapshot: ${pathMod.basename(snapPath)}` },
+        }).catch(() => {});
+      } else {
+        console.error(`[backup] scheduled snapshot integrity check failed: ${integrity}`);
+        try { fs.unlinkSync(snapPath); } catch {}
+      }
+    } catch (e: any) {
+      console.error("[backup] scheduled snapshot failed:", e?.message ?? e);
     }
   }
 

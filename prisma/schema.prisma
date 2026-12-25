@@ -616,6 +616,8 @@ model SchedulerState {
   lastMonitorAt    DateTime?
   lastEodAt        DateTime?
   lastNewsCheckAt  DateTime?
+  lastBackupAt     DateTime? // last scheduled backup snapshot
+  lastHealthAlertAt DateTime? // last health alert sent via Telegram
   committeeRunsDay String? // IST day key
   committeeRuns    Int       @default(0)
   prepRunsDay      String?
