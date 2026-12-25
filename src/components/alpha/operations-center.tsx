@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, fmt, Loading, NoticeBox, SectionTitle } from "./shared";
-import { RefreshCw, Shield, Database, Activity, AlertTriangle, Download, Upload, Lock, Server, BarChart3 } from "lucide-react";
+import { RefreshCw, Shield, Database, Activity, AlertTriangle, Download, Upload, Lock, Server, BarChart3, MessageSquare, Cpu, GitBranch } from "lucide-react";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: Activity },
@@ -15,6 +15,9 @@ const TABS = [
   { key: "incidents", label: "Incidents", icon: AlertTriangle },
   { key: "evaluation", label: "AI Evaluation", icon: BarChart3 },
   { key: "export", label: "Data Export/Import", icon: Download },
+  { key: "feedback", label: "Product Feedback", icon: MessageSquare },
+  { key: "cost", label: "Cost & Resources", icon: Cpu },
+  { key: "release", label: "Release History", icon: GitBranch },
 ];
 
 export function OperationsCenter() {
@@ -43,6 +46,22 @@ export function OperationsCenter() {
   const [exportFormat, setExportFormat] = React.useState("json");
   const [exportLoading, setExportLoading] = React.useState(false);
   const [exportResult, setExportResult] = React.useState<any>(null);
+
+  // Feedback state
+  const [feedbackData, setFeedbackData] = React.useState<any>(null);
+  const [feedbackLoading, setFeedbackLoading] = React.useState(false);
+  const [feedbackTitle, setFeedbackTitle] = React.useState("");
+  const [feedbackDesc, setFeedbackDesc] = React.useState("");
+  const [feedbackCategory, setFeedbackCategory] = React.useState("BUG");
+  const [feedbackPriority, setFeedbackPriority] = React.useState("MEDIUM");
+
+  // Cost state
+  const [costData, setCostData] = React.useState<any>(null);
+  const [costLoading, setCostLoading] = React.useState(false);
+
+  // Release state
+  const [releaseData, setReleaseData] = React.useState<any>(null);
+  const [releaseLoading, setReleaseLoading] = React.useState(false);
 
   const loadIntegrity = React.useCallback(async () => {
     setIntegrityLoading(true);
@@ -92,12 +111,51 @@ export function OperationsCenter() {
     }
   }, []);
 
+  const loadFeedback = React.useCallback(async () => {
+    setFeedbackLoading(true);
+    try {
+      const d = await api("/api/ops/feedback");
+      setFeedbackData(d);
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
+    } finally {
+      setFeedbackLoading(false);
+    }
+  }, []);
+
+  const loadCost = React.useCallback(async () => {
+    setCostLoading(true);
+    try {
+      const d = await api("/api/ops/cost");
+      setCostData(d);
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
+    } finally {
+      setCostLoading(false);
+    }
+  }, []);
+
+  const loadRelease = React.useCallback(async () => {
+    setReleaseLoading(true);
+    try {
+      const d = await api("/api/ops/release");
+      setReleaseData(d);
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
+    } finally {
+      setReleaseLoading(false);
+    }
+  }, []);
+
   React.useEffect(() => {
     const timer = setTimeout(() => {
       if (tab === "integrity" && !integrityData) void loadIntegrity();
       if (tab === "marketdata" && !mdqData) void loadMdq();
       if (tab === "incidents" && !incidentsData) void loadIncidents();
       if (tab === "evaluation" && !evalData) void loadEval();
+      if (tab === "feedback" && !feedbackData) void loadFeedback();
+      if (tab === "cost" && !costData) void loadCost();
+      if (tab === "release" && !releaseData) void loadRelease();
     }, 0);
     return () => clearTimeout(timer);
   }, [tab, integrityData, mdqData, incidentsData, evalData, loadIntegrity, loadMdq, loadIncidents, loadEval]);
@@ -112,6 +170,18 @@ export function OperationsCenter() {
       setError(e?.message ?? String(e));
     } finally {
       setExportLoading(false);
+    }
+  };
+
+  const submitFeedback = async () => {
+    if (!feedbackTitle.trim()) return;
+    try {
+      await api("/api/ops/feedback", { method: "POST", body: JSON.stringify({ action: "submit", title: feedbackTitle, description: feedbackDesc, category: feedbackCategory, priority: feedbackPriority }) });
+      setFeedbackTitle("");
+      setFeedbackDesc("");
+      void loadFeedback();
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
     }
   };
 
@@ -436,6 +506,178 @@ export function OperationsCenter() {
                 )}
                 {(evalData.agentPerformance ?? []).length === 0 && (evalData.evaluations ?? []).length === 0 && (
                   <div className="text-xs text-muted-foreground py-4">No evaluation data available yet. Run benchmarks to generate results.</div>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Feedback tab */}
+      {tab === "feedback" && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Product Feedback</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div>
+                <div className="text-[10px] text-muted-foreground mb-1">Title</div>
+                <input value={feedbackTitle} onChange={(e) => setFeedbackTitle(e.target.value)} className="h-9 w-full rounded-md border bg-background px-2 text-sm" placeholder="Feedback title" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <div className="text-[10px] text-muted-foreground mb-1">Category</div>
+                  <select value={feedbackCategory} onChange={(e) => setFeedbackCategory(e.target.value)} className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                    {"BUG,FEATURE,AI_OUTPUT,FINANCIAL,WORKFLOW,PERFORMANCE,OTHER".split(",").map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <div className="text-[10px] text-muted-foreground mb-1">Priority</div>
+                  <select value={feedbackPriority} onChange={(e) => setFeedbackPriority(e.target.value)} className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+                    {"CRITICAL,HIGH,MEDIUM,LOW".split(",").map((p) => <option key={p} value={p}>{p}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground mb-1">Description</div>
+              <textarea value={feedbackDesc} onChange={(e) => setFeedbackDesc(e.target.value)} className="w-full rounded-md border bg-background px-2 py-1 text-sm min-h-[60px]" placeholder="Describe the issue or suggestion..." />
+            </div>
+            <Button onClick={submitFeedback} disabled={!feedbackTitle.trim()}>Submit Feedback</Button>
+
+            {feedbackLoading && !feedbackData && <Loading rows={4} />}
+            {feedbackData && (
+              <>
+                <div className="text-xs text-muted-foreground">{feedbackData.total} items · {feedbackData.summary?.new ?? 0} new · {feedbackData.summary?.inProgress ?? 0} in progress · {feedbackData.summary?.resolved ?? 0} resolved</div>
+                {(feedbackData.items ?? []).length > 0 && (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Title</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Priority</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {(feedbackData.items ?? []).slice(0, 30).map((f: any) => (
+                        <TableRow key={f.id}>
+                          <TableCell className="text-xs font-medium">{f.title}</TableCell>
+                          <TableCell className="text-xs">{f.category}</TableCell>
+                          <TableCell className="text-xs">{f.priority}</TableCell>
+                          <TableCell className="text-xs">{f.status}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Cost tab */}
+      {tab === "cost" && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center justify-between">
+              Cost & Resource Monitor
+              <Button size="sm" variant="outline" className="h-8 text-xs" onClick={loadCost} disabled={costLoading}>
+                <RefreshCw className={`h-3.5 w-3.5 mr-1 ${costLoading ? "animate-spin" : ""}`} />
+                {costLoading ? "Loading..." : "Refresh"}
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {costLoading && !costData && <Loading rows={4} />}
+            {costData && (
+              <>
+                <div className="text-xs text-muted-foreground mb-3">{costData.summary} · {costData.checkedAt ? fmt.time(costData.checkedAt) : ""}</div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Metric</TableHead>
+                      <TableHead>Value</TableHead>
+                      <TableHead>Unit</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(costData.metrics ?? []).map((m: any, i: number) => (
+                      <TableRow key={i}>
+                        <TableCell className="text-xs font-medium">{m.name}</TableCell>
+                        <TableCell className="text-xs tabular-nums">{m.value}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{m.unit}</TableCell>
+                        <TableCell>
+                          <span className={`text-xs font-bold ${m.status === "OK" ? "text-emerald-600" : m.status === "WARN" ? "text-amber-600" : m.status === "CRITICAL" ? "text-rose-600" : "text-muted-foreground"}`}>
+                            {m.status}
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <div className="mt-3 text-xs text-muted-foreground">
+                  Cost policy: No mandatory paid AI or market data. Local Ollama preferred. Unknown costs reported as unknown.
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Release tab */}
+      {tab === "release" && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center justify-between">
+              Release & Version History
+              <Button size="sm" variant="outline" className="h-8 text-xs" onClick={loadRelease} disabled={releaseLoading}>
+                <RefreshCw className={`h-3.5 w-3.5 mr-1 ${releaseLoading ? "animate-spin" : ""}`} />
+                {releaseLoading ? "Loading..." : "Refresh"}
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {releaseLoading && !releaseData && <Loading rows={4} />}
+            {releaseData && (
+              <>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 mb-4">
+                  {Object.entries(releaseData.version ?? {}).map(([k, v]) => (
+                    <div key={k} className="rounded border p-2">
+                      <div className="text-[10px] text-muted-foreground uppercase">{k}</div>
+                      <div className="text-xs font-medium">{String(v)}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-xs text-muted-foreground mb-2">System: Node {releaseData.system?.nodeVersion} · {releaseData.system?.platform} · uptime {releaseData.system?.uptime}s</div>
+                {(releaseData.releaseHistory ?? []).length > 0 && (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Time</TableHead>
+                        <TableHead>Action</TableHead>
+                        <TableHead>Summary</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {(releaseData.releaseHistory ?? []).map((r: any) => (
+                        <TableRow key={r.id}>
+                          <TableCell className="text-[11px] text-muted-foreground">{fmt.time(r.ts)}</TableCell>
+                          <TableCell className="text-xs">{r.action}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{r.summary}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+                {(releaseData.knownIssues ?? []).length > 0 && (
+                  <div className="mt-3">
+                    <div className="text-xs font-semibold mb-1">Known Issues</div>
+                    <ul className="text-xs text-muted-foreground list-disc pl-4">
+                      {(releaseData.knownIssues ?? []).map((issue: string, i: number) => <li key={i}>{issue}</li>)}
+                    </ul>
+                  </div>
                 )}
               </>
             )}
