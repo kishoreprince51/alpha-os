@@ -16,6 +16,7 @@ import { RiskManagement } from "./risk";
 import { Leaderboard } from "./leaderboard";
 import { Providers, AuditLog, EventCalendar, Settings } from "./system";
 import { RegimeMonitor, ModelPerformance, FnoResearch, BacktestingLab, StrategyTournament } from "./intelligence";
+import { MarketIntelligence } from "./market-intelligence";
 import {
   SkillsCentre, TrainingCentre, GithubIntel, ApprovalCentre, BudgetManagement,
   DepartmentHQ, ManagerComms, DecisionLedgerView, IntradayDesk,
@@ -83,7 +84,8 @@ const NAV = [
     { key: "intraday", label: "Intraday Desk", icon: Timer },
     { key: "committee", label: "AI Committee", icon: Gavel },
     { key: "recommendations", label: "Recommendations", icon: ClipboardCheck },
-    { key: "fno", label: "F&O Research", icon: Layers, scaffold: true },
+    { key: "market-intel", label: "Market Intelligence", icon: Brain },
+    { key: "fno", label: "F&O Intelligence", icon: Layers },
     { key: "calendar", label: "Event Calendar", icon: CalendarDays },
   ]},
   { group: "SKILLS & AI", items: [
@@ -107,7 +109,7 @@ const NAV = [
   { group: "INTELLIGENCE", items: [
     { key: "leaderboard", label: "Agent Leaderboard", icon: Trophy },
     { key: "regime", label: "Regime Monitor", icon: CircleDot },
-    { key: "lab", label: "Backtest Lab", icon: FlaskConical, scaffold: true },
+    { key: "lab", label: "Backtest Lab", icon: FlaskConical },
     { key: "tournament", label: "Tournament", icon: Swords, scaffold: true },
   ]},
   { group: "MARKET DATA ENG", items: [
@@ -589,6 +591,7 @@ export function AlphaApp({ onBackToOffice }: { onBackToOffice?: () => void }) {
               {view === "leaderboard" && <Leaderboard />}
               {view === "regime" && <RegimeMonitor />}
               {view === "models" && <ModelPerformance />}
+              {view === "market-intel" && <MarketIntelligence />}
               {view === "fno" && <FnoResearch />}
               {view === "lab" && <BacktestingLab />}
               {view === "tournament" && <StrategyTournament />}
