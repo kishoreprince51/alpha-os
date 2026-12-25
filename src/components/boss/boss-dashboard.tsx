@@ -77,11 +77,14 @@ export function BossDashboard() {
   if (err && !data) return <Card><CardContent className="p-6 text-sm text-rose-500">Boss Dashboard unavailable: {err}</CardContent></Card>;
   if (!data) return <Card><CardContent className="p-6 text-sm text-muted-foreground">Loading Boss Dashboard…</CardContent></Card>;
 
-  const paper = data.trading?.paper;
-  const live = data.trading?.live;
+  const overview = data.overview ?? {};
+  const paper = overview.capital?.allocatedCapital != null ? { assignedCapital: overview.capital.allocatedCapital, availableCapital: overview.capital.availableCash, grossExposure: overview.capital.grossExposure } : null;
+  const live = overview.environments?.live ?? null;
   const risk = data.risk ?? {};
   const health = data.systemHealth ?? {};
   const targets = (data.hierarchyStatus ?? []).filter((n: any) => n.id !== "BOSS");
+  const controls = data.controls ?? {};
+  const pausedTrading = controls.paused?.some((c: any) => c.scope === "TRADING");
 
   return (
     <div className="space-y-4">
@@ -109,12 +112,12 @@ export function BossDashboard() {
         <Card>
           <CardHeader className="pb-1"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Trading overview (paper)</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-xs">
-            <div className="flex justify-between"><span>Assigned budget</span><span className="font-mono font-semibold">{paper ? fmt.inr(paper.assignedCapital, 2) : "—"}</span></div>
-            <div className="flex justify-between"><span>Available capital</span><span className="font-mono">{paper ? fmt.inr(paper.availableCapital, 2) : "—"}</span></div>
-            <div className="flex justify-between"><span>Gross exposure</span><span className="font-mono">{paper ? fmt.inr(paper.grossExposure, 2) : "—"}</span></div>
-            <div className="flex justify-between"><span>Unrealized P&amp;L</span><span className={`font-mono ${(paper?.unrealizedPnl ?? 0) >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{paper ? fmt.inr(paper.unrealizedPnl, 2) : "—"}</span></div>
-            <div className="flex justify-between"><span>Open positions</span><span className="font-mono">{data.trading?.account?.openPositions ?? 0}</span></div>
-            <div className="flex justify-between"><span>Live account</span><span className="font-mono">{live?.liveEnabled ? "ENABLED" : "DISABLED"}</span></div>
+            <div className="flex justify-between"><span>Assigned budget</span><span className="font-mono font-semibold">{overview.capital?.allocatedCapital != null ? fmt.inr(overview.capital.allocatedCapital, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Available capital</span><span className="font-mono">{overview.capital?.availableCash != null ? fmt.inr(overview.capital.availableCash, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Gross exposure</span><span className="font-mono">{overview.capital?.grossExposure != null ? fmt.inr(overview.capital.grossExposure, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Unrealized P&amp;L</span><span className={`font-mono ${(overview.totals?.unrealizedPnl ?? 0) >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{overview.totals?.unrealizedPnl != null ? fmt.inr(overview.totals.unrealizedPnl, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Open positions</span><span className="font-mono">{overview.counts?.openPositions ?? 0}</span></div>
+            <div className="flex justify-between"><span>Live account</span><span className="font-mono">{risk.liveTradingEnabled ? "ENABLED" : "DISABLED"}</span></div>
           </CardContent>
         </Card>
         <Card>
@@ -137,6 +140,22 @@ export function BossDashboard() {
             {(data.pendingDecisions ?? []).slice(0, 3).map((r: any) => (
               <div key={r.id} className="truncate text-[10px] text-muted-foreground">{r.symbol}: {r.recommendation} ({r.strategy ?? "—"})</div>
             ))}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-1"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Financial command center (paper)</CardTitle></CardHeader>
+          <CardContent className="space-y-1 text-xs">
+            <div className="flex justify-between"><span>Allocated capital</span><span className="font-mono font-semibold">{overview.capital?.allocatedCapital != null ? fmt.inr(overview.capital.allocatedCapital, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Available cash</span><span className="font-mono">{overview.capital?.availableCash != null ? fmt.inr(overview.capital.availableCash, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Reserved capital</span><span className="font-mono">{overview.capital?.reservedCapital != null ? fmt.inr(overview.capital.reservedCapital, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Invested capital</span><span className="font-mono">{overview.capital?.investedCapital != null ? fmt.inr(overview.capital.investedCapital, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Market value</span><span className="font-mono font-semibold">{overview.totals?.portfolioValue != null ? fmt.inr(overview.totals.portfolioValue, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Realized P&L</span><span className={`font-mono ${(overview.totals?.realizedGross ?? 0) >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{overview.totals?.realizedGross != null ? fmt.inr(overview.totals.realizedGross, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Total charges</span><span className="font-mono">{overview.totals?.totalCharges != null ? fmt.inr(overview.totals.totalCharges, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Unrealized P&L</span><span className={`font-mono ${(overview.totals?.unrealizedPnl ?? 0) >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{overview.totals?.unrealizedPnl != null ? fmt.inr(overview.totals.unrealizedPnl, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Today's P&L</span><span className={`font-mono ${(overview.totals?.todayPnl ?? 0) >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{overview.totals?.todayPnl != null ? fmt.inr(overview.totals.todayPnl, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Net P&L</span><span className={`font-mono ${(overview.totals?.netPnl ?? 0) >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{overview.totals?.netPnl != null ? fmt.inr(overview.totals.netPnl, 2) : "—"}</span></div>
+            <div className="flex justify-between"><span>Open positions</span><span className="font-mono">{overview.counts?.openPositions ?? 0}</span></div>
           </CardContent>
         </Card>
         <Card>
@@ -174,6 +193,34 @@ export function BossDashboard() {
             </div>
           )}
           <p className="text-[11px] text-muted-foreground">Boss can delegate to every node below Boss. Delegation never grants risk override or trading-budget authority. The Chief Trading Agent coordinates its subordinate agents; Risk Management stays independent.</p>
+        </CardContent>
+      </Card>
+
+      {/* Controls + reconciliation */}
+      <Card>
+        <CardHeader className="pb-2"><CardTitle className="text-sm">Boss controls <span className="ml-1 text-[10px] font-normal text-muted-foreground">owner-authenticated · audited · never bypasses risk gateway</span></CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant={pausedTrading ? "default" : "outline"} onClick={async () => {
+              try { await api("/api/boss/controls", { method: "POST", body: JSON.stringify({ scope: "TRADING", paused: !pausedTrading, reason: pausedTrading ? "Resume trading" : "Pause new paper trades" }) }); await load(); }
+              catch (e: any) { toast({ title: "Control update failed", description: String(e?.message ?? e), variant: "destructive" as any }); }
+            }}>{pausedTrading ? "Resume trading" : "Pause new paper trades"}</Button>
+            <Button size="sm" variant="outline" onClick={async () => {
+              try { await api("/api/boss/cancel-pending", { method: "POST" }); await load(); toast({ title: "Pending orders cancelled" }); }
+              catch (e: any) { toast({ title: "Cancel failed", description: String(e?.message ?? e), variant: "destructive" as any }); }
+            }}>Cancel eligible pending orders</Button>
+            <Button size="sm" variant="outline" onClick={async () => {
+              try { const r = await api("/api/boss/reconcile", { method: "POST" }); toast({ title: "Reconciliation complete", description: `status: ${r.status ?? "OK"}` }); await load(); }
+              catch (e: any) { toast({ title: "Reconciliation failed", description: String(e?.message ?? e), variant: "destructive" as any }); }
+            }}>Trigger reconciliation</Button>
+            <Button size="sm" variant="outline" onClick={async () => {
+              try { await api("/api/boss/snapshot", { method: "POST" }); await load(); toast({ title: "Portfolio snapshot captured" }); }
+              catch (e: any) { toast({ title: "Snapshot failed", description: String(e?.message ?? e), variant: "destructive" as any }); }
+            }}>Capture portfolio snapshot</Button>
+          </div>
+          {(controls.paused ?? []).length > 0 && (
+            <div className="text-[11px] text-muted-foreground">Paused: {(controls.paused ?? []).map((c: any) => `${c.scope}:${c.target}`).join(", ")}</div>
+          )}
         </CardContent>
       </Card>
 
