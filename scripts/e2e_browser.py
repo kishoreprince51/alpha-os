@@ -84,6 +84,7 @@ with sync_playwright() as p:
     # 2. Login
     login_seconds = [0.0]
     def do_login():
+        page.fill("#identifier", "owner")
         page.fill("#password", PASSWORD)
         t0 = time.time()
         page.click("button[type=submit]")

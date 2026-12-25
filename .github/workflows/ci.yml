@@ -92,6 +92,7 @@ jobs:
     env:
       DATABASE_URL: "file:../db/ci-api.db"
       AUTH_SESSION_PASSWORD: "AlphaOS@Ci-Only-2026!"
+      OWNER_SETUP_TOKEN: "ci-only-owner-setup-token-32chars-minimum-aaaaaaaa"
       ENGINE_PYTHON: "python"
       BASE_URL: "http://127.0.0.1:3000"
     steps:
@@ -128,7 +129,7 @@ jobs:
           curl -sf "$BASE_URL/api/health" > /dev/null
           curl -sS -X POST "$BASE_URL/api/auth/setup" \
             -H "content-type: application/json" \
-            -d "{\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\"}"
+            -d "{\"setupToken\":\"$OWNER_SETUP_TOKEN\",\"ownerName\":\"CI Owner\",\"username\":\"owner\",\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\",\"recoveryMethod\":\"EMAIL\"}"
       - name: Auth subsystem tests (isolated DB)
         env:
           TEST_DATABASE_URL: file:../db/ci-auth.db
@@ -150,6 +151,7 @@ jobs:
     env:
       DATABASE_URL: "file:../db/ci-e2e.db"
       AUTH_SESSION_PASSWORD: "AlphaOS@Ci-Only-2026!"
+      OWNER_SETUP_TOKEN: "ci-only-owner-setup-token-32chars-minimum-aaaaaaaa"
       E2E_PASSWORD: "AlphaOS@Ci-Only-2026!"
       E2E_OUT: "reports/e2e_ci"
       ENGINE_PYTHON: "python"
@@ -191,7 +193,7 @@ jobs:
           curl -sf "$BASE_URL/api/health" > /dev/null
           curl -sS -X POST "$BASE_URL/api/auth/setup" \
             -H "content-type: application/json" \
-            -d "{\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\"}"
+            -d "{\"setupToken\":\"$OWNER_SETUP_TOKEN\",\"ownerName\":\"CI Owner\",\"username\":\"owner\",\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\",\"recoveryMethod\":\"EMAIL\"}"
       - name: Run browser E2E
         run: python scripts/e2e_browser.py
       - name: Upload E2E screenshots and results
