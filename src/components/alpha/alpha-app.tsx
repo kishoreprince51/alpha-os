@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Overview } from "./overview";
+import { OperationsCenter } from "./operations-center";
 import { MarketMonitor } from "./market-monitor";
 import { Scanner } from "./scanner";
 import { Committee } from "./committee";
@@ -49,7 +50,7 @@ import {
   Sun, Moon, Cpu, Sparkles, Radio, GitBranch, GraduationCap, Lock, Building2,
   BookOpenCheck, Timer, Plug, History, Users, IndianRupee, ClipboardList, FileText,
   BrainCircuit, CandlestickChart, Bot, Lightbulb, Brain, Search, Command,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, Server,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 
@@ -64,6 +65,7 @@ const NAV = [
     { key: "knowledge", label: "Knowledge Center", icon: Database },
     { key: "skill-center", label: "Skill Center", icon: GraduationCap },
     { key: "discovery", label: "Discovery Center", icon: ScanSearch },
+    { key: "operations", label: "Operations Center", icon: Server },
     { key: "overview", label: "Overview", icon: LayoutDashboard },
     { key: "departments", label: "Department HQ", icon: Building2 },
     { key: "managercomms", label: "CEO ↔ Managers", icon: MessagesSquare },
@@ -554,6 +556,7 @@ export function AlphaApp({ onBackToOffice }: { onBackToOffice?: () => void }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.38, ease: EASE_OUT }}
             >
+              {view === "operations" && <OperationsCenter />}
               {view === "overview" && <Overview go={go} />}
               {view === "inv-finance" && <InvFinance />}
               {view === "inv-assignments" && <InvAssignments />}
