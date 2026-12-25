@@ -74,3 +74,29 @@ Conditions: genuine verified data, independent Nautilus comparison, real paper-t
 - Hosted QuantDinger features need paid credentials; local self-hosting requires installing the full Flask/TA-Lib dependency stack (not done on constrained hardware).
 - No Indian market support upstream, so all strategies require adaptation + new Indian backtests before paper testing.
 - No broker/live-data credentials.
+
+## Alpha OS Phase 8 — Continuous Operations (2026-12-25)
+
+**Status: IMPLEMENTED / TESTED (partial — see remaining work).**
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Financial integrity monitoring API | IMPLEMENTED / TESTED | `src/app/api/ops/integrity/route.ts` — 7 checks; TS + ESLint + build pass |
+| Market data quality monitoring API | IMPLEMENTED / TESTED | `src/app/api/ops/market-data-quality/route.ts` — 7 checks |
+| Incident tracking API | IMPLEMENTED / TESTED | `src/app/api/ops/incidents/route.ts` |
+| AI evaluation framework API | IMPLEMENTED / TESTED | `src/app/api/ops/evaluation/route.ts` — extended with versioned datasets + runs |
+| Data portability API (JSON/CSV) | IMPLEMENTED / TESTED | `src/app/api/ops/export/route.ts` — 11 entities, formula-injection protection |
+| Product feedback workflow API | IMPLEMENTED / TESTED | `src/app/api/ops/feedback/route.ts` — 8 statuses |
+| Cost & resource monitoring API | IMPLEMENTED / TESTED | `src/app/api/ops/cost/route.ts` |
+| Release & version governance API | IMPLEMENTED / TESTED | `src/app/api/ops/release/route.ts` |
+| Backup & DR drill API | IMPLEMENTED / TESTED | `src/app/api/ops/backup/route.ts` — snapshot, drill, restore_check |
+| Versioned evaluation datasets (Prisma) | IMPLEMENTED / TESTED | `EvaluationDataset`, `EvaluationRun` models; migration applied; Prisma client regenerated |
+| Log rotation utility | IMPLEMENTED | `scripts/log_rotate.ts` |
+| Operations Center frontend (9 tabs) | IMPLEMENTED / COMPILED | `src/components/alpha/operations-center.tsx`; wired into AlphaApp navigation |
+| Graceful shutdown | IMPLEMENTED / VERIFIED | `src/instrumentation-node.ts` — SIGINT/SIGTERM handlers, Prisma disconnect |
+| Documentation | IMPLEMENTED | `docs/phase-8/` (14 files) + `docs/remediation/` (12 files) |
+| CI | VERIFIED | run 51790655288 — success on release/github-publication |
+
+Remaining (not implemented): scheduled backup integration into scheduler, Telegram health alert wiring, structured logging with correlation IDs, automated dependency scanning, advanced cost forecasting, browser E2E against Operations Center.
+
+See `docs/phase-8/PHASE_8_REMAINING_WORK.md` for the full list.

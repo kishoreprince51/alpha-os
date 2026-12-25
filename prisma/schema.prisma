@@ -472,6 +472,52 @@ model ModelRun {
   @@index([trainedAt])
 }
 
+/// Versioned benchmark dataset for AI evaluation. Each dataset is immutable
+/// once published; new versions create new rows so historical evaluation
+/// runs remain reproducible.
+model EvaluationDataset {
+  id          String   @id @default(cuid())
+  name        String
+  version     String // semver-like, e.g. "v1.0.0"
+  description String?
+  kind        String // agent-performance | model-accuracy | scenario | regression
+  dataJson    String   @default("[]") // JSON array of benchmark cases
+  caseCount   Int      @default(0)
+  checksum    String? // SHA-256 of dataJson for reproducibility
+  publishedAt DateTime @default(now())
+  publishedBy String   @default("owner")
+  status      String   @default("ACTIVE") // ACTIVE | ARCHIVED | DRAFT
+
+  runs        EvaluationRun[]
+
+  @@unique([name, version])
+  @@index([name])
+  @@index([publishedAt])
+}
+
+/// A single execution of an evaluation dataset against an agent/model.
+model EvaluationRun {
+  id             String   @id @default(cuid())
+  datasetId      String
+  dataset        EvaluationDataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  agentId        String // agent role or "system"
+  benchmarkName  String
+  benchmarkVersion String
+  metricsJson    String   @default("[]") // JSON array of {name,value,unit,threshold,passed}
+  overallScore   Float    @default(0)
+  passed         Boolean  @default(false)
+  caseResultsJson String  @default("[]") // per-case outcomes
+  durationMs     Int      @default(0)
+  runAt          DateTime @default(now())
+  runBy          String   @default("system")
+  status         String   @default("COMPLETE") // COMPLETE | FAILED | RUNNING
+  error          String?
+
+  @@index([runAt])
+  @@index([datasetId])
+  @@index([agentId])
+}
+
 model StrategyRecord {
   id          String    @id @default(cuid())
   name        String
