@@ -168,3 +168,106 @@ def payoff(legs: list[dict], spots: list[float] | None = None) -> dict:
         "note": ("Payoff is at-expiry, excludes margin, charges and early assignment. "
                  "Educational estimate only."),
     }
+
+
+def max_pain(chain: list[dict]) -> dict:
+    """Max-pain strike: the expiry strike where total option-writer payout is
+    lowest, computed only from the open interest present in `chain`.
+
+    This is a DERIVED mathematical estimate from chain OI — not an exchange-
+    published value and not a price target.
+    """
+    if not chain:
+        raise EngineError("BAD_INPUT", "empty chain")
+    strikes = sorted({float(x["strike"]) for x in chain if x.get("strike") is not None})
+    if not strikes:
+        raise EngineError("BAD_INPUT", "chain has no strikes")
+    calls = [(float(x["strike"]), float(x.get("oi") or 0)) for x in chain
+             if str(x.get("option", "")).upper() == "CE"]
+    puts = [(float(x["strike"]), float(x.get("oi") or 0)) for x in chain
+            if str(x.get("option", "")).upper() == "PE"]
+    table = []
+    for s in strikes:
+        call_pain = sum(max(s - k, 0.0) * oi for k, oi in calls)
+        put_pain = sum(max(k - s, 0.0) * oi for k, oi in puts)
+        table.append({
+            "strike": s,
+            "call_pain": round(call_pain, 2),
+            "put_pain": round(put_pain, 2),
+            "total_pain": round(call_pain + put_pain, 2),
+        })
+    best = min(table, key=lambda r: r["total_pain"])["strike"]
+    return {
+        "max_pain_strike": best,
+        "pain_table": table,
+        "method": "minimise total option-writer payout (from chain open interest) at expiry",
+        "source": "DERIVED_FROM_CHAIN_OI",
+        "note": ("Max pain is an OI-based mathematical estimate, not an exchange value "
+                 "and not a price target."),
+    }
+
+
+def oi_buildup(chain: list[dict]) -> dict:
+    """Classify open-interest and price change into the four standard buildup
+    states: LONG_BUILDUP (price up, OI up), SHORT_BUILDUP (price down, OI up),
+    SHORT_COVERING (price up, OI down), LONG_UNWINDING (price down, OI down).
+
+    Requires both oi_prev and a price change (ltp_prev or price_change).
+    Missing inputs are reported as UNKNOWN — never guessed.
+    """
+    if not chain:
+        raise EngineError("BAD_INPUT", "empty chain")
+
+    def _num(v):
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            return None
+        return f if math.isfinite(f) else None
+
+    states = ("LONG_BUILDUP", "SHORT_BUILDUP", "SHORT_COVERING", "LONG_UNWINDING", "NEUTRAL", "UNKNOWN")
+    summary = {s: 0 for s in states}
+    rows = []
+    for x in chain:
+        strike = _num(x.get("strike"))
+        opt = str(x.get("option", "")).upper()
+        oi, oi_prev = _num(x.get("oi")), _num(x.get("oi_prev"))
+        price, price_prev = _num(x.get("ltp")), _num(x.get("ltp_prev"))
+        if price_prev is None and _num(x.get("price_change")) is not None and price is not None:
+            price_prev = price - float(_num(x.get("price_change")))
+        doi = (oi - oi_prev) if (oi is not None and oi_prev is not None) else None
+        dp = (price - price_prev) if (price is not None and price_prev is not None) else None
+        if doi is None or dp is None:
+            state = "UNKNOWN"
+        elif doi > 0 and dp > 0:
+            state = "LONG_BUILDUP"
+        elif doi > 0 and dp < 0:
+            state = "SHORT_BUILDUP"
+        elif doi < 0 and dp > 0:
+            state = "SHORT_COVERING"
+        elif doi < 0 and dp < 0:
+            state = "LONG_UNWINDING"
+        else:
+            state = "NEUTRAL"
+        summary[state] += 1
+        rows.append({
+            "strike": strike, "option": opt, "state": state,
+            "oi": oi, "oi_prev": oi_prev, "oi_change": round(doi, 2) if doi is not None else None,
+            "ltp": price, "price_change": round(dp, 2) if dp is not None else None,
+        })
+
+    by_option = {}
+    for opt_type in ("CE", "PE"):
+        sub = [r for r in rows if r["option"] == opt_type and r["state"] != "UNKNOWN"]
+        counts = {s: sum(1 for r in sub if r["state"] == s) for s in states if s != "UNKNOWN"}
+        dominant = max(counts, key=counts.get) if sub else None
+        by_option[opt_type] = {"counts": counts, "dominant": dominant}
+
+    return {
+        "summary": summary,
+        "by_option": by_option,
+        "rows": rows,
+        "method": "price direction x open-interest direction on the supplied chain snapshot",
+        "note": ("OI buildup describes positioning inferred from this snapshot only; it is not "
+                 "a directional signal. UNKNOWN rows lacked prior OI or price data."),
+    }

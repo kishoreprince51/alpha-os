@@ -40,6 +40,13 @@ STRATEGY_TEMPLATES: dict[str, dict] = {
     "IRON_BUTTERFLY": {"legs": [{"option": "CE", "side": "SELL"}, {"option": "PE", "side": "SELL"},
                                 {"option": "CE", "side": "BUY"}, {"option": "PE", "side": "BUY"}],
                        "defined_risk": True, "margin": "SPAN_WINGS"},
+    "STRADDLE": {"legs": [{"option": "CE", "side": "BUY"}, {"option": "PE", "side": "BUY"}],
+                 "defined_risk": True, "margin": "PREMIUM"},
+    "STRANGLE": {"legs": [{"option": "CE", "side": "BUY"}, {"option": "PE", "side": "BUY"}],
+                 "defined_risk": True, "margin": "PREMIUM"},
+    "BUTTERFLY": {"legs": [{"option": "CE", "side": "BUY"}, {"option": "CE", "side": "SELL"},
+                           {"option": "CE", "side": "BUY"}],
+                  "defined_risk": True, "margin": "NET_PREMIUM"},
     "CALENDAR_SPREAD": {"legs": [{"option": "CE", "side": "SELL", "near_expiry": True},
                                  {"option": "CE", "side": "BUY", "far_expiry": True}],
                         "defined_risk": True, "margin": "SPAN_SHORT_LEG"},
@@ -157,7 +164,10 @@ def portfolio_greeks(legs: list[dict], spot: float, t_years: float, r: float = 0
         strike = _num(leg.get("strike")) or 0.0
         sigma = None
         if ivs:
-            sigma = ivs.get((opt, strike)) or ivs.get(f"{opt}:{strike}") or leg.get("iv")
+            strike_int = int(strike) if float(strike).is_integer() else strike
+            sigma = (ivs.get((opt, strike)) or ivs.get((opt, strike_int))
+                     or ivs.get(f"{opt}:{strike}") or ivs.get(f"{opt}:{strike_int}")
+                     or ivs.get(f"{opt}:{int(strike)}") or leg.get("iv"))
         sigma = _num(sigma) or _num(leg.get("iv"))
         if opt == "FUT":
             d = 1.0 if side == "BUY" else -1.0
@@ -291,11 +301,23 @@ def evaluate_strategy(strategy: str, legs: list[dict], spec: dict | None = None,
         "physical_settlement": "stock F&O expires physically settled — plan position size for delivery obligation",
         "rollover": "plan the rollover BEFORE the expiry-week liquidity decay",
     }
+    # Scenario analysis: at-expiry P&L at documented spot shocks (from the same
+    # whole-portfolio payoff engine). Excludes costs/margin; IV/theta scenarios
+    # would need full repricing and are not fabricated here.
+    shocks = [-0.10, -0.05, -0.02, 0.0, 0.02, 0.05, 0.10]
+    scenario_spots = [round(spot_v * (1.0 + s), 2) for s in shocks]
+    scenario_curve = _fno.payoff(legs, spots=scenario_spots)["curve"]
+    scenarios = [
+        {"spot_pct": round(s * 100), "spot": pt["spot"], "expiry_pnl": pt["pnl"]}
+        for s, pt in zip(shocks, scenario_curve)
+    ]
     return {
         "status": "OK", "strategy": key, "defined_risk": tmpl["defined_risk"],
         "margin_profile": tmpl["margin"], "validation": val,
         "payoff": payoff, "greeks": gr, "margin": margin, "iv_analytics": iv,
-        "expiry_risk": exp_risk,
+        "expiry_risk": exp_risk, "scenarios": scenarios,
+        "scenario_note": ("at-expiry P&L at spot shocks; excludes margin and statutory charges. "
+                          "IV/theta mark-to-market scenarios require full repricing and are not invented."),
         "rule": ("payoff evaluated at portfolio level over the spot curve — never leg-by-leg sums; "
                  "margin figures are labeled approximations"),
     }

@@ -319,8 +319,10 @@ def generate_chain(symbol: str, spot: float, now: datetime, seed_text: str | Non
             dist = abs(k)
             oi = int(max(200, 5200 * math.exp(-dist / 3.2) * rng.uniform(0.7, 1.4)))
             spread = max(0.05, ltp * rng.uniform(0.001, 0.005))
+            ltp_prev = _round2(max(ltp * (1 + rng.uniform(-0.12, 0.12)), 0.05))
             chain.append({
                 "strike": strike, "option": opt, "ltp": _round2(ltp),
+                "ltp_prev": ltp_prev,
                 "oi": oi, "oi_prev": int(oi * rng.uniform(0.82, 1.18)),
                 "volume": int(oi * rng.uniform(0.2, 0.9)),
                 "iv": round(iv, 4), "bid": _round2(max(ltp - spread, 0.05)),

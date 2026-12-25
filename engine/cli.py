@@ -23,7 +23,8 @@ from alpha import backtest as bt  # noqa: E402
 from alpha import backtest_portfolio as bpt  # noqa: E402
 from alpha import risk as risk_mod  # noqa: E402
 from alpha import factors as factors_mod  # noqa: E402
-from alpha import fno, indicators, intraday, mockgen, orders as orders_mod, paper, quant, regime, scanner  # noqa: E402
+from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
+                   paper, quant, regime, scanner, scanner_rules)
 from alpha import events as ev  # noqa: E402
 from alpha import forensic as fore  # noqa: E402
 from alpha import kronos as kronos_mod  # noqa: E402
@@ -34,8 +35,8 @@ from alpha.trade_decision import (assess_regime, build_context, evaluate_trade_r
                                   manage_position_request, post_trade_review_request)
 from alpha.trade_decision.decision_validator import run_checklist  # noqa: E402
 from alpha.trade_decision.exit_engine import evaluate_exit  # noqa: E402
-from alpha.trade_decision.fno_strategy import (evaluate_strategy, iv_analytics,  # noqa: E402
-                                               margin_estimate, portfolio_greeks)
+from alpha.trade_decision.fno_strategy import (STRATEGY_TEMPLATES, evaluate_strategy,  # noqa: E402
+                                               iv_analytics, margin_estimate, portfolio_greeks)
 from alpha.trade_decision.portfolio_exposure import check_new_trade, exposure_report  # noqa: E402
 from alpha.trade_decision.stop_loss_engine import evaluate_stop_change  # noqa: E402
 from alpha.trade_decision.position_sizer import size_position  # noqa: E402
@@ -58,6 +59,27 @@ def cmd_confluence(p):
 
 def cmd_scan(p):
     return scanner.scan(p.get("universe") or [], p.get("index_bars") or [], p.get("params") or {})
+
+
+def cmd_scan_rules(p):
+    return scanner_rules.run_rules(p.get("universe") or [], p.get("index_bars") or [],
+                                   p.get("ruleset") or {}, p.get("params") or {})
+
+
+def cmd_scan_presets(_p):
+    return {"presets": scanner_rules.PRESETS}
+
+
+def cmd_market_intel(p):
+    return market_intel.build_intelligence(
+        p.get("indices") or {}, p.get("universe") or {},
+        sectors=p.get("sectors") or None, vix_bars=p.get("vix_bars"),
+        lookback=int(p.get("lookback", 20)), generated_at=p.get("generated_at"))
+
+
+def cmd_market_report(p):
+    return market_intel.generate_report(p.get("kind", "PRE_MARKET"), p.get("intel") or {},
+                                        fno=p.get("fno"), generated_at=p.get("generated_at"))
 
 
 def cmd_risk_evaluate(p):
@@ -143,6 +165,18 @@ def cmd_fno_liquidity(p):
 
 def cmd_fno_payoff(p):
     return fno.payoff(p.get("legs") or [], p.get("spots"))
+
+
+def cmd_fno_max_pain(p):
+    return fno.max_pain(p.get("chain") or [])
+
+
+def cmd_fno_oi_buildup(p):
+    return fno.oi_buildup(p.get("chain") or [])
+
+
+def cmd_fno_strategy_catalog(_p):
+    return {"templates": STRATEGY_TEMPLATES}
 
 
 def cmd_mock_chain(p):
@@ -414,6 +448,10 @@ COMMANDS = {
     "indicators": cmd_indicators,
     "confluence": cmd_confluence,
     "scan": cmd_scan,
+    "scan.rules": cmd_scan_rules,
+    "scan.presets": cmd_scan_presets,
+    "market.intel": cmd_market_intel,
+    "market.report": cmd_market_report,
     "risk.evaluate": cmd_risk_evaluate,
     "risk.portfolio": cmd_risk_portfolio,
     "factors.experiment": cmd_factors_experiment,
@@ -443,6 +481,9 @@ COMMANDS = {
     "fno.chain_metrics": cmd_fno_chain,
     "fno.liquidity": cmd_fno_liquidity,
     "fno.payoff": cmd_fno_payoff,
+    "fno.max_pain": cmd_fno_max_pain,
+    "fno.oi_buildup": cmd_fno_oi_buildup,
+    "fno.strategy_catalog": cmd_fno_strategy_catalog,
     "mock.generate": cmd_mock_generate,
     "mock.chain": cmd_mock_chain,
     "yahoo.quote": cmd_yahoo_quote,

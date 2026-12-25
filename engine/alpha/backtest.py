@@ -596,19 +596,47 @@ def _metrics(trades: list[dict], curve: list[dict], start_equity: float) -> dict
         monthly[m] = round((last_eq_by_month[m] - prev) / prev * 100, 2) if prev else 0.0
         prev = last_eq_by_month[m]
     r_multiple = [t["net_pnl"] / max(1e-9, abs(t.get("entry_price", 1) * t.get("qty", 1)) * 0.01) for t in trades]
+    # ── Module C performance metrics: CAGR, net profit, recovery factor, exposure ──
+    net_profit_rs = final - start_equity
+    cagr_pct = None
+    try:
+        from datetime import datetime as _dt
+        if curve and len(curve) >= 2:
+            t0 = _dt.fromisoformat(str(curve[0]["ts"]).replace("Z", "+00:00"))
+            t1 = _dt.fromisoformat(str(curve[-1]["ts"]).replace("Z", "+00:00"))
+            span_days = (t1 - t0).total_seconds() / 86400.0
+            if span_days > 0 and final > 0 and start_equity > 0:
+                cagr_pct = round(((final / start_equity) ** (365.25 / span_days) - 1.0) * 100.0, 2)
+    except Exception:
+        cagr_pct = None
+    recovery_factor = round(net_return_pct / max_dd, 3) if max_dd > 0 else None
+    exposed: set[int] = set()
+    for t in trades:
+        try:
+            a, b = int(t.get("entry_bar")), int(t.get("exit_bar"))
+        except (TypeError, ValueError):
+            continue
+        exposed.update(range(max(a, 0), max(b, a) + 1))
+    exposure_pct = round(min(100.0, len(exposed) / max(len(curve), 1) * 100.0), 1) if curve else None
     return {
         "n_trades": n,
         "win_rate_pct": round(win_rate, 2),
         "profit_factor": round(profit_factor, 3) if profit_factor not in (None,) and profit_factor != float("inf") else None,
         "expectancy_rs": round(expectancy, 2),
+        "net_profit_rs": round(net_profit_rs, 2),
         "net_return_pct": round(net_return_pct, 3),
+        "cagr_pct": cagr_pct,
         "max_drawdown_pct": round(max_dd, 2),
+        "recovery_factor": recovery_factor,
+        "exposure_pct": exposure_pct,
         "sharpe": round(sharpe, 3) if sharpe is not None else None,
         "sortino": round(sortino, 3) if sortino is not None else None,
         "avg_win": round(sum(wins) / len(wins), 2) if wins else 0.0,
         "avg_loss": round(sum(losses) / len(losses), 2) if losses else 0.0,
         "monthly_returns_pct": monthly,
         "final_equity": round(final, 2),
+        "metrics_note": ("CAGR annualises the segment's equity span; exposure is the share of "
+                         "bars with an open position; recovery factor = net return / max drawdown."),
     }
 
 
@@ -619,8 +647,10 @@ def _segment_view(sim: dict, bars: list[dict], s: int, e: int, seg_start_equity:
     hi = max(lo, e - sim["start_idx"])
     curve = sim["equity_curve"][lo:hi]
     m = _metrics(trades, curve, seg_start_equity)
-    return {k: m[k] for k in ("n_trades", "net_return_pct", "win_rate_pct",
-                              "max_drawdown_pct", "sharpe", "profit_factor")}
+    return {k: m[k] for k in ("n_trades", "net_return_pct", "win_rate_pct", "max_drawdown_pct",
+                              "sharpe", "sortino", "profit_factor", "expectancy_rs",
+                              "avg_win", "avg_loss", "cagr_pct", "net_profit_rs",
+                              "recovery_factor", "exposure_pct")}
 
 
 def run(bars: list[dict], strategy: str, params: dict | None = None,
@@ -725,10 +755,11 @@ def run(bars: list[dict], strategy: str, params: dict | None = None,
     bh_exit = float(bars[-1]["c"])
     buy_hold_pct = (bh_exit - bh_entry) / bh_entry * 100
 
-    train_summary = {k: train[k] for k in ("n_trades", "net_return_pct", "win_rate_pct",
-                                           "max_drawdown_pct", "sharpe", "profit_factor")}
-    test_summary = {k: test[k] for k in ("n_trades", "net_return_pct", "win_rate_pct",
-                                         "max_drawdown_pct", "sharpe", "profit_factor")}
+    _SUMMARY_KEYS = ("n_trades", "net_return_pct", "win_rate_pct", "max_drawdown_pct",
+                     "sharpe", "sortino", "profit_factor", "expectancy_rs", "avg_win", "avg_loss",
+                     "cagr_pct", "net_profit_rs", "recovery_factor", "exposure_pct")
+    train_summary = {k: train[k] for k in _SUMMARY_KEYS}
+    test_summary = {k: test[k] for k in _SUMMARY_KEYS}
     continuous_summary = None
     if evaluation_mode == "CONTINUOUS":
         continuous_summary = {
