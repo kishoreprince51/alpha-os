@@ -11,6 +11,8 @@
     "env:ensure": "node scripts/ensure_env.mjs",
     "lint": "eslint .",
     "db:migrate": "bun run scripts/db_migrate.ts",
+    "db:restore": "bun run scripts/db_restore.ts",
+    "db:snapshot": "bun run scripts/db_snapshot.ts",
     "db:push": "bun run scripts/db_migrate.ts",
     "db:push:force": "bun run scripts/db_migrate.ts --allow-destructive",
     "db:generate": "prisma generate",
