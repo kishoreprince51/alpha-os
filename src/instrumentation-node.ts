@@ -108,6 +108,15 @@ export async function registerNodeJs(): Promise<void> {
         console.error("[learning] scheduler failed to start:", e);
       }
 
+      // Rule-scanner scheduler (Module A): only definitions with scheduleEnabled
+      // run, each at most once per scheduleEveryMin. No-op with no definitions.
+      try {
+        const { startScanScheduler } = await import("@/lib/scanner/scheduler");
+        startScanScheduler();
+      } catch (e) {
+        console.error("[scanner] scheduler failed to start:", e);
+      }
+
       // Alpha 3.0: two-way Telegram (inbound poller). No-op until the owner
       // configures the bot + their user id and enables polling.
       try {

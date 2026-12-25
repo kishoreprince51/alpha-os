@@ -18,17 +18,31 @@ export async function GET(req: Request) {
     const lp = await getLastLabeledPrice(inst.id);
     if (!lp) return fail("PRICE_UNAVAILABLE", symbol, 503);
     const chain = await runEngine<any>("mock.chain", { symbol, spot: lp.price }, 60_000);
-    const [metrics, liquidity] = await Promise.all([
-      runEngine<any>("fno.chain_metrics", { chain: chain.chain, spot: chain.spot }, 30_000),
-      runEngine<any>("fno.liquidity", { chain: chain.chain }, 30_000),
+    const expiries: string[] = [...new Set<string>((chain.chain as any[]).map((c) => String(c.expiry)))];
+    const requestedExpiry = url.searchParams.get("expiry");
+    const filtered = requestedExpiry
+      ? chain.chain.filter((c: any) => String(c.expiry) === requestedExpiry || String(c.expiry).slice(0, 10) === requestedExpiry)
+      : chain.chain;
+    if (!filtered.length) {
+      return fail("NO_EXPIRY", `no contracts for expiry ${requestedExpiry}; available: ${expiries.join(", ")}`, 404);
+    }
+    const metrics = await runEngine<any>("fno.chain_metrics", { chain: filtered, spot: chain.spot }, 30_000);
+    const [liquidity, maxPain, oiBuildup, ivAnalytics] = await Promise.all([
+      runEngine<any>("fno.liquidity", { chain: filtered }, 30_000),
+      runEngine<any>("fno.max_pain", { chain: filtered }, 30_000),
+      runEngine<any>("fno.oi_buildup", { chain: filtered }, 30_000),
+      runEngine<any>("fno.iv_stats", { atm_iv_history: null, current_atm_iv: metrics.atm_iv, chain: filtered }, 30_000),
     ]);
     await audit("SYSTEM", "FNO_CHAIN_VIEWED", "Instrument", inst.id,
       `Chain metrics generated for ${symbol} (source ${chain.source})`, {});
     return ok({
-      symbol, spot: chain.spot, expiry: chain.expiry,
-      metrics, liquidity,
-      chain: chain.chain.map((c: any) => ({ ...c, lotSize: inst.lotSize })),
-      source: chain.source, label: "MOCK",
+      symbol, spot: chain.spot, expiry: requestedExpiry || chain.expiry,
+      expiries, selectedExpiry: requestedExpiry || chain.expiry,
+      metrics, liquidity, maxPain, oiBuildup, ivAnalytics,
+      chain: filtered.map((c: any) => ({ ...c, lotSize: inst.lotSize })),
+      source: chain.source,
+      label: chain.source === "MOCK" ? "SIMULATED" : "UNKNOWN",
+      dataSourceClass: chain.source === "MOCK" ? "SIMULATED" : "UNKNOWN",
       notice: chain.note,
     });
   } catch (e) {

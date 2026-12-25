@@ -2683,3 +2683,60 @@ model BossNotification {
   @@index([type])
   @@index([delivered])
 }
+
+// ─────────────────────────── Phoenix capability upgrade (additive) ───────────────────────────
+// New tables for the four capability upgrades: saved scanner definitions, scanner
+// signals (dedupe key), and deterministic market-intelligence reports. No existing
+// model is modified by this section.
+
+model ScanDefinition {
+  id               String    @id @default(cuid())
+  name             String
+  description      String?
+  version          Int       @default(1)
+  parentId         String?
+  conditionsJson   String    @default("{\"logic\":\"AND\",\"conditions\":[]}")
+  universeJson     String    @default("{}")
+  paramsJson       String    @default("{}")
+  scheduleEnabled  Boolean   @default(false)
+  scheduleEveryMin Int       @default(60)
+  lastRunAt        DateTime?
+  lastStatus       String?
+  createdBy        String    @default("OWNER")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([name])
+  @@index([scheduleEnabled])
+}
+
+model ScanSignal {
+  id           String   @id @default(cuid())
+  scanId       String?
+  scanName     String
+  symbol       String
+  runId        String?
+  signalKey    String   @unique
+  score        Float?
+  evidenceJson String   @default("{}")
+  alerted      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([scanId, createdAt])
+  @@index([symbol, createdAt])
+  @@index([createdAt])
+}
+
+model MarketReport {
+  id          String   @id @default(cuid())
+  kind        String
+  dayKey      String
+  title       String
+  body        String
+  dataJson    String   @default("{}")
+  dataLabel   String   @default("DERIVED_FROM_LOCAL_BARS")
+  generatedAt DateTime @default(now())
+
+  @@index([kind, generatedAt])
+  @@index([dayKey])
+}
