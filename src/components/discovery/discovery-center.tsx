@@ -31,7 +31,7 @@ export function DiscoveryCenter() {
     } catch { /* ignore */ }
   }, []);
 
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, [load]);
 
   const register = async () => {
     if (!title || !topic) return;

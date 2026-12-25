@@ -593,13 +593,17 @@ model SchedulerState {
 }
 
 // ─────────────────────────── Security (Stage 2) ───────────────────────────
-// Single-owner authentication. Sessions are stateless HMAC-signed cookies
-// (verified in middleware); only the password hash and the one-time bootstrap
-// token hash are persisted. No secrets are ever stored in plaintext.
+// Single-owner authentication. Signed HttpOnly cookies reference revocable
+// database sessions; the owner password hash and setup lock are durable.
+// Recovery-provider credentials are authenticated ciphertext, never plaintext.
 
 model Owner {
   id                         String   @id @default("singleton")
   passwordHash               String // scrypt: salt$hash, hex
+  ownerName                  String?
+  email                      String?  @unique
+  username                   String?  @unique
+  preferredRecoveryChannel   String?
   recoveryEmail              String?
   recoveryEmailVerifiedAt    DateTime?
   recoveryTelegramChatId     String?
@@ -610,10 +614,36 @@ model Owner {
   lastLoginAt                DateTime?
 }
 
+model OwnerSetupLock {
+  id        String   @id @default("singleton")
+  lockedAt  DateTime @default(now())
+}
+
+model OwnerRecoveryConfig {
+  id                              String   @id @default("singleton")
+  emailSmtpHost                   String?
+  emailSmtpPort                   Int?
+  emailSmtpUser                   String?
+  emailSmtpPasswordCiphertext     String?
+  emailFrom                       String?
+  telegramBotTokenCiphertext      String?
+  telegramWebhookSecretCiphertext String?
+  ownerRecoveryPublicUrl          String?
+  telegramOwnerChatId             String?
+  updatedAt                       DateTime @updatedAt
+}
+
+model OwnerSecurityConfig {
+  id                    String   @id @default("singleton")
+  sessionIdleHours      Int      @default(168)
+  sessionAbsoluteDays   Int      @default(30)
+  updatedAt             DateTime @updatedAt
+}
+
 model AuthEvent {
   id        String   @id @default(cuid())
   ts        DateTime @default(now())
-  kind      String // BOOTSTRAP_TOKEN_ISSUED | OWNER_BOOTSTRAPPED | LOGIN_OK | LOGIN_DENIED | LOGOUT | RATE_LIMITED | ORIGIN_REJECTED | PASSWORD_CHANGED | SESSION_REVOKED
+  kind      String // OWNER_BOOTSTRAPPED | LOGIN_OK | LOGIN_DENIED | LOGOUT | RATE_LIMITED | ORIGIN_REJECTED | PASSWORD_CHANGED | SESSION_REVOKED | SESSIONS_REVOKED
   detail    String
   ip        String?
 
@@ -662,6 +692,7 @@ model RecoveryAudit {
 model AuthSession {
   id                String    @id // sha256 hex of the raw cookie token
   ownerKey          String    @default("singleton")
+  rememberMe        Boolean   @default(true)
   createdAt         DateTime  @default(now())
   lastSeenAt        DateTime  @default(now())
   expiresAt         DateTime // sliding: extended on activity, capped by absoluteExpiresAt
@@ -2739,4 +2770,118 @@ model MarketReport {
 
   @@index([kind, generatedAt])
   @@index([dayKey])
+}
+
+// ─────────────────────────── Boss Command Center (additive) ───────────────────────────
+// Financial event log (immutable, idempotent by idemKey), owner controls,
+// alerts, financial reports and historical portfolio snapshots. No existing
+// model is modified by this section.
+
+model FinancialEvent {
+  id           String   @id @default(cuid())
+  idemKey      String   @unique
+  env          String   @default("PAPER") // PAPER | LIVE | HISTORICAL | SIMULATED
+  eventType    String // CAPITAL_ALLOCATION | CAPITAL_INCREASE | CAPITAL_DECREASE | ORDER_FILL | REALIZED_PNL | TRADING_CHARGES | ORDER_SUBMITTED | ORDER_REJECTED | ORDER_CANCELLED | TRADE_CLOSED | CAPITAL_RESERVED | CAPITAL_RELEASED | CAPITAL_REJECTED | CAPITAL_LOCK | CAPITAL_UNLOCK | POSITION_RECONCILIATION | UNREALIZED_SNAPSHOT | CONTROL_CHANGE
+  amount       Float    @default(0)
+  symbol       String?
+  instrumentId String?
+  accountId    String?
+  orderId      String?
+  tradeId      String?
+  strategy     String?
+  agent        String?
+  actor        String   @default("SYSTEM")
+  refType      String?
+  refId        String?
+  reason       String?
+  metadataJson String   @default("{}")
+  occurredAt   DateTime @default(now())
+  recordedAt   DateTime @default(now())
+
+  @@index([env, occurredAt])
+  @@index([eventType])
+  @@index([symbol])
+  @@index([tradeId])
+  @@index([orderId])
+  @@index([recordedAt])
+}
+
+model BossControl {
+  id        String   @id @default(cuid())
+  scope     String // TRADING | AGENT | STRATEGY | DEPARTMENT
+  target    String   @default("ALL") // ALL for TRADING; role / strategy name / deptKey otherwise
+  paused    Boolean  @default(false)
+  reason    String?
+  updatedBy String   @default("OWNER_WEB")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([scope, target])
+  @@index([scope, paused])
+}
+
+model BossAlertRule {
+  id        String   @id @default(cuid())
+  type      String   @unique
+  enabled   Boolean  @default(true)
+  threshold Float?
+  windowMin Int      @default(1440)
+  severity  String   @default("WARNING")
+  updatedAt DateTime @updatedAt
+}
+
+model BossAlert {
+  id             String    @id @default(cuid())
+  type           String
+  severity       String    @default("WARNING")
+  title          String
+  message        String
+  dedupeKey      String    @unique
+  dataJson       String    @default("{}")
+  status         String    @default("OPEN") // OPEN | ACKNOWLEDGED | RESOLVED
+  telegramStatus String?
+  createdAt      DateTime  @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+
+  @@index([status, createdAt])
+  @@index([type])
+}
+
+model BossFinancialReport {
+  id             String   @id @default(cuid())
+  kind           String // MORNING | INTRADAY | END_OF_DAY
+  dayKey         String
+  env            String   @default("PAPER")
+  title          String
+  body           String
+  dataJson       String   @default("{}")
+  telegramStatus String   @default("NOT_SENT")
+  generatedAt    DateTime @default(now())
+  idemKey        String   @unique
+
+  @@index([kind, dayKey])
+  @@index([generatedAt])
+}
+
+model BossPortfolioSnapshot {
+  id             String   @id @default(cuid())
+  ts             DateTime @default(now())
+  dayLabel       String
+  env            String   @default("PAPER")
+  allocated      Float
+  cash           Float
+  reserved       Float
+  invested       Float
+  marketValue    Float
+  portfolioValue Float
+  realizedGross  Float
+  charges        Float
+  unrealizedPnl  Float
+  openPositions  Int
+  dataJson       String   @default("{}")
+  idemKey        String?  @unique
+
+  @@index([dayLabel])
+  @@index([env, ts])
 }

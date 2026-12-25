@@ -42,22 +42,22 @@ export function secureCookies(): boolean {
   return process.env.NODE_ENV === "production" || process.env.COOKIE_SECURE === "1";
 }
 
-function cookieAttributes(maxAgeSec: number) {
+function cookieAttributes(maxAgeSec?: number) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
     secure: secureCookies(),
     path: "/",
-    maxAge: maxAgeSec,
+    ...(maxAgeSec === undefined ? {} : { maxAge: maxAgeSec }),
   };
 }
 
 /** Set the signed session cookie (HttpOnly, SameSite=Lax, Secure in production). */
-export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {
+export async function setSessionCookie(token: string, expiresAt: Date, rememberMe = true): Promise<void> {
   const store = await cookies();
   const secret = sessionSecret();
   const expSeconds = Math.floor(expiresAt.getTime() / 1000);
-  const maxAge = Math.max(60, expSeconds - Math.floor(Date.now() / 1000));
+  const maxAge = rememberMe ? Math.max(60, expSeconds - Math.floor(Date.now() / 1000)) : undefined;
   store.set(SESSION_COOKIE, signSessionValue(token, expSeconds, secret), cookieAttributes(maxAge));
 }
 
@@ -105,7 +105,7 @@ export async function ownerGuard(): Promise<NextResponse | null> {
   // Keep active users signed in: refresh the cookie when it is within 24h of
   // expiry (signature expiry and cookie max-age move together).
   if (parsed.expSeconds && parsed.expSeconds * 1000 - Date.now() < 24 * 60 * 60 * 1000) {
-    await setSessionCookie(parsed.token, auth.expiresAt).catch(() => {});
+    await setSessionCookie(parsed.token, auth.expiresAt, auth.rememberMe).catch(() => {});
   }
   return null;
 }
@@ -175,7 +175,7 @@ export async function authHealth(): Promise<{
     return {
       status: "DEGRADED",
       operational: true,
-      error: "No owner account yet — first run must create one at /login",
+      error: "Owner initialization is required at /setup",
       configured: true,
       devBypass: devBypassEnabled(),
       ownerExists,

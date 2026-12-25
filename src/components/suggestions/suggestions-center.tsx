@@ -19,7 +19,7 @@ export function SuggestionsCenter() {
     } catch { /* ignore */ }
   }, [filter]);
 
-  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const generate = async () => {
     setGenerating(true);

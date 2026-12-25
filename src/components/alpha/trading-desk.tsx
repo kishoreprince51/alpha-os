@@ -287,7 +287,7 @@ function TradeMgmtTab({ onChanged }: { onChanged?: () => void }) {
       if (!sel && d.positions?.length) setSel(d.positions[0].positionId);
     } catch (e: any) { setError(new Error(e?.message ?? "load failed")); }
   }, [sel]);
-  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const pos = data?.positions?.find((p: Any) => p.positionId === sel) ?? null;
 

@@ -235,6 +235,33 @@ export async function placeOrder(input: PlaceOrderInput) {
     return { ok: false as const, error: "QTY_EXCEEDS_POSITION", detail: `position has ${Math.abs(pos!.netQty)} units` };
   }
 
+  // ── BOSS CONTROLS: owner pause switches block NEW entries only. Exits are
+  // never blocked (closing reduces risk). The risk gateway and capital
+  // constitution still run after this gate and remain authoritative. ──
+  if (!isExit && ENTRY_TYPES.has(orderType)) {
+    let bossStrategy: string | null = null;
+    const bossAgents: Array<string | null> = [];
+    if (input.recommendationId) {
+      const recRow = await db.recommendation.findUnique({ where: { id: input.recommendationId }, select: { strategy: true, payloadJson: true } });
+      if (recRow) {
+        bossStrategy = recRow.strategy;
+        try {
+          const pl = JSON.parse(recRow.payloadJson || "{}");
+          if (Array.isArray(pl.agents_participated)) for (const a of pl.agents_participated) bossAgents.push(String(a));
+        } catch { /* payload is advisory for attribution only */ }
+      }
+    }
+    if (input.requestedBy === "CEO") bossAgents.push("CHIEF_TRADING_AGENT");
+    const { checkBossTradingGate } = await import("@/lib/boss/controls");
+    const gate = await checkBossTradingGate({ strategy: bossStrategy, agents: bossAgents });
+    if (!gate.allowed) {
+      await audit("SYSTEM", "PAPER_ORDER_BOSS_PAUSED", "Instrument", inst.id,
+        `${orderType} ${input.side} ${qty} × ${inst.symbol} blocked by owner control: ${gate.code}`,
+        { code: gate.code, detail: gate.detail });
+      return { ok: false as const, error: "BOSS_PAUSED", code: gate.code, detail: gate.detail };
+    }
+  }
+
   const refPrice = orderType === "LIMIT" && input.limitPrice ? input.limitPrice : lp.price;
   let sizedQty = qty;
   let risk: any = null;

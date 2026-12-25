@@ -1,14 +1,15 @@
 """UI verification for the restored owner authentication (real dev server).
 
 Flow exercised in a headless browser:
-  1. /login renders in SETUP mode (no owner).
-  2. Owner password created through the actual form.
-  3. Redirect to the office; reload keeps the session.
+  1. Fresh installation redirects /login to /setup.
+  2. Operator-token owner initialization completes without creating a session.
+  3. Owner signs in; reload keeps the session.
   4. Settings -> Sign out returns to /login and the session is gone.
 Captures console/page errors, hydration warnings and screenshots.
 """
 import asyncio
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 BASE = "http://127.0.0.1:3113"
+SETUP_TOKEN = os.getenv("OWNER_SETUP_TOKEN", "")
 OUT = Path(__file__).resolve().parent.parent / "reports" / "screens"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -39,15 +41,16 @@ async def main() -> int:
         page.on("pageerror", lambda e: results["page_errors"].append(str(e)[:300]))
         page.on("requestfailed", lambda r: results["failed_requests"].append(f"{r.url[:120]} {r.failure}"))
 
-        # ── 1. login page in setup mode ──
+        # ── 1. fresh-install route redirects to the dedicated setup page ──
         resp = await page.goto(BASE + "/login", wait_until="domcontentloaded", timeout=120_000)
         await page.wait_for_timeout(2500)
         results["steps"]["login_status"] = resp.status if resp else None
+        results["steps"]["fresh_setup_url"] = page.url
         try:
-            results["steps"]["login_heading"] = (await page.locator(".text-2xl").first.inner_text(timeout=8000)).strip()
+            results["steps"]["setup_heading"] = (await page.locator("h1").first.inner_text(timeout=8000)).strip()
         except Exception:
             results["steps"]["login_heading"] = (await page.locator("body").inner_text())[:120]
-        results["steps"]["setup_form_visible"] = await page.locator("#confirmPassword").count() == 1
+        results["steps"]["setup_form_visible"] = await page.locator("#setupToken").count() == 1
         await page.screenshot(path=str(OUT / "auth-01-setup.png"), full_page=True)
 
         # Hydration probe: the show-password toggle only works once React has
@@ -65,7 +68,11 @@ async def main() -> int:
             await page.wait_for_timeout(2000)
         results["steps"]["hydrated"] = hydrated
 
-        # ── 2. create the owner through the real form ──
+        # ── 2. initialize through the real setup form ──
+        await page.fill("#ownerName", "UI Smoke Owner")
+        await page.fill("#email", "ui-owner@example.test")
+        await page.fill("#username", "ui-smoke-owner")
+        await page.fill("#setupToken", SETUP_TOKEN)
         await page.fill("#password", "Ui-Smoke-Test-123!")
         await page.fill("#confirmPassword", "Ui-Smoke-Test-123!")
         try:
@@ -75,6 +82,13 @@ async def main() -> int:
             results["steps"]["setup_http_status"] = setup_resp.status
         except Exception as e:
             results["steps"]["setup_http_status"] = f"no-request: {str(e)[:140]}"
+        await page.wait_for_selector("[role=status]", timeout=15_000)
+        session_before_login = await page.evaluate("fetch('/api/auth/session').then(r => r.json()).then(j => j.data)")
+        results["steps"]["session_after_setup"] = session_before_login
+        await page.wait_for_url("**/login", timeout=120_000)
+        await page.fill("#identifier", "ui-smoke-owner")
+        await page.fill("#password", "Ui-Smoke-Test-123!")
+        await page.locator("button[type=submit]").click()
         await page.wait_for_url(BASE + "/", timeout=120_000)
         await page.wait_for_timeout(6000)
         results["steps"]["after_setup_url"] = page.url

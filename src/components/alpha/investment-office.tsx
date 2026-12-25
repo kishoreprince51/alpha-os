@@ -37,7 +37,7 @@ function useApi<T>(path: string, deps: unknown[] = []) {
       setLoading(false);
     }
   }, [path]);
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, deps);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, deps);
   return { data, error, loading, reload: load };
 }
 

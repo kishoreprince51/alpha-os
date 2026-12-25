@@ -143,8 +143,8 @@ if errorlevel 1 (
 echo.
 echo Install complete.
 echo   Engine python : %VPY%
-echo   First run     : open http://localhost:3000/login and create the owner password
-echo                   (no default password exists).
+echo   First run     : set AUTH_SESSION_SECRET and OWNER_SETUP_TOKEN in .env
+echo                   then open http://localhost:3000/setup to initialize the owner.
 echo   Start         : scripts\windows\start_windows.bat
 echo   Health        : http://localhost:3000/api/health
 popd

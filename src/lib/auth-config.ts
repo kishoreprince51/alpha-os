@@ -76,6 +76,11 @@ export function clientIpFromHeaders(h: Headers): string | null {
   return null;
 }
 
+/** Use forwarding headers only when an operator-trusted reverse proxy overwrites them. */
+export function trustedClientIpFromHeaders(h: Headers): string | null {
+  return process.env.RATE_LIMIT_TRUST_PROXY === "1" ? clientIpFromHeaders(h) : null;
+}
+
 /** Parse a raw Cookie header for one name (works in edge runtime too). */
 export function parseCookieHeader(header: string | null | undefined, name: string): string | null {
   if (!header) return null;

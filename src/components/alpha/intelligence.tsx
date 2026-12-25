@@ -52,7 +52,7 @@ export function ModelPerformance() {
   const [busy, setBusy] = React.useState(false);
   const { toast } = useToast();
   const load = React.useCallback(async () => { try { const d = await api("/api/models"); setRuns(d.runs); } catch {} }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, [load]);
   const train = async () => {
     setBusy(true);
     try {

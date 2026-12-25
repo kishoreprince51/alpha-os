@@ -2,17 +2,17 @@
  * Edge middleware — owner authentication gate + request hygiene.
  *
  * AUTHENTICATION (restored): every page and every /api route requires a valid
- * signed session cookie, except an explicit public allowlist (login, auth
- * endpoints, health, Next assets). Verification is stateless here — HMAC
+ * signed session cookie, except an explicit public allowlist (login, setup,
+ * auth endpoints, health, Next assets). Verification is stateless here — HMAC
  * signature + expiry over `<token>.<exp>` with AUTH_SESSION_SECRET — because
- * the edge runtime cannot reach Prisma. Revocation and sliding expiry are
- * enforced server-side by ownerGuard()/authenticateToken() on protected routes.
+ * the edge runtime cannot reach Prisma. Protected server pages and route
+ * handlers also re-check the database session for revocation and expiry.
  *
  * This gate never depends on frontend route protection: hitting /api/risk/kill
  * without a session is a 401 from the edge, and hitting / redirects to /login.
  *
  * Public paths:
- *   /login, /api/auth/*, /api/health, /_next/*, static files with extensions.
+ *   /login, /setup, /api/auth/*, /api/health, /_next/*, static files with extensions.
  *
  * Fail-safe behaviour when AUTH_SESSION_SECRET is missing: the gate stands down
  * (otherwise an upgrade would lock the owner out) and /api/health reports the
@@ -98,7 +98,7 @@ function json(status: number, code: string, detail = ""): NextResponse {
 // /api/mcp/* performs its own authorization (Bearer MCP_API_TOKEN, owner
 // session, or loopback-only in development) so external MCP clients without a
 // browser cookie can still use the read-only market-data tools.
-const PUBLIC_PREFIXES = ["/login", "/api/auth/", "/api/health", "/api/mcp/"];
+const PUBLIC_PREFIXES = ["/login", "/setup", "/api/auth/", "/api/health", "/api/mcp/"];
 const PUBLIC_EXACT = new Set(["/favicon.ico", "/robots.txt"]);
 
 function isPublicPath(pathname: string): boolean {
@@ -187,7 +187,10 @@ export default async function proxy(req: NextRequest) {
   const authenticated = raw ? await verifySessionCookieEdge(raw, process.env.AUTH_SESSION_SECRET as string) : false;
 
   if (authenticated) {
-    if (pathname === "/login") return NextResponse.redirect(new URL("/", req.url));
+    if (pathname === "/login") {
+      return NextResponse.next({ request: { headers: requestHeaders } });
+    }
+    if (pathname === "/setup") return NextResponse.redirect(new URL("/", req.url));
     const res = NextResponse.next({ request: { headers: requestHeaders } });
     res.headers.set("x-alpha-auth", "session");
     return res;

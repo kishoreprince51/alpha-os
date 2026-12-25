@@ -12,6 +12,7 @@ import { SESSION_TTL_MS, SESSION_ABSOLUTE_MS } from "./auth-config";
 export type SessionAuth = {
   ownerKey: string;
   sessionId: string;
+  rememberMe: boolean;
   expiresAt: Date;
   absoluteExpiresAt: Date;
 };
@@ -19,31 +20,42 @@ export type SessionAuth = {
 export type CreatedSession = {
   token: string;
   id: string;
+  rememberMe: boolean;
   expiresAt: Date;
   absoluteExpiresAt: Date;
 };
 
 export async function createSession(input: {
   ownerKey?: string;
+  rememberMe?: boolean;
   ip?: string | null;
   userAgent?: string | null;
 }): Promise<CreatedSession> {
   const token = newSessionToken();
   const id = sha256Hex(token);
   const now = Date.now();
-  const expiresAt = new Date(now + SESSION_TTL_MS);
-  const absoluteExpiresAt = new Date(now + SESSION_ABSOLUTE_MS);
+  const rememberMe = input.rememberMe ?? true;
+  const config = await db.ownerSecurityConfig.findUnique({ where: { id: "singleton" } });
+  const idleTtlMs = rememberMe
+    ? (config?.sessionIdleHours ?? SESSION_TTL_MS / 3_600_000) * 60 * 60_000
+    : 12 * 60 * 60_000;
+  const absoluteTtlMs = rememberMe
+    ? (config?.sessionAbsoluteDays ?? SESSION_ABSOLUTE_MS / 86_400_000) * 86_400_000
+    : 12 * 60 * 60_000;
+  const absoluteExpiresAt = new Date(now + absoluteTtlMs);
+  const expiresAt = new Date(Math.min(now + idleTtlMs, absoluteExpiresAt.getTime()));
   await db.authSession.create({
     data: {
       id,
       ownerKey: input.ownerKey ?? "singleton",
+      rememberMe,
       expiresAt,
       absoluteExpiresAt,
       ip: input.ip?.slice(0, 64) ?? null,
       userAgent: input.userAgent?.slice(0, 200) ?? null,
     },
   });
-  return { token, id, expiresAt, absoluteExpiresAt };
+  return { token, id, rememberMe, expiresAt, absoluteExpiresAt };
 }
 
 /**
@@ -57,8 +69,24 @@ export async function authenticateToken(token: string): Promise<SessionAuth | nu
   const session = await db.authSession.findUnique({ where: { id } });
   if (!session || session.revokedAt) return null;
 
+  const config = await db.ownerSecurityConfig.findUnique({ where: { id: "singleton" } });
+  const idleTtlMs = session.rememberMe
+    ? (config?.sessionIdleHours ?? SESSION_TTL_MS / 3_600_000) * 60 * 60_000
+    : 12 * 60 * 60_000;
+  const configuredAbsoluteMs = session.rememberMe
+    ? (config?.sessionAbsoluteDays ?? SESSION_ABSOLUTE_MS / 86_400_000) * 86_400_000
+    : 12 * 60 * 60_000;
+  const absoluteExpiresAt = new Date(Math.min(
+    session.absoluteExpiresAt.getTime(),
+    session.createdAt.getTime() + configuredAbsoluteMs,
+  ));
+  let expiresAt = new Date(Math.min(
+    session.expiresAt.getTime(),
+    session.lastSeenAt.getTime() + idleTtlMs,
+    absoluteExpiresAt.getTime(),
+  ));
   const now = Date.now();
-  if (session.expiresAt.getTime() <= now || session.absoluteExpiresAt.getTime() <= now) {
+  if (expiresAt.getTime() <= now) {
     await db.authSession.updateMany({
       where: { id, revokedAt: null },
       data: { revokedAt: new Date(), revokeReason: "EXPIRED" },
@@ -72,7 +100,8 @@ export async function authenticateToken(token: string): Promise<SessionAuth | nu
   // Sliding expiry: extend at most once every 30 minutes of activity so the
   // database is not written on every single request.
   if (now - session.lastSeenAt.getTime() > 30 * 60_000) {
-    const nextExpiry = Math.min(now + SESSION_TTL_MS, session.absoluteExpiresAt.getTime());
+    const nextExpiry = Math.min(now + idleTtlMs, absoluteExpiresAt.getTime());
+    expiresAt = new Date(nextExpiry);
     await db.authSession.update({
       where: { id },
       data: { lastSeenAt: new Date(), expiresAt: new Date(nextExpiry) },
@@ -82,8 +111,9 @@ export async function authenticateToken(token: string): Promise<SessionAuth | nu
   return {
     ownerKey: session.ownerKey,
     sessionId: id,
-    expiresAt: session.expiresAt,
-    absoluteExpiresAt: session.absoluteExpiresAt,
+    rememberMe: session.rememberMe,
+    expiresAt,
+    absoluteExpiresAt,
   };
 }
 

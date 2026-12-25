@@ -50,6 +50,24 @@ export async function approveRecommendation(recId: string) {
   if (!lp) return { ok: false as const, error: "PRICE_UNAVAILABLE" };
   const qty = payload.suggested_qty ?? 1;
 
+  // ── BOSS CONTROLS: owner pause switches block approving a recommendation
+  // whose strategy, participating agent or contributing department is paused.
+  // The risk gateway / decision engine below still run and stay authoritative.
+  {
+    const ledgerRow = await db.decisionLedger.findFirst({ where: { recommendationId: rec.id }, orderBy: { decidedAt: "desc" } });
+    let depts: string[] = [];
+    try { depts = JSON.parse(ledgerRow?.contributingDeptsJson || "[]"); } catch { depts = []; }
+    const agents: Array<string | null> = Array.isArray(payload.agents_participated) ? payload.agents_participated.map((a: any) => String(a)) : [];
+    agents.push("MASTER_MANAGER");
+    const { checkBossTradingGate } = await import("@/lib/boss/controls");
+    const gate = await checkBossTradingGate({ strategy: rec.strategy, agents, departments: depts });
+    if (!gate.allowed) {
+      await audit("USER", "RECOMMENDATION_BOSS_PAUSED", "Recommendation", rec.id,
+        `${rec.instrument.symbol}: approval blocked by owner control (${gate.code})`, { code: gate.code, detail: gate.detail });
+      return { ok: false as const, error: "BOSS_PAUSED", code: gate.code, detail: gate.detail };
+    }
+  }
+
   // ── SENIOR TRADER DECISION ENGINE (master prompt §17): every recommendation
   // is evaluated through the central decision flow before an order is placed.
   // The committee's thesis is preserved as evidence; a structured NO_TRADE

@@ -5,7 +5,7 @@
  */
 import { ok, fail, readJson } from "@/lib/api";
 import { db } from "@/lib/db";
-import { clientIpFromHeaders } from "@/lib/auth-config";
+import { trustedClientIpFromHeaders } from "@/lib/auth-config";
 import { verifyPassword, loginLimiter } from "@/lib/auth-core";
 import { createSession, auditAuth } from "@/lib/auth-sessions";
 import { setSessionCookie } from "@/lib/auth";
@@ -14,7 +14,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const ip = clientIpFromHeaders(req.headers);
+  const ip = trustedClientIpFromHeaders(req.headers);
   const key = `login:${ip ?? "local"}`;
   const limit = loginLimiter.check(key);
   if (!limit.allowed) {
@@ -23,26 +23,38 @@ export async function POST(req: Request) {
   }
 
   const body = await readJson(req);
+  const identifier = typeof body.identifier === "string" ? body.identifier.trim().toLowerCase() : "";
   const password = String(body.password ?? "");
-  if (!password) {
+  if (!identifier || identifier.length > 320 || !password || typeof body.rememberMe !== "boolean") {
     loginLimiter.recordFailure(key);
-    return fail("BAD_REQUEST", "Password is required", 422);
+    return fail("BAD_REQUEST", "Enter your username or email, password, and remember-me choice", 422);
   }
 
-  const owner = await db.owner.findUnique({ where: { id: "singleton" } });
+  const owner = await db.owner.findFirst({
+    where: {
+      id: "singleton",
+      OR: [
+        ...(identifier === "owner" ? [{ username: null, email: null }] : []),
+        { username: identifier },
+        { email: identifier },
+      ],
+    },
+    select: { id: true, passwordHash: true },
+  });
   if (!owner) {
     loginLimiter.recordFailure(key);
-    await auditAuth("LOGIN_DENIED", "no owner account exists yet", ip);
-    return fail("NOT_SET_UP", "No owner account — open /login to create one", 403);
+    await auditAuth("LOGIN_DENIED", "invalid owner identifier or owner not initialized", ip);
+    return fail("INVALID_CREDENTIALS", "Incorrect username/email or password", 401);
   }
 
   if (!verifyPassword(password, owner.passwordHash)) {
     loginLimiter.recordFailure(key);
     await auditAuth("LOGIN_DENIED", "incorrect password", ip);
-    return fail("INVALID_CREDENTIALS", "Incorrect password", 401);
+    return fail("INVALID_CREDENTIALS", "Incorrect username/email or password", 401);
   }
 
   const session = await createSession({
+    rememberMe: body.rememberMe,
     ip,
     userAgent: req.headers.get("user-agent"),
   });
@@ -50,7 +62,7 @@ export async function POST(req: Request) {
     where: { id: "singleton" },
     data: { loginCount: { increment: 1 }, lastLoginAt: new Date() },
   });
-  await setSessionCookie(session.token, session.expiresAt);
+  await setSessionCookie(session.token, session.expiresAt, session.rememberMe);
   loginLimiter.reset(key);
   await auditAuth("LOGIN_OK", "owner signed in", ip);
   return ok({ authenticated: true });

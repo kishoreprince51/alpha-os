@@ -17,7 +17,7 @@ export function Providers() {
   const [busy, setBusy] = React.useState(false);
   const { toast } = useToast();
   const load = React.useCallback(async () => { try { setData(await api("/api/providers")); } catch {} }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, [load]);
   const test = async () => {
     setBusy(true);
     try {
@@ -130,7 +130,238 @@ type RecoveryStatus = {
   email: { verified: boolean; masked: string | null; candidateConfigured: boolean };
   telegram: { verified: boolean; chatIdMasked: string | null; configured: boolean };
   emailSmtpConfigured: boolean;
+  preferredChannel?: string | null;
 };
+
+type RecoveryConfigStatus = {
+  smtp: { host: string | null; port: number | null; user: string | null; from: string | null; passwordConfigured: boolean; configured: boolean };
+  telegram: { publicUrl: string | null; ownerChatId: string | null; botTokenConfigured: boolean; webhookSecretConfigured: boolean; configured: boolean };
+};
+
+function RecoveryDeliveryConfig() {
+  const [config, setConfig] = React.useState<RecoveryConfigStatus | null>(null);
+  const [smtp, setSmtp] = React.useState({ host: "", port: "587", user: "", password: "", from: "" });
+  const [telegram, setTelegram] = React.useState({ token: "", webhookSecret: "", publicUrl: "", ownerChatId: "" });
+  const [busy, setBusy] = React.useState(false);
+  const { toast } = useToast();
+
+  const load = React.useCallback(async () => {
+    const current = await api<RecoveryConfigStatus>("/api/auth/recovery/config");
+    setConfig(current);
+    setSmtp((value) => ({
+      ...value,
+      host: current.smtp.host ?? "",
+      port: String(current.smtp.port ?? 587),
+      user: current.smtp.user ?? "",
+      from: current.smtp.from ?? "",
+    }));
+    setTelegram((value) => ({
+      ...value,
+      publicUrl: current.telegram.publicUrl ?? "",
+      ownerChatId: current.telegram.ownerChatId ?? "",
+    }));
+  }, []);
+
+  React.useEffect(() => {
+    queueMicrotask(() => {
+      void load().catch((error: unknown) => {
+        toast({ title: "Could not load delivery configuration", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+      });
+    });
+  }, [load, toast]);
+
+  const saveConfig = async (body: Record<string, unknown>, label: string) => {
+    setBusy(true);
+    try {
+      const next = await api<RecoveryConfigStatus>("/api/auth/recovery/config", {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+      setConfig(next);
+      if (body.clearSmtp) setSmtp({ host: "", port: "587", user: "", password: "", from: "" });
+      if (body.clearTelegram) setTelegram({ token: "", webhookSecret: "", publicUrl: "", ownerChatId: "" });
+      setSmtp((value) => ({ ...value, password: "" }));
+      setTelegram((value) => ({ ...value, token: "", webhookSecret: "" }));
+      toast({ title: label });
+    } catch (error) {
+      toast({ title: "Configuration was not saved", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!config) return <Loading rows={3} />;
+  return (
+    <Card>
+      <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Settings2 className="h-4 w-4" /> Recovery delivery configuration</CardTitle></CardHeader>
+      <CardContent className="grid gap-6 text-sm lg:grid-cols-2">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="font-medium">Email SMTP <span className={config.smtp.configured ? "text-emerald-600" : "text-amber-600"}>· {config.smtp.configured ? "configured" : "not configured"}</span></div>
+            {config.smtp.passwordConfigured && <span className="text-xs text-muted-foreground">Password saved (hidden)</span>}
+          </div>
+          <Input aria-label="SMTP host" placeholder="SMTP host" autoComplete="off" value={smtp.host} onChange={(event) => setSmtp({ ...smtp, host: event.target.value })} />
+          <div className="grid grid-cols-2 gap-2">
+            <Input aria-label="SMTP port" type="number" min={1} max={65535} placeholder="Port" value={smtp.port} onChange={(event) => setSmtp({ ...smtp, port: event.target.value })} />
+            <Input aria-label="SMTP username" autoComplete="off" placeholder="SMTP username" value={smtp.user} onChange={(event) => setSmtp({ ...smtp, user: event.target.value })} />
+          </div>
+          <Input aria-label="SMTP sender address" type="email" placeholder="Sender email address" value={smtp.from} onChange={(event) => setSmtp({ ...smtp, from: event.target.value })} />
+          <Input aria-label="SMTP password" type="password" autoComplete="new-password" placeholder={config.smtp.passwordConfigured ? "Leave blank to retain saved password" : "SMTP password"} value={smtp.password} onChange={(event) => setSmtp({ ...smtp, password: event.target.value })} />
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" disabled={busy} onClick={() => void saveConfig({
+              emailSmtpHost: smtp.host,
+              emailSmtpPort: Number(smtp.port),
+              emailSmtpUser: smtp.user,
+              emailSmtpPassword: smtp.password || undefined,
+              emailFrom: smtp.from,
+            }, "SMTP configuration saved encrypted")}>Save SMTP</Button>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void saveConfig({ clearSmtp: true }, "SMTP configuration cleared")}>Clear SMTP</Button>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="font-medium">Telegram recovery bot <span className={config.telegram.configured ? "text-emerald-600" : "text-amber-600"}>· {config.telegram.configured ? "configured" : "not configured"}</span></div>
+            {config.telegram.botTokenConfigured && <span className="text-xs text-muted-foreground">Secrets saved (hidden)</span>}
+          </div>
+          <Input aria-label="Telegram bot token" type="password" autoComplete="new-password" placeholder={config.telegram.botTokenConfigured ? "Leave blank to retain saved token" : "Bot token from BotFather"} value={telegram.token} onChange={(event) => setTelegram({ ...telegram, token: event.target.value })} />
+          <Input aria-label="Telegram webhook secret" type="password" autoComplete="new-password" placeholder={config.telegram.webhookSecretConfigured ? "Leave blank to retain saved secret" : "32+ character webhook secret"} value={telegram.webhookSecret} onChange={(event) => setTelegram({ ...telegram, webhookSecret: event.target.value })} />
+          <Input aria-label="Public recovery URL" type="url" placeholder="https://your-domain.example" value={telegram.publicUrl} onChange={(event) => setTelegram({ ...telegram, publicUrl: event.target.value })} />
+          <Input aria-label="Telegram owner chat ID (optional)" inputMode="numeric" placeholder="Owner chat ID (optional)" value={telegram.ownerChatId} onChange={(event) => setTelegram({ ...telegram, ownerChatId: event.target.value })} />
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" disabled={busy} onClick={() => void saveConfig({
+              telegramBotToken: telegram.token || undefined,
+              telegramWebhookSecret: telegram.webhookSecret || undefined,
+              ownerRecoveryPublicUrl: telegram.publicUrl,
+              telegramOwnerChatId: telegram.ownerChatId || undefined,
+            }, "Telegram configuration saved encrypted")}>Save Telegram</Button>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void saveConfig({ clearTelegram: true }, "Telegram configuration cleared")}>Clear Telegram</Button>
+          </div>
+        </section>
+        <p className="text-xs leading-5 text-muted-foreground lg:col-span-2">
+          Provider secrets are encrypted at rest with AES-256-GCM and never returned by the API. Keep AUTH_SESSION_SECRET stable; changing it makes saved credentials unreadable. Email and Telegram recovery remain unavailable until each provider is complete and the recovery contact is verified.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+type OwnerSettingsState = {
+  owner: { ownerName: string | null; email: string | null; username: string | null; preferredRecoveryChannel: string | null };
+  security: { sessionIdleHours: number; sessionAbsoluteDays: number };
+};
+
+type OwnerSession = {
+  id: string;
+  current: boolean;
+  rememberMe: boolean;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+  userAgent: string | null;
+  ip: string | null;
+};
+
+function OwnerAccountSettings() {
+  const [settings, setSettings] = React.useState<OwnerSettingsState | null>(null);
+  const [sessions, setSessions] = React.useState<OwnerSession[] | null>(null);
+  const [profile, setProfile] = React.useState({ ownerName: "", email: "", username: "", recoveryMethod: "EMAIL", idleHours: "168", absoluteDays: "30" });
+  const [busy, setBusy] = React.useState(false);
+  const { toast } = useToast();
+  const load = React.useCallback(async () => {
+    const [result, sessionResult] = await Promise.all([
+      api<OwnerSettingsState>("/api/auth/owner-settings"),
+      api<{ sessions: OwnerSession[] }>("/api/auth/sessions"),
+    ]);
+    setSettings(result);
+    setSessions(sessionResult.sessions);
+    setProfile({
+      ownerName: result.owner.ownerName ?? "",
+      email: result.owner.email ?? "",
+      username: result.owner.username ?? "",
+      recoveryMethod: result.owner.preferredRecoveryChannel ?? "EMAIL",
+      idleHours: String(result.security.sessionIdleHours),
+      absoluteDays: String(result.security.sessionAbsoluteDays),
+    });
+  }, []);
+  React.useEffect(() => {
+    queueMicrotask(() => {
+      void load().catch((error: unknown) => {
+        toast({ title: "Could not load owner settings", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+      });
+    });
+  }, [load, toast]);
+  const save = async () => {
+    setBusy(true);
+    try {
+      await api("/api/auth/owner-settings", {
+        method: "PATCH",
+        body: JSON.stringify({
+          ownerName: profile.ownerName,
+          email: profile.email,
+          username: profile.username,
+          recoveryMethod: profile.recoveryMethod,
+          sessionIdleHours: Number(profile.idleHours),
+          sessionAbsoluteDays: Number(profile.absoluteDays),
+        }),
+      });
+      await load();
+      toast({ title: "Owner and session settings saved" });
+    } catch (error) {
+      toast({ title: "Owner settings were not saved", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const revokeOtherSessions = async () => {
+    setBusy(true);
+    try {
+      const result = await api<{ revoked: number }>("/api/auth/sessions", { method: "DELETE" });
+      await load();
+      toast({ title: "Other sessions revoked", description: `${result.revoked} session(s) signed out.` });
+    } catch (error) {
+      toast({ title: "Could not revoke sessions", description: error instanceof Error ? error.message : "Request failed", variant: "destructive" as any });
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!settings || !sessions) return <Loading rows={2} />;
+  return (
+    <Card>
+      <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Owner account &amp; session policy</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input aria-label="Owner name" placeholder="Owner name" maxLength={100} value={profile.ownerName} onChange={(event) => setProfile({ ...profile, ownerName: event.target.value })} />
+          <Input aria-label="Owner email" type="email" placeholder="Owner email" value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} />
+          <Input aria-label="Owner username" placeholder="Owner username" minLength={3} maxLength={32} value={profile.username} onChange={(event) => setProfile({ ...profile, username: event.target.value })} />
+          <select aria-label="Preferred recovery method" value={profile.recoveryMethod} onChange={(event) => setProfile({ ...profile, recoveryMethod: event.target.value })} className="h-10 rounded-md border bg-background px-3 text-sm">
+            <option value="EMAIL">Preferred: Email OTP</option>
+            <option value="TELEGRAM">Preferred: Telegram OTP</option>
+          </select>
+          <label className="space-y-1 text-xs text-muted-foreground">Session idle limit (hours)<Input type="number" min={1} max={168} value={profile.idleHours} onChange={(event) => setProfile({ ...profile, idleHours: event.target.value })} /></label>
+          <label className="space-y-1 text-xs text-muted-foreground">Absolute session limit (days)<Input type="number" min={1} max={30} value={profile.absoluteDays} onChange={(event) => setProfile({ ...profile, absoluteDays: event.target.value })} /></label>
+        </div>
+        <p className="text-xs text-muted-foreground">Changing the owner email clears its previous verification; verify the new address again before email recovery. Non-remembered sessions expire after 12 hours.</p>
+        <Button size="sm" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save owner settings"}</Button>
+        <div className="space-y-2 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-medium">Active sessions <span className="text-xs text-muted-foreground">({sessions.length})</span></div>
+            {sessions.some((session) => !session.current) && <Button size="sm" variant="outline" disabled={busy} onClick={() => void revokeOtherSessions()}>Revoke other sessions</Button>}
+          </div>
+          {sessions.map((session) => (
+            <div key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
+              <div className="min-w-0">
+                <div className="truncate font-medium">{session.userAgent || "Unknown device"} {session.ip ? `· ${session.ip}` : ""}</div>
+                <div className="text-muted-foreground">Last active {new Date(session.lastSeenAt).toLocaleString()} · expires {new Date(session.expiresAt).toLocaleString()}</div>
+              </div>
+              <Badge variant={session.current ? "default" : "outline"}>{session.current ? "Current" : session.rememberMe ? "Remembered" : "Temporary"}</Badge>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 function RecoveryMethods() {
   const [status, setStatus] = React.useState<RecoveryStatus | null>(null);
@@ -214,6 +445,7 @@ function RecoveryMethods() {
     <Card>
       <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Recovery Methods</CardTitle></CardHeader>
       <CardContent className="space-y-5 text-sm">
+        {status.preferredChannel && <p className="text-xs text-muted-foreground">Preferred recovery: {status.preferredChannel === "TELEGRAM" ? "Telegram OTP" : "Email OTP"}</p>}
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -269,7 +501,7 @@ export function Settings() {
       setYahoo(d.settings.yahoo_enabled === "true");
     } catch {}
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, [load]);
   const save = async () => {
     try {
       await api("/api/settings", { method: "PUT", body: JSON.stringify({ llm_provider: provider, yahoo_enabled: yahoo }) });
@@ -298,7 +530,7 @@ export function Settings() {
   const oll = data.llm?.providers?.ollama;
   return (
     <div className="space-y-5">
-      <SectionTitle title="Settings & API Integrations" subtitle="LLM provider, unofficial-data switch and integration state. API secrets are never stored in the database, repo, or frontend — NVIDIA and broker adapters read server-side environment variables only." />
+      <SectionTitle title="Settings & API Integrations" subtitle="Owner identity, recovery delivery and integration state. Recovery provider secrets are encrypted at rest; NVIDIA and broker adapters continue to read server-side environment variables only." />
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Security &amp; owner session</CardTitle>
@@ -311,6 +543,8 @@ export function Settings() {
           <SignOut />
         </CardContent>
       </Card>
+      <OwnerAccountSettings />
+      <RecoveryDeliveryConfig />
       <RecoveryMethods />
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Settings2 className="h-4 w-4" /> Committee LLM provider</CardTitle></CardHeader>

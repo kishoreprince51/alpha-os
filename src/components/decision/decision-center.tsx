@@ -23,7 +23,7 @@ export function DecisionCenter() {
       setHistory(h.records ?? []);
     } catch { /* ignore */ }
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const testDecision = async () => {
     try { await api("/api/decision/evaluate", { method: "POST", body: JSON.stringify({ decision_type: "test", question: "ADIE health test", context: {} }) }); await load(); } catch { /* ignore */ }

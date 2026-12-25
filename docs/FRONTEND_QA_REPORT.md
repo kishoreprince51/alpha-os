@@ -1,8 +1,24 @@
 # Alpha OS Frontend QA Report
 
-Run date: 2026-12-24 (IST)  
+Run date: 2026-12-24 (IST; development-server/browser check at 15:50 IST)  
 Scope: Workstation sidebar collapse, command palette, instrument-to-Market-Lab
 handoff, and global primary accent tokens.
+
+## Development server/browser check
+
+- Started the existing `bun run dev` script. Next.js reported ready at
+  `http://localhost:3000`; the server remains running.
+- `GET /login` returned HTTP 200 with the anonymous auth marker.
+- Opened `/login` in the browser and visually checked the rendered owner
+  sign-in layout at the default desktop viewport. The layout and controls
+  rendered; mobile sizing and interactions were not tested.
+- Protected application pages could not be exercised because the current local
+  SQLite database does not contain `Owner.recoveryEmail`, which the current
+  generated Prisma client/schema expects. The sign-in API therefore returns
+  HTTP 500 before authentication can be completed. No database migration was
+  run and no password was submitted as part of this check.
+- Startup logs also report that the optional Z.ai provider is unconfigured;
+  this does not prevent the public login page from rendering.
 
 ## Passed
 
@@ -28,11 +44,16 @@ file was edited by this task.
 
 ## Blocked / pending
 
-- Production build has not yet been run in this pass.
-- Production build is running; final result pending.
+- `bun run build` failed on two consecutive attempts while Next.js was
+  "Creating an optimized production build". Both attempts exited with code 1
+  without a compiler diagnostic; the only emitted runtime message was Node
+  v26.14.0's `[DEP0205] module.register()` deprecation warning. The build
+  result is therefore **failed / undiagnosed**, not a verified frontend error.
+- A webpack build retry was attempted but interrupted before a result was
+  returned.
 - No authenticated browser session was used; visual layout, focus trapping,
   command palette interaction, instrument search rendering, and responsive
-  breakpoints were not verified in a browser.
+  breakpoints were not verified in an authenticated browser.
 
 ## Untested
 

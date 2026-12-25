@@ -43,6 +43,7 @@ const OWNER_ID = "singleton";
 
 /* ── clean slate: remove owner + sessions (test DB only) ─────────────────── */
 await db.authSession.deleteMany({});
+await db.ownerSecurityConfig.deleteMany({});
 await db.authEvent.deleteMany({ where: { kind: { in: ["LOGIN_OK", "LOGIN_DENIED", "OWNER_BOOTSTRAPPED", "LOGOUT", "PASSWORD_CHANGED", "RATE_LIMITED"] } } });
 await db.owner.deleteMany({});
 
@@ -163,6 +164,28 @@ await test("authenticateToken accepts the raw token", async () => {
   const auth = await sessions.authenticateToken(created.token);
   assert.ok(auth);
   assert.equal(auth.ownerKey, OWNER_ID);
+});
+await test("remember-me controls cookie persistence policy", async () => {
+  const temporary = await sessions.createSession({ ownerKey: OWNER_ID, rememberMe: false });
+  const row = await db.authSession.findUnique({ where: { id: temporary.id } });
+  assert.equal(row.rememberMe, false);
+  assert.ok(row.absoluteExpiresAt.getTime() - Date.now() <= 12 * 60 * 60_000);
+  await sessions.revokeToken(temporary.token, "TEST");
+});
+await test("owner idle-session policy is applied and tightened against existing sessions", async () => {
+  await db.ownerSecurityConfig.create({
+    data: { id: "singleton", sessionIdleHours: 1, sessionAbsoluteDays: 2 },
+  });
+  const constrained = await sessions.createSession({ ownerKey: OWNER_ID, rememberMe: true });
+  const row = await db.authSession.findUnique({ where: { id: constrained.id } });
+  assert.ok(row.expiresAt.getTime() - Date.now() <= 60 * 60_000);
+  assert.ok(row.absoluteExpiresAt.getTime() - Date.now() <= 2 * 86_400_000);
+  await db.authSession.update({
+    where: { id: constrained.id },
+    data: { lastSeenAt: new Date(Date.now() - 2 * 60 * 60_000) },
+  });
+  assert.equal(await sessions.authenticateToken(constrained.token), null);
+  await db.ownerSecurityConfig.delete({ where: { id: "singleton" } });
 });
 await test("authenticateToken rejects garbage", async () => {
   assert.equal(await sessions.authenticateToken(""), null);

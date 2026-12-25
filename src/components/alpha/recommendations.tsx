@@ -18,7 +18,7 @@ export function Recommendations({ onChanged }: { onChanged?: () => void }) {
   const load = React.useCallback(async () => {
     try { setData(await api("/api/recommendations")); setError(null); } catch (e) { setError(e as Error); }
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, [load]);
 
   const approve = async (r: any) => {
     setBusy(r.id);

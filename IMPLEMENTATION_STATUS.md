@@ -8,11 +8,10 @@
 | Shared design tokens and shell | IN PROGRESS | Blue/cyan primary tokens; persistent Workstation sidebar collapse; searchable command palette connected to navigation and instrument search |
 | Page-by-page visual redesign | NOT STARTED | See `docs/FRONTEND_IMPLEMENTATION_PLAN.md`; no claim that all views have been redesigned |
 | Responsive/accessibility review | NOT VERIFIED | Source-level changes only; browser testing remains |
-| Frontend QA and regression | IN PROGRESS | `docs/FRONTEND_QA_REPORT.md`, `docs/FRONTEND_REGRESSION_REPORT.md`; TypeScript and targeted lint passed on rerun, production build pending |
+| Frontend QA and regression | IN PROGRESS | `docs/FRONTEND_QA_REPORT.md`, `docs/FRONTEND_REGRESSION_REPORT.md`; TypeScript and targeted lint passed; production build exited 1 without compiler diagnostic |
 
-Keep the existing Alpha OS backend contracts, deterministic trading/risk
-logic, and authentication implementation unchanged while completing later
-frontend phases.
+Keep the existing Alpha OS backend contracts and deterministic trading/risk
+logic unchanged while completing later frontend phases.
 
 Updated: 2026-12-21. Legend: NOT STARTED / UNDER INVESTIGATION / READY FOR INTEGRATION / IN PROGRESS / IMPLEMENTED / TESTED / BLOCKED / DEFERRED.
 
@@ -52,6 +51,23 @@ Conditions: genuine verified data, independent Nautilus comparison, real paper-t
 - Auth, risk firewall, paper trading, backtest, options greeks, ML kernel, agents, Telegram, skills manager: operational (previous test suites passing).
 - Live trading: DISABLED.
 - Paper capital: existing config used; default configurable ₹1,00,000 per new spec (existing settings preserved).
+
+## Owner password recovery — 2026-12-24
+
+| Scope | Status | Evidence |
+|---|---|---|
+| SMTP email and Telegram Bot API OTP, verified contact enrollment, password reset and session revocation | IMPLEMENTED / TESTED | `scripts/test_owner_recovery.mjs`: 22 isolated integration checks passed; `bunx tsc --noEmit`; focused ESLint |
+| Additive SQLite recovery schema | APPLIED / VERIFIED | `bun run scripts/db_migrate.ts`: backup created, no destructive statements, integrity and foreign-key checks clean, guarded application/FTS counts preserved |
+| Real email/Telegram delivery | NOT VERIFIED | SMTP and recovery Telegram credentials are not confirmed; configure and verify a contact before claiming delivery |
+
+## Owner initialization and sign-in — 2026-12-24
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Operator-authorized first owner, atomic setup lock, fresh-install `/setup` and permanent public registration lock | IMPLEMENTED / TESTED | `scripts/test_owner_setup.mjs`: 6 isolated lifecycle/race checks passed |
+| Username/email sign-in, remembered/non-remembered session expiry, owner profile and bounded session policy | IMPLEMENTED | `src/app/api/auth/login/route.ts`, `src/app/api/auth/owner-settings/route.ts`; typecheck pending |
+| In-app SMTP/Telegram settings with AES-256-GCM encrypted secrets and masked status responses | IMPLEMENTED | `src/lib/auth/recovery-config.ts`, `/api/auth/recovery/config`; provider delivery is not verified |
+| Browser/mobile review, full auth/recovery regression, build and production migration verification | NOT VERIFIED | Run remaining targeted checks before release |
 
 ## Blockers
 

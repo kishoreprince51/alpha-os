@@ -27,7 +27,7 @@ export function PipelineCenter() {
     } catch { /* ignore */ }
   }, []);
 
-  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
 
   const runPipeline = async () => {
     setRunning(true);

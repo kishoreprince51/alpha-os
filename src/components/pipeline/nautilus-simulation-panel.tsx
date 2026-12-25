@@ -44,7 +44,7 @@ export function NautilusSimulationPanel() {
     }
   }, []);
 
-  React.useEffect(() => { queueMicrotask(() => { void loadHealth; }) }, [loadHealth]);
+  React.useEffect(() => { queueMicrotask(() => { void loadHealth(); }) }, [loadHealth]);
 
   const runSimulation = async () => {
     setBusy(true);

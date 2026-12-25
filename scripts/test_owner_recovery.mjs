@@ -66,9 +66,18 @@ async function resetRecovery({ email = true, telegram = true } = {}) {
 await db.recoveryChallenge.deleteMany({});
 await db.recoveryAudit.deleteMany({});
 await db.authSession.deleteMany({});
+await db.ownerRecoveryConfig.deleteMany({});
+await db.ownerSecurityConfig.deleteMany({});
 await db.owner.deleteMany({});
 const originalPassword = "Initial-Owner-123!";
-await db.owner.create({ data: { id: OWNER_ID, passwordHash: core.hashPassword(originalPassword) } });
+await db.owner.create({
+  data: {
+    id: OWNER_ID,
+    username: "owner",
+    email: "owner@example.test",
+    passwordHash: core.hashPassword(originalPassword),
+  },
+});
 
 console.log("owner compatibility and email enrollment");
 await test("existing owner row remains valid with nullable recovery fields", async () => {
@@ -257,6 +266,14 @@ await test("wrong owner identifier does not deliver or disclose a contact", asyn
   const response = await service.requestPasswordRecoveryOtp("EMAIL", "192.0.2.26", "not-owner", async () => { sends++; });
   assert.match(response.challengeId, /^[0-9a-f-]{36}$/);
   assert.equal(sends, 0);
+});
+
+await test("recovery accepts the configured owner email identifier", async () => {
+  await resetRecovery();
+  let sent = false;
+  const response = await service.requestPasswordRecoveryOtp("EMAIL", "192.0.2.27", "OWNER@EXAMPLE.TEST", async () => { sent = true; });
+  assert.equal(sent, true);
+  assert.ok(await db.recoveryChallenge.findUnique({ where: { id: response.challengeId } }));
 });
 
 await test("owner request limit blocks delivery after five requests in the window", async () => {

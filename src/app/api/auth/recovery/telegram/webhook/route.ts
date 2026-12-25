@@ -34,8 +34,13 @@ async function readBoundedBody(req: Request, maxBytes: number): Promise<string |
 }
 
 export async function POST(req: Request) {
-  if (!recoveryWebhookSecretMatches(req.headers.get("x-telegram-bot-api-secret-token"))) {
-    return NextResponse.json({ ok: false }, { status: 403, headers: { "cache-control": "no-store" } });
+  try {
+    if (!await recoveryWebhookSecretMatches(req.headers.get("x-telegram-bot-api-secret-token"))) {
+      return NextResponse.json({ ok: false }, { status: 403, headers: { "cache-control": "no-store" } });
+    }
+  } catch {
+    console.error("[auth-recovery] Telegram webhook configuration unavailable");
+    return NextResponse.json({ ok: false }, { status: 503, headers: { "cache-control": "no-store" } });
   }
 
   const raw = await readBoundedBody(req, 8_192);

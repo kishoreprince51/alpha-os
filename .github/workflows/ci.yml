@@ -130,10 +130,12 @@ jobs:
             -H "content-type: application/json" \
             -d "{\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\"}"
       - name: Auth subsystem tests (isolated DB)
+        env:
+          TEST_DATABASE_URL: file:../db/ci-auth.db
         run: |
           rm -f db/ci-auth.db db/ci-auth.db-wal db/ci-auth.db-shm db/ci-auth.db-journal
           bun run scripts/db_migrate.ts --db file:../db/ci-auth.db
-          DATABASE_URL=file:../db/ci-auth.db bun run scripts/test_auth.mjs
+          DATABASE_URL=file:../db/ci-auth.db TEST_DATABASE_URL=file:../db/ci-auth.db bun run scripts/test_auth.mjs
       - name: Security regression tests (hardened routes)
         run: bun run scripts/test_public_routes.mjs
       - name: API integration tests

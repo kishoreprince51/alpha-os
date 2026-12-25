@@ -13,6 +13,7 @@
  */
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
 const PASSWORD = process.env.AUTH_SESSION_PASSWORD || "AlphaOS@2026Admin!";
+const IDENTIFIER = process.env.AUTH_SESSION_IDENTIFIER || "owner";
 
 let passed = 0, failed = 0;
 const failures = [];
@@ -125,7 +126,7 @@ let cookie = "";
   const login = await fetch(BASE + "/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: PASSWORD }),
+    body: JSON.stringify({ identifier: IDENTIFIER, password: PASSWORD, rememberMe: true }),
   });
   const setCookie = login.headers.get("set-cookie");
   if (setCookie) cookie = setCookie.split(";")[0];

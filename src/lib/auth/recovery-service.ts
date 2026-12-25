@@ -10,6 +10,7 @@ import {
   telegramRecoveryConfigured,
   type RecoveryChannel,
 } from "./recovery-delivery";
+import { getRecoveryRuntimeConfig } from "./recovery-config";
 
 const OTP_TTL_MS = 5 * 60_000;
 const PAIRING_TTL_MS = 10 * 60_000;
@@ -225,7 +226,7 @@ function requestDecoy(): string {
   return randomUUID();
 }
 
-function channelConfigured(channel: RecoveryChannel): boolean {
+async function channelConfigured(channel: RecoveryChannel): Promise<boolean> {
   return channel === "EMAIL" ? emailRecoveryConfigured() : telegramOtpDeliveryConfigured();
 }
 
@@ -237,13 +238,13 @@ function verifiedDestination(
     recoveryTelegramVerifiedAt: Date | null;
   } | null,
   channel: RecoveryChannel,
+  configuredChatId: string | null,
 ): string | null {
   if (!owner) return null;
   if (channel === "EMAIL") return owner.recoveryEmailVerifiedAt && owner.recoveryEmail ? owner.recoveryEmail : null;
   const chatId = owner.recoveryTelegramVerifiedAt && owner.recoveryTelegramChatId
     ? owner.recoveryTelegramChatId
     : null;
-  const configuredChatId = process.env.TELEGRAM_OWNER_CHAT_ID?.trim();
   return chatId && (!configuredChatId || configuredChatId === chatId) ? chatId : null;
 }
 
@@ -253,26 +254,36 @@ export async function requestPasswordRecoveryOtp(
   identifier: string,
   sender: CodeSender = sendRecoveryCode,
 ): Promise<{ challengeId: string }> {
-  if (identifier.trim().toLowerCase() !== "owner") {
-    await reserveRequest({ ownerId: null, channel, purpose: "PASSWORD_RESET", ip });
-    return { challengeId: requestDecoy() };
-  }
-
-  const owner = await db.owner.findUnique({
-    where: { id: OWNER_ID },
+  const normalizedIdentifier = identifier.trim().toLowerCase();
+  const owner = await db.owner.findFirst({
+    where: {
+      id: OWNER_ID,
+      OR: [
+        ...(normalizedIdentifier === "owner" ? [{ username: null, email: null }] : []),
+        { username: normalizedIdentifier },
+        { email: normalizedIdentifier },
+      ],
+    },
     select: {
       id: true,
+      email: true,
+      preferredRecoveryChannel: true,
       recoveryEmail: true,
       recoveryEmailVerifiedAt: true,
       recoveryTelegramChatId: true,
       recoveryTelegramVerifiedAt: true,
     },
   });
-  const destination = verifiedDestination(owner, channel);
+  if (!owner) {
+    await reserveRequest({ ownerId: null, channel, purpose: "PASSWORD_RESET", ip });
+    return { challengeId: requestDecoy() };
+  }
+  const recoveryConfig = await getRecoveryRuntimeConfig();
+  const destination = verifiedDestination(owner, channel, recoveryConfig.telegramOwnerChatId);
   const id = randomUUID();
   const code = newOtp();
 
-  if (!owner || !destination || !channelConfigured(channel)) {
+  if (!destination || !await channelConfigured(channel)) {
     await reserveRequest({ ownerId: owner?.id ?? null, channel, purpose: "PASSWORD_RESET", ip });
     return { challengeId: requestDecoy() };
   }
@@ -329,16 +340,16 @@ export async function requestEmailEnrollment(
   ip: string | null,
   sender: CodeSender = sendRecoveryCode,
 ): Promise<{ challengeId: string; expiresInSeconds: number }> {
+  const owner = await db.owner.findUnique({ where: { id: ownerId }, select: { id: true, email: true } });
+  if (!owner) throw new RecoveryServiceError("OWNER_NOT_FOUND", "Owner account is not available");
   const email = normalizedEmail(
     typeof inputEmail === "string" && inputEmail.trim()
       ? inputEmail
-      : process.env.OWNER_RECOVERY_EMAIL,
+      : owner.email ?? process.env.OWNER_RECOVERY_EMAIL,
   );
-  if (!emailRecoveryConfigured()) {
+  if (!await emailRecoveryConfigured()) {
     throw new RecoveryServiceError("SMTP_NOT_CONFIGURED", "Configure SMTP before verifying a recovery email");
   }
-  const owner = await db.owner.findUnique({ where: { id: ownerId }, select: { id: true } });
-  if (!owner) throw new RecoveryServiceError("OWNER_NOT_FOUND", "Owner account is not available");
 
   const id = randomUUID();
   const code = newOtp();
@@ -387,10 +398,10 @@ export async function beginTelegramPairing(
   ip: string | null,
   prepareWebhook: () => Promise<string>,
 ): Promise<{ botLink: string; expiresInSeconds: number }> {
-  if (!telegramRecoveryConfigured()) {
+  if (!await telegramRecoveryConfigured()) {
     throw new RecoveryServiceError("TELEGRAM_NOT_CONFIGURED", "Configure a dedicated recovery bot and public HTTPS webhook URL");
   }
-  const configuredChatId = process.env.TELEGRAM_OWNER_CHAT_ID?.trim();
+  const configuredChatId = (await getRecoveryRuntimeConfig()).telegramOwnerChatId;
   if (configuredChatId && !/^-?\d{5,20}$/.test(configuredChatId)) {
     throw new RecoveryServiceError("TELEGRAM_CHAT_ID_INVALID", "TELEGRAM_OWNER_CHAT_ID must be numeric when set");
   }
@@ -760,6 +771,8 @@ export async function getOwnerRecoveryStatus(ownerId: string) {
   const owner = await db.owner.findUnique({
     where: { id: ownerId },
     select: {
+      email: true,
+      preferredRecoveryChannel: true,
       recoveryEmail: true,
       recoveryEmailVerifiedAt: true,
       recoveryTelegramChatId: true,
@@ -767,19 +780,22 @@ export async function getOwnerRecoveryStatus(ownerId: string) {
     },
   });
   if (!owner) throw new RecoveryServiceError("OWNER_NOT_FOUND", "Owner account is not available");
+  const recoveryConfig = await getRecoveryRuntimeConfig();
   const address = owner.recoveryEmail;
   return {
     email: {
       verified: !!owner.recoveryEmailVerifiedAt && !!address,
       masked: address ? maskEmail(address) : null,
-      candidateConfigured: !!process.env.OWNER_RECOVERY_EMAIL?.trim(),
+      candidateConfigured: !!(address || owner.email),
     },
     telegram: {
       verified: !!owner.recoveryTelegramVerifiedAt && !!owner.recoveryTelegramChatId,
       chatIdMasked: owner.recoveryTelegramChatId ? `…${owner.recoveryTelegramChatId.slice(-4)}` : null,
-      configured: telegramRecoveryConfigured(),
+      configured: await telegramRecoveryConfigured(),
     },
-    emailSmtpConfigured: emailRecoveryConfigured(),
+    emailSmtpConfigured: await emailRecoveryConfigured(),
+    preferredChannel: owner.preferredRecoveryChannel,
+    configuredTelegramChatId: recoveryConfig.telegramOwnerChatId ? `…${recoveryConfig.telegramOwnerChatId.slice(-4)}` : null,
   };
 }
 

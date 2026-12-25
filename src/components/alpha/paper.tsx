@@ -23,7 +23,7 @@ function AccountsTab({ onDone }: { onDone: () => void }) {
   const load = React.useCallback(async () => {
     try { setAccounts(await api("/api/paper/accounts")); } catch { /* backend unreachable */ }
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }) }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }) }, [load]);
 
   const create = async () => {
     setBusy(true);
@@ -194,7 +194,7 @@ function RiskMonitorTab() {
   const load = React.useCallback(async () => {
     try { setData(await api("/api/paper/risk-monitor")); } catch { /* unreachable */ }
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const proc = async () => {
     try {
@@ -333,7 +333,7 @@ function StrategyLabTab() {
   const loadRuns = React.useCallback(async () => {
     try { setRuns(await api("/api/backtest")); } catch { /* unreachable */ }
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void loadRuns; }) }, [loadRuns]);
+  React.useEffect(() => { queueMicrotask(() => { void loadRuns(); }) }, [loadRuns]);
 
   const run = async () => {
     setBusy(true);

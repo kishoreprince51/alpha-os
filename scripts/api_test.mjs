@@ -64,6 +64,7 @@ async function detectAuthState() {
 
 async function loginStep() {
   const envPassword = process.env.AUTH_SESSION_PASSWORD;
+  const identifier = process.env.AUTH_SESSION_IDENTIFIER || "owner";
   const passwordsToTry = [];
 
   if (envPassword) {
@@ -82,13 +83,13 @@ async function loginStep() {
     const loginRes = await fetch(BASE + "/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ identifier, password, rememberMe: true }),
     });
 
     const loginJson = await loginRes.json().catch(() => null);
     const setCookie = loginRes.headers.get("set-cookie");
 
-    if (loginJson?.authenticated) {
+    if (loginJson?.data?.authenticated === true || loginJson?.authenticated === true) {
       if (setCookie) cookie = setCookie.split(";")[0];
       console.log(`  ✓ Logged in with password (attempt)`);
       return true;

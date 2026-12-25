@@ -30,7 +30,9 @@ say "migrated (test DB only — real db untouched)"
 say ""
 say "=== 2. boot dev server on :$PORT ==="
 rm -f "$LOG"
-DATABASE_URL="$DB" ALPHA_AUTONOMY=off setsid node node_modules/next/dist/bin/next dev --webpack -p "$PORT" >"$LOG" 2>&1 &
+DATABASE_URL="$DB" AUTH_SESSION_SECRET="e2e-only-session-secret-0123456789abcdef0123456789" \
+OWNER_SETUP_TOKEN="e2e-only-setup-token-0123456789abcdef0123456789" ALPHA_AUTONOMY=off \
+  setsid node node_modules/next/dist/bin/next dev --webpack -p "$PORT" >"$LOG" 2>&1 &
 PID=$!
 cleanup() { kill -TERM -"$PID" 2>/dev/null || kill -TERM "$PID" 2>/dev/null; }
 trap cleanup EXIT
@@ -47,7 +49,8 @@ fi
 say "server UP (cold webpack compile finished)"
 
 JAR=$(mktemp); JAR2=$(mktemp); JAR3=$(mktemp)
-PASS_JSON='{"password":"Smoke-Test-Pass-123!","confirmPassword":"Smoke-Test-Pass-123!"}'
+OWNER_JSON='{"setupToken":"e2e-only-setup-token-0123456789abcdef0123456789","ownerName":"Smoke Test Owner","email":"owner@example.test","username":"smokeowner","password":"Smoke-Test-Pass-123!","confirmPassword":"Smoke-Test-Pass-123!","recoveryMethod":"EMAIL"}'
+LOGIN_JSON='{"identifier":"smokeowner","password":"Smoke-Test-Pass-123!","rememberMe":true}'
 
 say ""
 say "=== 3. unauthenticated access is refused ==="
@@ -61,6 +64,8 @@ check "GET /api/risk without session → 401" "401" "$code"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$BASE/api/health")
 check "GET /api/health is public → 200" "200" "$code"
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$BASE/setup")
+check "GET /setup on fresh install → 200" "200" "$code"
 
 body=$(curl -s --max-time 60 "$BASE/api/auth/session")
 say "    session: $body"
@@ -70,14 +75,25 @@ say ""
 say "=== 4. first-time owner setup ==="
 HDRS=$(mktemp)
 code=$(curl -s -D "$HDRS" -o /tmp/alpha-setup.json -c "$JAR" -w '%{http_code}' --max-time 120 \
-  -X POST -H 'content-type: application/json' --data "$PASS_JSON" "$BASE/api/auth/setup")
-check "POST /api/auth/setup → 200" "200" "$code"
+  -X POST -H 'content-type: application/json' --data "$OWNER_JSON" "$BASE/api/auth/setup")
+check "POST /api/auth/setup → 201" "201" "$code"
+if grep -qi 'set-cookie: alpha_session=' "$HDRS"; then FAIL=$((FAIL+1)); say "FAIL  setup unexpectedly authenticated owner"; else PASS=$((PASS+1)); say "PASS  setup requires a separate sign-in"; fi
+
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 \
+  -X POST -H 'content-type: application/json' --data "$OWNER_JSON" "$BASE/api/auth/setup")
+check "second owner setup request → 409" "409" "$code"
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$BASE/setup")
+check "GET /setup after initialization redirects away" "307" "$code"
+
+say ""
+say "=== 5. owner sign-in and authenticated access ==="
+HDRS=$(mktemp)
+code=$(curl -s -D "$HDRS" -o /dev/null -c "$JAR" -w '%{http_code}' --max-time 120 \
+  -X POST -H 'content-type: application/json' --data "$LOGIN_JSON" "$BASE/api/auth/login")
+check "username sign-in → 200" "200" "$code"
 if grep -qi 'set-cookie: alpha_session=' "$HDRS"; then PASS=$((PASS+1)); say "PASS  session cookie issued"; else FAIL=$((FAIL+1)); say "FAIL  no alpha_session cookie"; fi
 if grep -qi 'set-cookie:.*httponly' "$HDRS"; then PASS=$((PASS+1)); say "PASS  cookie is HttpOnly"; else FAIL=$((FAIL+1)); say "FAIL  cookie missing HttpOnly"; fi
 if grep -qi 'set-cookie:.*samesite=lax' "$HDRS"; then PASS=$((PASS+1)); say "PASS  cookie is SameSite=Lax"; else FAIL=$((FAIL+1)); say "FAIL  cookie missing SameSite"; fi
-
-say ""
-say "=== 5. authenticated access works ==="
 body=$(curl -s -b "$JAR" --max-time 60 "$BASE/api/auth/session")
 say "    session: $body"
 case "$body" in *'"authenticated":true'*) PASS=$((PASS+1)); say "PASS  session reports authenticated";; *) FAIL=$((FAIL+1)); say "FAIL  not authenticated";; esac
@@ -93,10 +109,10 @@ case "$loc" in *"//127.0.0.1:$PORT/"*) PASS=$((PASS+1)); say "PASS  authenticate
 say ""
 say "=== 6. login + logout + revocation ==="
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -X POST -H 'content-type: application/json' \
-  --data '{"password":"Wrong-Password-1!"}' "$BASE/api/auth/login")
+  --data '{"identifier":"smokeowner","password":"Wrong-Password-1!","rememberMe":false}' "$BASE/api/auth/login")
 check "wrong password → 401" "401" "$code"
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -c "$JAR2" -X POST -H 'content-type: application/json' \
-  --data '{"password":"Smoke-Test-Pass-123!"}' "$BASE/api/auth/login")
+  --data "$LOGIN_JSON" "$BASE/api/auth/login")
 check "correct password → 200" "200" "$code"
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -b "$JAR2" "$BASE/api/auth/session")
 check "second session authenticated" "200" "$code"
@@ -104,7 +120,7 @@ check "second session authenticated" "200" "$code"
 # Browser-style same-origin mutation (Origin header present, matching Host).
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -c "$JAR3" -X POST \
   -H "Origin: http://127.0.0.1:$PORT" -H 'content-type: application/json' \
-  --data '{"password":"Smoke-Test-Pass-123!"}' "$BASE/api/auth/login")
+  --data "$LOGIN_JSON" "$BASE/api/auth/login")
 check "same-origin browser-style POST → 200 (CSRF check uses Host)" "200" "$code"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 -b "$JAR" -X POST "$BASE/api/auth/logout")

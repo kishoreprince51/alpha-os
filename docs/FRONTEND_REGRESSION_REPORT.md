@@ -25,7 +25,7 @@ modified audit documents. Re-check `git status` before continuing work.
 | Capital, committee, workflows and reports | Not changed; unverified in runtime | No associated component/backend logic edited |
 | Theme and visual tokens | Primary accent changed; requires visual review | Existing token variables are reused; semantic gain/loss/warning styles remain separate |
 | TypeScript and targeted lint | Passed with warnings | `bunx tsc --noEmit` passed on rerun; targeted ESLint has zero errors and two existing Market Lab warnings |
-| Production build | Pending | `bun run build` was started; result not yet available |
+| Production build | Failed / undiagnosed | Two `bun run build` attempts exited 1 during optimized build without a compiler diagnostic; Node v26.14.0 printed a `module.register()` deprecation warning. A webpack retry was interrupted |
 
 ## Follow-up gate
 

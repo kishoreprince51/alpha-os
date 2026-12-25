@@ -10,12 +10,13 @@
 
 The app enforces **single-owner authentication** on every page and protected API route.
 
-- **Sign-in**: the first run creates the owner password at `/login` — there is **no default password**. Passwords are scrypt-hashed (N=2^15, r=8, p=1) and never stored or logged in plaintext.
-- **Sessions**: HttpOnly + SameSite=Lax cookies (Secure in production), signed with `AUTH_SESSION_SECRET`, stored as SHA-256 hashes in SQLite, expiring after 7 days idle with a 30-day hard cap, revoked on logout and on password change.
-- **Server-side enforcement**: `src/proxy.ts` gates every non-public route at the edge (pages redirect to `/login`, APIs answer 401); critical APIs re-check the session in the database (`ownerGuard()`), so revocation is immediate and a frontend bypass is impossible.
+- **First run**: configure `AUTH_SESSION_SECRET` and a one-time `OWNER_SETUP_TOKEN` (each at least 32 characters), then open `/setup`. The server checks the token and atomically creates the single owner; setup never signs in automatically and is permanently locked afterward, including when the owner row is removed.
+- **Sign-in**: sign in at `/login` with the owner username and the password chosen during setup; owner email is optional and SMTP is not required. There is **no default account or password**. Passwords are scrypt-hashed (N=2^15, r=8, p=1) and never stored or logged in plaintext.
+- **Sessions**: HttpOnly + SameSite=Lax cookies (Secure in production), signed with `AUTH_SESSION_SECRET`, stored as SHA-256 hashes in SQLite, idle/absolute expiry configurable in Settings (remembered sessions default to 7 days idle/30 days absolute; unremembered sessions expire after 12 hours), with active-session listing and remote revocation; logout and password change revoke sessions.
+- **Server-side enforcement**: `src/proxy.ts` gates every non-public route at the edge; protected server pages and critical APIs also re-check the session in the database (`ownerGuard()` / page guard), so revocation is immediate and a frontend bypass is impossible.
 - **Also enforced**: same-origin mutations only (CSRF defence), per-IP rate limits (committee/scan 10 per 5 min, CEO chat 15 per 5 min, global 5/s sustained), login throttling (8 attempts / 15 min), and `AuthEvent` audit rows for every login, logout, lockout and password change.
-- **Password recovery**: optional SMTP email OTP and Telegram Bot API OTP can be enabled from server-side environment settings. Recovery contacts must first be verified while signed in. Codes are eight digits, hashed at rest, single-use, expire after five minutes, and are rate limited. Configure steps and provider setup are in [OWNER_RECOVERY.md](OWNER_RECOVERY.md); recovery is unavailable until a provider is configured and verified.
-- **Secrets**: provider keys live only in `.env`/environment — never in the repo, client code, logs or LLM prompts. The Telegram bot token is stored server-side and always masked in APIs. `db/` is gitignored (it contains the token + audit history).
+- **Password recovery**: SMTP email OTP and Telegram Bot API OTP can be configured from Settings or server-side environment. Recovery contacts must first be verified while signed in. Codes are eight digits, hashed at rest, single-use, expire after five minutes, and are rate limited. Configure steps and provider setup are in [OWNER_RECOVERY.md](OWNER_RECOVERY.md); recovery is unavailable until a provider is configured and a contact is verified.
+- **Secrets**: recovery provider credentials saved in Settings are AES-256-GCM encrypted at rest using `AUTH_SESSION_SECRET`; they are never returned by the API. Other provider keys remain in `.env`/environment — never in the repo, client code, logs or LLM prompts. `db/` is gitignored.
 - **Local-dev bypass**: `AUTH_DEV_BYPASS=1` skips the login, but only in non-production and only for loopback requests; it is refused on any other host or network path.
 
 ## 1. What it does (v2 — the office runs itself)
@@ -42,6 +43,21 @@ scripts\windows\install_windows.bat
 scripts\windows\start_windows.bat
 ```
 
+Before starting a fresh installation, generate and set two secrets in `.env`:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+Use one generated value for `AUTH_SESSION_SECRET` and a different one for
+`OWNER_SETUP_TOKEN`. Start Alpha OS, open `http://localhost:3000/setup`, and
+enter the operator token plus your owner name, username, and chosen login
+password. Email is optional, and SMTP is not needed to sign in. The setup token
+is not stored; after initialization the app redirects to `/login`, and further
+setup attempts are rejected. Keep `AUTH_SESSION_SECRET` stable while recovery
+credentials are saved; changing it invalidates sessions and requires recovery
+credentials to be re-entered.
+
 Manual steps, if you prefer:
 
 ```bash
@@ -50,7 +66,7 @@ npm install                                 # or: bun install
 cp .env.example .env                        # set DATABASE_URL / ENGINE_PYTHON if needed
 npx prisma generate && bun run scripts/db_migrate.ts                          # create SQLite schema
 npm run db:seed                             # generate the MOCK NSE dataset (deterministic)
-npm run dev                                 # http://localhost:3000 — sign in at /login (first run creates the owner password)
+npm run dev                                 # open /setup for the one-time owner initialization
 ```
 
 Docker Compose (engine as FastAPI service + app):

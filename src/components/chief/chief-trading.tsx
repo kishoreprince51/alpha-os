@@ -51,7 +51,7 @@ export function ChiefTrading() {
     try { setDash(await api("/api/chief/decision")); setErr(null); }
     catch (e: any) { setErr(String(e?.message ?? e)); }
   }, []);
-  React.useEffect(() => { queueMicrotask(() => { void load; }); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+  React.useEffect(() => { queueMicrotask(() => { void load(); }); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
 
   const run = async () => {
     if (!symbol.trim()) { toast({ title: "Symbol is required", variant: "destructive" as any }); return; }

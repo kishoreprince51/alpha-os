@@ -1,6 +1,11 @@
 import { createTransport, type Transporter } from "nodemailer";
-import { isIP } from "node:net";
 import { timingSafeEqual } from "node:crypto";
+import {
+  getRecoveryRuntimeConfig,
+  RecoveryConfigError,
+  validateRecoveryPublicUrl,
+  type RecoveryRuntimeConfig,
+} from "./recovery-config";
 
 export type RecoveryChannel = "EMAIL" | "TELEGRAM";
 export type RecoveryPurpose = "EMAIL_ENROLLMENT" | "PASSWORD_RESET";
@@ -23,18 +28,14 @@ export type SmtpConfig = {
   from: string;
 };
 
-function smtpConfig(): SmtpConfig | null {
-  const host = process.env.EMAIL_SMTP_HOST?.trim();
-  const port = Number(process.env.EMAIL_SMTP_PORT);
-  const user = process.env.EMAIL_SMTP_USER?.trim();
-  const password = process.env.EMAIL_SMTP_PASSWORD;
-  const from = process.env.EMAIL_FROM?.trim();
-  if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !user || !password || !from) return null;
+function smtpConfigFrom(runtime: RecoveryRuntimeConfig): SmtpConfig | null {
+  const { emailSmtpHost: host, emailSmtpPort: port, emailSmtpUser: user, emailSmtpPassword: password, emailFrom: from } = runtime;
+  if (!host || !port || !user || !password || !from) return null;
   return { host, port, user, password, from };
 }
 
-export function emailRecoveryConfigured(): boolean {
-  return !!smtpConfig();
+export async function emailRecoveryConfigured(): Promise<boolean> {
+  return !!smtpConfigFrom(await getRecoveryRuntimeConfig());
 }
 
 function createSmtpTransport(config: SmtpConfig): Transporter {
@@ -59,7 +60,7 @@ function smtpErrorCode(error: unknown): string {
 export async function checkEmailSmtp(
   createTransportOverride?: (config: SmtpConfig) => Pick<Transporter, "verify" | "close">,
 ): Promise<{ configured: boolean; healthy: boolean; code: string | null }> {
-  const config = smtpConfig();
+  const config = smtpConfigFrom(await getRecoveryRuntimeConfig());
   if (!config) return { configured: false, healthy: false, code: "SMTP_NOT_CONFIGURED" };
   const transport = (createTransportOverride ?? createSmtpTransport)(config);
   try {
@@ -88,7 +89,7 @@ export async function sendRecoveryEmail(
   purpose: RecoveryPurpose,
   createTransportOverride?: (config: SmtpConfig) => Pick<Transporter, "sendMail" | "close">,
 ): Promise<void> {
-  const config = smtpConfig();
+  const config = smtpConfigFrom(await getRecoveryRuntimeConfig());
   if (!config) throw new RecoveryDeliveryError("SMTP_NOT_CONFIGURED", "SMTP is not configured");
   const transport = (createTransportOverride ?? createSmtpTransport)(config);
   const content = emailContent(code, purpose);
@@ -107,19 +108,29 @@ export async function sendRecoveryEmail(
   }
 }
 
-function telegramToken(): string | null {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+function telegramTokenFrom(runtime: RecoveryRuntimeConfig): string | null {
+  const token = runtime.telegramBotToken?.trim();
   return token && /^\d{6,}:[A-Za-z0-9_-]{20,}$/.test(token) ? token : null;
 }
 
-export function telegramRecoveryConfigured(): boolean {
-  return !!telegramToken()
-    && !!process.env.TELEGRAM_WEBHOOK_SECRET
-    && !!process.env.OWNER_RECOVERY_PUBLIC_URL;
+export async function telegramRecoveryConfigured(): Promise<boolean> {
+  const runtime = await getRecoveryRuntimeConfig();
+  const secret = runtime.telegramWebhookSecret;
+  let publicUrl: string | null;
+  try {
+    publicUrl = validateRecoveryPublicUrl(runtime.ownerRecoveryPublicUrl);
+  } catch (error) {
+    if (error instanceof RecoveryConfigError) return false;
+    throw error;
+  }
+  return !!telegramTokenFrom(runtime)
+    && !!secret
+    && /^[A-Za-z0-9_-]{32,256}$/.test(secret)
+    && !!publicUrl;
 }
 
-export function telegramOtpDeliveryConfigured(): boolean {
-  return !!telegramToken();
+export async function telegramOtpDeliveryConfigured(): Promise<boolean> {
+  return !!telegramTokenFrom(await getRecoveryRuntimeConfig());
 }
 
 function telegramApiBase(): string {
@@ -129,7 +140,7 @@ function telegramApiBase(): string {
 }
 
 export async function recoveryTelegramApi(method: string, body: Record<string, unknown>): Promise<any> {
-  const token = telegramToken();
+  const token = telegramTokenFrom(await getRecoveryRuntimeConfig());
   if (!token) throw new RecoveryDeliveryError("TELEGRAM_NOT_CONFIGURED", "Recovery Telegram bot is not configured");
   const response = await fetch(`${telegramApiBase()}/bot${token}/${method}`, {
     method: "POST",
@@ -148,29 +159,19 @@ export async function recoveryTelegramApi(method: string, body: Record<string, u
   return result;
 }
 
-export function recoveryWebhookUrl(): string {
-  const publicUrl = process.env.OWNER_RECOVERY_PUBLIC_URL?.trim();
-  if (!publicUrl) throw new RecoveryDeliveryError("TELEGRAM_WEBHOOK_URL_REQUIRED", "Set OWNER_RECOVERY_PUBLIC_URL to the public HTTPS address of this app");
-  let url: URL;
+export async function recoveryWebhookUrl(): Promise<string> {
+  const runtime = await getRecoveryRuntimeConfig();
+  let publicUrl: string | null;
   try {
-    url = new URL(publicUrl);
-  } catch {
-    throw new RecoveryDeliveryError("TELEGRAM_WEBHOOK_URL_INVALID", "OWNER_RECOVERY_PUBLIC_URL must be a valid public HTTPS URL");
+    publicUrl = validateRecoveryPublicUrl(runtime.ownerRecoveryPublicUrl);
+  } catch (error) {
+    if (error instanceof RecoveryConfigError) {
+      throw new RecoveryDeliveryError(error.code, error.message);
+    }
+    throw error;
   }
-  const host = url.hostname.toLowerCase();
-  const address = host.replace(/^\[|\]$/g, "");
-  const privateIpv4 = /^10\.|^127\.|^169\.254\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(address);
-  const privateIpv6 = address === "::1" || address.startsWith("fc") || address.startsWith("fd") || address.startsWith("fe80:");
-  if (
-    url.protocol !== "https:"
-    || !host
-    || host === "localhost"
-    || host.endsWith(".localhost")
-    || host.endsWith(".local")
-    || (isIP(address) !== 0 && (privateIpv4 || privateIpv6))
-  ) {
-    throw new RecoveryDeliveryError("TELEGRAM_WEBHOOK_URL_INVALID", "OWNER_RECOVERY_PUBLIC_URL must use public HTTPS");
-  }
+  if (!publicUrl) throw new RecoveryDeliveryError("TELEGRAM_WEBHOOK_URL_REQUIRED", "Set OWNER_RECOVERY_PUBLIC_URL to the public HTTPS address of this app");
+  const url = new URL(publicUrl);
   url.pathname = `${url.pathname.replace(/\/+$/, "")}/api/auth/recovery/telegram/webhook`;
   url.search = "";
   url.hash = "";
@@ -178,14 +179,17 @@ export function recoveryWebhookUrl(): string {
 }
 
 export async function prepareRecoveryTelegramWebhook(): Promise<string> {
-  if (!telegramRecoveryConfigured()) {
+  const runtime = await getRecoveryRuntimeConfig();
+  if (
+    !telegramTokenFrom(runtime)
+    || !runtime.telegramWebhookSecret
+    || !/^[A-Za-z0-9_-]{32,256}$/.test(runtime.telegramWebhookSecret)
+    || !validateRecoveryPublicUrl(runtime.ownerRecoveryPublicUrl)
+  ) {
     throw new RecoveryDeliveryError("TELEGRAM_NOT_CONFIGURED", "Set the recovery bot token, webhook secret and public HTTPS URL");
   }
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET!;
-  if (!/^[A-Za-z0-9_-]{32,256}$/.test(secret)) {
-    throw new RecoveryDeliveryError("TELEGRAM_WEBHOOK_SECRET_INVALID", "TELEGRAM_WEBHOOK_SECRET must be 32–256 URL-safe characters");
-  }
-  const webhookUrl = recoveryWebhookUrl();
+  const secret = runtime.telegramWebhookSecret;
+  const webhookUrl = await recoveryWebhookUrl();
   const bot = await recoveryTelegramApi("getMe", {});
   const username = bot.result?.username;
   if (typeof username !== "string" || !/^[A-Za-z0-9_]{5,32}$/.test(username)) {
@@ -218,8 +222,14 @@ export async function sendRecoveryCode(
   return sendRecoveryTelegram(destination, code, purpose);
 }
 
-export function recoveryWebhookSecretMatches(received: string | null): boolean {
-  const expected = process.env.TELEGRAM_WEBHOOK_SECRET ?? "";
+export async function recoveryWebhookSecretMatches(received: string | null): Promise<boolean> {
+  let expected: string;
+  try {
+    expected = (await getRecoveryRuntimeConfig()).telegramWebhookSecret ?? "";
+  } catch (error) {
+    if (error instanceof RecoveryConfigError) return false;
+    throw error;
+  }
   if (!received || !/^[A-Za-z0-9_-]{32,256}$/.test(expected)) return false;
   const a = Buffer.from(received);
   const b = Buffer.from(expected);

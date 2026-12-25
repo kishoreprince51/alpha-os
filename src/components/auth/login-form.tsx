@@ -14,14 +14,14 @@ import {
 } from "@/components/ui/card";
 
 type Props = {
-  setupRequired: boolean;
   nextPath: string;
   dbError: string | null;
 };
 
-export function LoginForm({ setupRequired, nextPath, dbError }: Props) {
+export function LoginForm({ nextPath, dbError }: Props) {
+  const [loginIdentifier, setLoginIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(dbError);
@@ -40,17 +40,12 @@ export function LoginForm({ setupRequired, nextPath, dbError }: Props) {
     if (busy) return;
     setError(null);
 
-    if (setupRequired && password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
     setBusy(true);
     try {
-      const res = await fetch(setupRequired ? "/api/auth/setup" : "/api/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password, confirmPassword }),
+        body: JSON.stringify({ identifier: loginIdentifier, password, rememberMe }),
       });
       const body = await res.json().catch(() => null);
       if (res.ok && body?.ok) {
@@ -132,13 +127,11 @@ export function LoginForm({ setupRequired, nextPath, dbError }: Props) {
             <span className="text-xs font-medium uppercase tracking-wider">Owner access</span>
           </div>
           <CardTitle className="text-2xl">
-            {recovering ? "Recover owner password" : setupRequired ? "Create the owner account" : "Sign in to Project Alpha"}
+            {recovering ? "Recover owner password" : "Sign in to Project Alpha"}
           </CardTitle>
           <CardDescription>
             {recovering
               ? "Recover access using a previously verified email or Telegram chat."
-              : setupRequired
-              ? "First run: choose the password that will protect this office. There is no default password — this step is required."
               : "This workspace holds your research, risk controls and paper-trading capital. Only the owner may open it."}
           </CardDescription>
         </CardHeader>
@@ -164,7 +157,7 @@ export function LoginForm({ setupRequired, nextPath, dbError }: Props) {
                   <div className="space-y-2">
                     <Label htmlFor="recoveryIdentifier">Owner account identifier</Label>
                     <Input id="recoveryIdentifier" autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} placeholder="owner" required disabled={busy} />
-                    <p className="text-xs text-muted-foreground">This single-owner workspace uses <code>owner</code> as its account identifier.</p>
+                    <p className="text-xs text-muted-foreground">Use the owner username or email. The response will not reveal whether an account or recovery method exists.</p>
                   </div>
                 )}
                 {recoveryStep === "method" && (
@@ -205,18 +198,32 @@ export function LoginForm({ setupRequired, nextPath, dbError }: Props) {
             )
           ) : <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
+              <Label htmlFor="identifier">Username or email</Label>
+              <Input
+                id="identifier"
+                type="text"
+                autoComplete="username"
+                value={loginIdentifier}
+                onChange={(e) => setLoginIdentifier(e.target.value)}
+                placeholder="Owner username or email"
+                autoFocus
+                required
+                maxLength={320}
+                disabled={busy}
+              />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  autoComplete={setupRequired ? "new-password" : "current-password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={setupRequired ? "At least 12 characters" : "Owner password"}
-                  autoFocus
+                  placeholder="Owner password"
                   required
-                  minLength={setupRequired ? 12 : 1}
+                  minLength={1}
                   maxLength={128}
                   disabled={busy}
                   className="pr-10"
@@ -233,40 +240,31 @@ export function LoginForm({ setupRequired, nextPath, dbError }: Props) {
               </div>
             </div>
 
-            {setupRequired && (
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm password</Label>
-                <Input
-                  id="confirmPassword"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat the password"
-                  required
-                  minLength={12}
-                  maxLength={128}
-                  disabled={busy}
-                />
-              </div>
-            )}
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(event) => setRememberMe(event.target.checked)}
+                disabled={busy}
+                className="size-4 accent-primary"
+              />
+              Keep me signed in on this device
+            </label>
 
             <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Working…" : setupRequired ? "Create account and sign in" : "Sign in"}
+              {busy ? "Signing in…" : "Sign in"}
             </Button>
           </form>}
 
-          {!setupRequired && !recovering && (
-            <button type="button" className="mt-4 w-full text-sm text-primary underline-offset-4 hover:underline" onClick={() => { setRecovering(true); setRecoveryStep("identifier"); setError(null); }}>
+          {!recovering && (
+            <button type="button" className="mt-4 w-full text-sm text-primary underline-offset-4 hover:underline" onClick={() => { setIdentifier(loginIdentifier); setRecovering(true); setRecoveryStep("identifier"); setError(null); }}>
               Forgot password?
             </button>
           )}
 
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
             Owner-only, server-enforced session (HttpOnly cookie, SameSite, rate-limited sign-in).
-            {setupRequired
-              ? " Use at least 3 of: lowercase, uppercase, digits, symbols."
-              : " Sessions expire after 7 days idle and are revoked on password change."}
+            {" Sessions use the configured idle/absolute limits and are revoked on password change."}
           </p>
         </CardContent>
       </Card>
