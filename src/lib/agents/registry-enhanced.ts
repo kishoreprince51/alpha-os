@@ -389,17 +389,28 @@ export async function checkAgentToolPermission(
   category: ToolPermissionCategory,
   level: PermissionLevel,
 ): Promise<{ allowed: boolean; detail?: string }> {
+  if (category === "secret_access") {
+    return { allowed: false, detail: "secret_access is always denied" };
+  }
   const agent = await db.agentRegistry.findUnique({ where: { role: agentRole } });
   if (!agent) return { allowed: false, detail: "AGENT_NOT_FOUND" };
 
-  const perms = agent.permissions
-    ? JSON.parse(agent.permissions as string)
-    : {};
+  let perms: any = {};
+  try {
+    perms = agent.permissions ? JSON.parse(agent.permissions as string) : {};
+  } catch {
+    perms = {};
+  }
 
-  const categoryPerms = perms[category] ? JSON.parse(perms[category] as string) : {};
-  const levelAllowed = categoryPerms[level] === true;
+  const categoryPerms = perms?.[category];
+  const granted = (Array.isArray(categoryPerms) && !categoryPerms.includes("deny") &&
+      (categoryPerms.includes(level) ||
+        (level === "read" && (categoryPerms.includes("execute") || categoryPerms.includes("write"))))) ||
+    (categoryPerms && typeof categoryPerms === "object" && categoryPerms.deny !== true &&
+      (categoryPerms[level] === true ||
+        (level === "read" && (categoryPerms.execute === true || categoryPerms.write === true))));
 
-  if (!levelAllowed) {
+  if (!granted) {
     return {
       allowed: false,
       detail: `Agent ${agentRole} lacks ${level} permission on ${category}`,

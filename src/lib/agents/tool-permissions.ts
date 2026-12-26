@@ -292,6 +292,27 @@ export function validateToolInput(toolId: string, input: any): { valid: boolean;
   return { valid: errors.length === 0, errors };
 }
 
+/** Resolve whether a permission level is granted from either stored shape:
+ *  - legacy/enhanced arrays:          { research: ["read", "write"] }
+ *  - object booleans:                 { research: { read: true } }
+ *  "deny" always wins; execute/write imply read. */
+export function isToolLevelGranted(categoryPerms: any, level: string): boolean {
+  if (!categoryPerms) return false;
+  if (Array.isArray(categoryPerms)) {
+    if (categoryPerms.includes("deny")) return false;
+    if (categoryPerms.includes(level)) return true;
+    if (level === "read" && (categoryPerms.includes("execute") || categoryPerms.includes("write"))) return true;
+    return false;
+  }
+  if (typeof categoryPerms === "object") {
+    if (categoryPerms.deny === true) return false;
+    if (categoryPerms[level] === true) return true;
+    if (level === "read" && (categoryPerms.execute === true || categoryPerms.write === true)) return true;
+    return false;
+  }
+  return false;
+}
+
 /** Check if an agent can invoke a tool. */
 export async function canAgentInvokeTool(
   agentRole: string,
@@ -300,17 +321,23 @@ export async function canAgentInvokeTool(
   const tool = TOOL_REGISTRY.find((t) => t.id === toolId);
   if (!tool) return { allowed: false, reason: "TOOL_NOT_FOUND" };
 
+  // Secret access is ALWAYS denied to every agent, regardless of grants.
+  if (tool.category === "secret_access") {
+    return { allowed: false, reason: "secret_access is always denied" };
+  }
+
   const agent = await db.agentRegistry.findUnique({ where: { role: agentRole } });
   if (!agent) return { allowed: false, reason: "AGENT_NOT_FOUND" };
 
-  const perms = agent.permissions ? JSON.parse(agent.permissions as string) : {};
-  const categoryPerms = perms[tool.category] ?? {};
+  let perms: any = {};
+  try {
+    perms = agent.permissions ? JSON.parse(agent.permissions as string) : {};
+  } catch {
+    perms = {};
+  }
+  const categoryPerms = perms?.[tool.category];
 
-  // Check permission level
-  const levelGranted = categoryPerms[tool.permissionLevel] === true ||
-    categoryPerms["execute"] === true; // execute implies read
-
-  if (!levelGranted) {
+  if (!isToolLevelGranted(categoryPerms, tool.permissionLevel)) {
     return {
       allowed: false,
       reason: `Agent ${agentRole} lacks ${tool.permissionLevel} permission on ${tool.category}`,
@@ -318,8 +345,7 @@ export async function canAgentInvokeTool(
   }
 
   // Restricted tools require explicit approval
-  if (tool.category === "trade_execution" || tool.category === "secret_access" || tool.category === "financial") {
-    // Check if there's an explicit permission grant
+  if (tool.category === "trade_execution" || tool.category === "financial") {
     const perm = await db.agentPermission.findUnique({
       where: { agentRole_permission: { agentRole, permission: tool.id } },
     });
