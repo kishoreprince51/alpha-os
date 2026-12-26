@@ -25,7 +25,8 @@ from alpha import backtest_portfolio as bpt  # noqa: E402
 from alpha import risk as risk_mod  # noqa: E402
 from alpha import factors as factors_mod  # noqa: E402
 from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
-                   paper, quant, quantdinger_pipeline as qdp, regime, scanner, scanner_rules, smc,
+                   paper, quant, qd_backtest_bridge as qdb, qd_strategy_adapter as qda,
+                   quantdinger_pipeline as qdp, regime, scanner, scanner_rules, smc,
                    vectorized, vectordb)
 from alpha import events as ev  # noqa: E402
 from alpha.replay import (events as rpevents, orderbook as rpob, matching as rpmatch,
@@ -675,6 +676,44 @@ def cmd_qdp_risk_check(p):
     return qdp.risk_check(p.get("order", {}), p.get("capital_state", {}))
 
 
+def cmd_qda_validate(p):
+    return qda.validate_strategy_source(p.get("source", ""))
+
+
+def cmd_qda_compat(p):
+    return qda.api_v2_compatibility_matrix()
+
+
+def cmd_qda_adapt_test(p):
+    src = p.get("source", "")
+    params = p.get("params", {})
+    rt = qda.adapt_strategy(src, params)
+    rt.initialize()
+    bars = p.get("bars", [])
+    signals = rt.evaluate(bars) if bars else []
+    return {
+        "initialized": rt.initialized,
+        "warmup": rt.warmup,
+        "frequency": rt.frequency,
+        "universe": rt.universe,
+        "metadata": rt.metadata,
+        "signal_count": len(signals),
+        "signals": signals[:20],
+        "errors": rt.errors[:10],
+        "status": "EXECUTABLE" if (rt.initialized and not rt.errors) else "ADAPTED",
+    }
+
+
+def cmd_qda_backtest(p):
+    src = p.get("source", "")
+    params = p.get("params", {})
+    bars = p.get("bars", [])
+    rt = qda.adapt_strategy(src, params)
+    rt.initialize()
+    result = qdb.run_qd_backtest(rt, bars, p.get("config"))
+    return result
+
+
 COMMANDS = {
     "health": cmd_health,
     "indicators": cmd_indicators,
@@ -777,6 +816,10 @@ COMMANDS = {
     "qdp.pipeline_status": cmd_qdp_pipeline_status,
     "qdp.inventory_summary": cmd_qdp_inventory_summary,
     "qdp.risk_check": cmd_qdp_risk_check,
+    "qda.validate": cmd_qda_validate,
+    "qda.compat": cmd_qda_compat,
+    "qda.adapt_test": cmd_qda_adapt_test,
+    "qda.backtest": cmd_qda_backtest,
 }
 
 
