@@ -24,7 +24,7 @@ from alpha import backtest_portfolio as bpt  # noqa: E402
 from alpha import risk as risk_mod  # noqa: E402
 from alpha import factors as factors_mod  # noqa: E402
 from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
-                   paper, quant, regime, scanner, scanner_rules)
+                   paper, quant, regime, scanner, scanner_rules, smc)
 from alpha import events as ev  # noqa: E402
 from alpha import forensic as fore  # noqa: E402
 from alpha import kronos as kronos_mod  # noqa: E402
@@ -75,6 +75,15 @@ def cmd_market_intel(p):
         p.get("indices") or {}, p.get("universe") or {},
         sectors=p.get("sectors") or None, vix_bars=p.get("vix_bars"),
         lookback=int(p.get("lookback", 20)), generated_at=p.get("generated_at"))
+
+
+def cmd_smc_detect(p):
+    bars = _bars(p)
+    if not bars:
+        raise EngineError("BAD_INPUT", "smc.detect requires non-empty 'bars'")
+    evs = smc.detect_all(bars, instrument=p.get("instrument", ""), exchange=p.get("exchange", ""),
+                          timeframe=p.get("timeframe", "1d"), source=p.get("source", ""))
+    return {"events": smc.to_dict_list(evs), "count": len(evs)}
 
 
 def cmd_market_report(p):
@@ -486,6 +495,7 @@ COMMANDS = {
     "fno.strategy_catalog": cmd_fno_strategy_catalog,
     "mock.generate": cmd_mock_generate,
     "mock.chain": cmd_mock_chain,
+    "smc.detect": cmd_smc_detect,
     "yahoo.quote": cmd_yahoo_quote,
     "yahoo.bars": cmd_yahoo_bars,
     "events.proximity": cmd_events_proximity,
