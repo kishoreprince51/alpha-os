@@ -326,7 +326,9 @@ with sync_playwright() as p:
             pass
         page.screenshot(path=str(OUT / "13_paper_order_result.png"))
         alerts = [a.inner_text()[:200] for a in page.locator("[role=alert]").all()] if page.locator("[role=alert]").count() else []
-        record("paper: order ticket submitted (SIMULATED)", True, f"alerts={alerts} toast={toast[:160]} chars={len(after)}", "13_paper_order_result.png")
+        # Genuine assertion: require backend-confirmed fill/rejection/block signal, not just a click.
+        paper_ok = any(k in (" ".join(alerts) + " " + toast + " " + after).upper() for k in ["SIMULATED FILL", "ORDER OPEN", "ORDER REJECTED", "BLOCKED", "KILL", "CAPITAL", "INSUFFICIENT"])
+        record("paper: order ticket submitted (SIMULATED)", paper_ok, f"alerts={alerts} toast={toast[:160]} chars={len(after)}", "13_paper_order_result.png")
         order_placed["detail"] = " | ".join(alerts + ([toast] if toast else []))[:500]
     step("paper trading", paper_trading)
 

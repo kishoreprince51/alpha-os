@@ -138,13 +138,52 @@ export interface BrokerAdapter {
 }
 
 /**
+ * Truthful capability status for a broker id.
+ * Paper trading is handled by the separate paper-orders module (not a BrokerAdapter).
+ * Live brokers report NOT_CONFIGURED unless credentials + LIVE_TRADING_ENABLED are present.
+ */
+export type BrokerCapabilityStatus =
+  | "PAPER_SIMULATION_SEPARATE_MODULE"
+  | "LIVE_DISABLED_BY_DEFAULT"
+  | "NOT_CONFIGURED"
+  | "UNAVAILABLE";
+
+export function getBrokerCapability(brokerId: string): { brokerId: string; status: BrokerCapabilityStatus; supportsLive: boolean; note: string } {
+  if (brokerId === "paper") {
+    return {
+      brokerId,
+      status: "PAPER_SIMULATION_SEPARATE_MODULE",
+      supportsLive: false,
+      note: "Paper trading uses src/lib/paper-orders.ts (simulation). No live money is involved.",
+    };
+  }
+  const liveEnabled = process.env.LIVE_TRADING_ENABLED === "true";
+  if (!liveEnabled) {
+    return {
+      brokerId,
+      status: "LIVE_DISABLED_BY_DEFAULT",
+      supportsLive: false,
+      note: "Live trading is disabled by default (LIVE_TRADING_ENABLED=false).",
+    };
+  }
+  // Live enabled but no adapter implementations registered yet.
+  return {
+    brokerId,
+    status: "NOT_CONFIGURED",
+    supportsLive: true,
+    note: "Live adapter not implemented for this broker; credentials required.",
+  };
+}
+
+/**
  * Factory for creating broker adapters.
  * Live adapters are only available when LIVE_TRADING_ENABLED=true.
+ * Paper trading is handled by src/lib/paper-orders.ts (separate simulation interface).
  */
 export function createBrokerAdapter(brokerId: string): BrokerAdapter | null {
   if (brokerId === "paper") {
-    // Paper broker is always available
-    return null; // Paper broker is handled by src/lib/paper-orders.ts
+    // Paper trading uses the separate paper-orders simulation module.
+    return null;
   }
 
   // Live brokers require explicit authorization
@@ -153,7 +192,6 @@ export function createBrokerAdapter(brokerId: string): BrokerAdapter | null {
     return null;
   }
 
-  // Live broker adapters would be registered here
-  // when LIVE_TRADING_ENABLED=true and proper credentials are configured
+  // No live broker adapters are implemented; report NOT_CONFIGURED via getBrokerCapability.
   return null;
 }

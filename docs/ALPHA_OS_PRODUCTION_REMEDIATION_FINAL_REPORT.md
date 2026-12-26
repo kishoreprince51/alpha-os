@@ -118,6 +118,13 @@ Not performed. Dev server responds HTTP 200 on /login (verified). CI has a Playw
 
 LIVE_TRADING_ENABLED=false, ENABLE_LIVE_ORDER_EXECUTION=false. Verified in .env, CI env, and code (createBrokerAdapter returns null unless enabled). No live execution paths activated.
 
+## Session 2 additions (this run)
+
+- Broker adapter: added `getBrokerCapability()` truthful capability model (PAPER_SIMULATION_SEPARATE_MODULE / LIVE_DISABLED_BY_DEFAULT / NOT_CONFIGURED). createBrokerAdapter still returns null for paper (paper handled by separate paper-orders module) and null for live (disabled by default).
+- E2E: replaced unconditional `True` record in paper order submission with a genuine assertion requiring a backend-confirmed fill/rejection/block signal.
+- CI: pull_request trigger now includes release/** branches.
+- Final report updated with honest PARTIAL/BLOCKED statuses.
+
 ## Final acceptance standard
 
 Alpha OS is NOT production-ready. Critical items remain PARTIAL/NOT DONE: QuantDinger strategy runtime, 444 QD indicators, agent integration, multi-user isolation tests, Windows desktop verification, Chromium E2E. Capital safety and SMC causal correctness improved and verified. Do not declare production-ready.
