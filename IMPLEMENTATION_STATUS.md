@@ -183,3 +183,10 @@ Remaining (not implemented in this session):
 - Comprehensive documentation: PARTIAL (engine docs added; API docs and architecture updates pending)
 
 Honest assessment: The core engine implementations (replay, vectorized, vector DB, QDP pipeline) are complete and tested. Frontend wiring, full E2E coverage, and comprehensive documentation remain as follow-up work.
+
+## Audit Remediation Program — Batch 1 (2026-12-26)
+
+- Baseline finding register: `docs/audit/BATCH1_FINDINGS_2026-12-26.md`. Target remote `a623219` merged.
+- `scripts/e2e_engine_smoke.mjs` false positive fixed: real owner login and cookie, exact status/envelope checks, 401/422/400 negatives, vectorized risk cross-check, replay matching fill, vector DB ingest/search/delete persistence, QDP honest status, persisted backtest run, optional engine-down fail-closed mode. CI browser job now runs the smoke test.
+- Verified: 28/28 authenticated smoke checks; 8/8 engine-down checks; `bun run build` exit 0.
+- Batches 2–7 (backtesting workflow, tournament, frontend engine UI, security, quant completion, market data, SCA/CI, deployment, full release verification) are NOT started. Verdict remains NOT RELEASE READY.

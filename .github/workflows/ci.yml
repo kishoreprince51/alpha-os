@@ -200,6 +200,8 @@ jobs:
             -d "{\"setupToken\":\"$OWNER_SETUP_TOKEN\",\"ownerName\":\"CI Owner\",\"username\":\"owner\",\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\",\"recoveryMethod\":\"EMAIL\"}"
       - name: Run browser E2E
         run: python scripts/e2e_browser.py
+      - name: Run authenticated engine smoke test (real login, engine calls, persisted backtest)
+        run: bun run scripts/e2e_engine_smoke.mjs
       - name: Run Vector RAG browser E2E (upload, retrieval, citations, CEO agent, permissions)
         run: python scripts/e2e_vector_rag.py
       - name: Restart production server (persistence check)
