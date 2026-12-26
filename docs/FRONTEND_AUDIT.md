@@ -129,3 +129,37 @@ This is a first audited implementation phase, not acceptance of the
 requested complete redesign. The full view-by-view redesign, visual review,
 cross-breakpoint interaction testing, and complete end-to-end verification
 remain in the plan and are reported separately.
+
+## 2026-12-25 redesign pass — unified shell + Trading Terminal
+
+Baseline kept as above. This pass implements the requested product redesign
+without duplicating any existing feature:
+
+- **One unified shell** (`src/components/alpha/shell.tsx`) mounted at `/`
+  replaces the two disjoint shells. Global header (brand, 9 workspace tabs,
+  service chips, IST clock, `PAPER · LIVE DISABLED`, kill switch, search,
+  theme), collapsible sidebar, breadcrumb, skip link and command palette.
+- **Nine workspaces** (Overview, Terminal, Markets, Research, Portfolio,
+  Risk Centre, AI Office, Activity & Reports, System) group all 53 legacy
+  views. Each existing view key still resolves through `go(viewKey)`.
+- **Office tabs moved into AI Office workspace**: The Office, Live Activity,
+  Noticeboard and Telegram reuse the existing `OfficeScene`,
+  `ConversationRail`, `ActivityFeed`, `MeetingTranscript`, `NoticeboardView`
+  and `TelegramView` with the same `/api/office/state` SSE contract.
+- **New Trading Terminal** (`src/components/alpha/terminal.tsx`): watchlist,
+  1D/5M chart via existing `PriceChart` and `/api/market-lab/symbol`, order
+  ticket on the existing `/api/paper/orders` contract, pre-trade risk check,
+  estimated capital impact, estimated charges from the new
+  `POST /api/paper/estimate` (engine `paper.charges`), positions and recent
+  orders, drag-resizable columns.
+- **Deep-linkable views**: `#/workspace/view` survives refresh.
+- **Instrument handoff** from command palette now opens the Trading Terminal.
+- Kept: `/login`, `/market-lab`, `/capital`; Paper Trading ticket markup;
+  kill switch controls; Settings sign-out; all risk/capital rules; live
+  trading disabled in code. No dependency, schema or financial calculation
+  changed.
+- Design documents: `docs/design/ALPHA_OS_PRODUCT_UX_SPEC.md`,
+  `ALPHA_OS_INFORMATION_ARCHITECTURE.md`, `ALPHA_OS_DESIGN_SYSTEM.md`,
+  `ALPHA_OS_SCREEN_COVERAGE.md`, `ALPHA_OS_UX_DECISION_LOG.md`.
+- Verification evidence: `docs/FRONTEND_QA_REPORT.md` and
+  `docs/FRONTEND_REGRESSION_REPORT.md` (updated).

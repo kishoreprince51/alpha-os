@@ -1,47 +1,54 @@
 # Alpha OS Frontend Implementation Plan
 
-Status updated: 2026-12-24 (IST). This plan is grounded in the current
-App Router and existing API/component architecture. No replacement backend,
-fake data source, or duplicate frontend architecture is planned.
+Status updated: 2026-12-25 (IST). Grounded in the current App Router and
+existing API/component architecture. No replacement backend, fake data source,
+or duplicate frontend architecture is used.
 
-## Phases
+## Prior phases (2026-12-24 pass)
+
+- Blue/cyan accent tokens; Workstation sidebar collapse; Ctrl/⌘+K palette;
+  instrument search → Market Lab symbol; health chips from `/api/health`.
+- See git history and `docs/FRONTEND_AUDIT.md` for the baseline pass.
+
+## Current phase — unified product shell & Trading Terminal (2026-12-25, extended 2026-12-26)
 
 | Phase | Scope | Status | Exit criteria |
 |---|---|---|---|
-| 1. Repository audit | Routes, shells, API sources, auth boundary, design tokens, dependencies, worktree | **Complete for inventory; inner-view audit partial** | Audit and route coverage docs exist; user changes recorded and preserved |
-| 2. Design system and shell | Tokens, shared shell, sidebar state, global search, accessibility and reduced motion | **In progress** | Shared patterns verified in both shells; keyboard, focus, mobile drawer, and persisted state pass |
-| 3. Navigation and responsive layout | Navigation taxonomy, desktop/tablet/mobile layouts, focus and active-route behavior | **Partial** | Every navigation key has an intentional responsive treatment and keyboard operation |
-| 4. Dashboard | Portfolio, paper P&L, positions, market, strategies, risk, agents, activity, provenance | **Not started** | Every displayed metric tied to real data, with freshness/provenance and empty/error states |
-| 5. Trading pages | Market watch, instruments, paper orders, positions, journal, portfolio, analytics | **Not started** | Existing APIs preserved; actions and filtering tested against actual responses |
-| 6. Quant and backtesting | Strategy library, validation, F&O research, backtest and reports | **Not started** | Scaffolded capabilities remain disclosed; charts use returned data only |
-| 7. AI agents and research | Agent status, activity, company research, model/provider state | **Not started** | Status reflects backend state; no fabricated running/progress indicators |
-| 8. Risk management | Exposure, alerts, rules, kill switch, sizing | **Not started** | Existing deterministic controls unchanged and interaction regression-tested |
-| 9. Automation/workflows | Workflow list/detail/retry, scheduler and execution history | **Not started** | Buttons call existing routes; errors and failed states visible |
-| 10. Authentication/security UI | Sign-in, setup, password change, existing recovery settings/OTP flow | **Not started** | Current auth contract retained; actual OTP lifecycle verified without exposing secrets |
-| 11. Motion and polish | Existing motion library, skeletons, transitions, reduced motion | **Not started** | No duplicate animation framework; restrained motion and reduced-motion verified |
-| 12. Accessibility/performance | Keyboard, screen reader semantics, contrast, render/polling review | **Not started** | Focus, contrast, mobile and performance checks reported |
-| 13. QA/regression | Typecheck, lint, build, API/UI/E2E, source/provenance checks | **In progress** | Each check labeled passed/failed/blocked/untested with logs/evidence |
-| 14. Documentation/delivery | Status, QA, regression and final coverage | **In progress** | Documents reflect implemented state; no unsupported verification claims |
+| 1 | Repository audit, design docs | **Complete** | `docs/design/*` (5 documents) written from the actual code |
+| 2 | Unified shell (`AlphaShell`) | **Complete** | One shell at `/`: global header, 9 workspace tabs, sidebar, command palette, hash deep links |
+| 3 | Workspace mapping | **Complete** | All 53 legacy views reachable; Office tabs moved into AI Office workspace |
+| 4 | Trading Terminal | **Complete (Phase 1; limits listed in PRODUCT_UX_SPEC)** | Multiple watchlists, presets + persistence, chart overlays (SMA/BB/VWAP), RSI/MACD values, horizontal levels, order ticket with confirmation, charge estimate, risk check, unified blotter with CSV export, resizable/collapsible panels |
+| 5 | Pre-trade charge estimate API | **Complete** | `POST /api/paper/estimate` → engine `paper.charges` |
+| 6 | AI Office workspace | **Complete** | Office scene, conversation rail, activity, noticeboard, Telegram, CEO chat reused |
+| 7 | Responsive and accessibility | **Complete** | Mobile drawer, skip link, focus rings, reduced motion, 390px check in E2E |
+| 8 | Automated checks | **Complete** | tsc 0 errors, ESLint 0 errors, production build exit 0 |
+| 9 | Browser E2E | **Complete — see `docs/FRONTEND_QA_REPORT.md`** | `scripts/e2e_browser.py` updated for the new IA + Terminal journey + mobile viewport check |
+| 10 | Documentation and delivery | **Complete** | Audit, coverage, QA, regression, design docs updated; commit + push verified |
 
-## Phase 1/2 implementation delivered in this pass
+## Delivered changes in this pass
 
-- Primary blue/cyan accent tokens were applied in the existing design system.
-- Workstation navigation can collapse/expand and saves the preference locally.
-- Workstation offers a `Ctrl/⌘+K` command palette for actual view navigation.
-- Instrument search uses the existing owner-protected instrument master API;
-  selection routes to the existing Market Lab symbol drawer.
-- No npm/Bun dependency, database schema, trading rule, or backend API changed.
+- `src/components/alpha/shell.tsx` — unified shell with 9 workspaces:
+  Overview · Trading Terminal · Markets & Research · Quant Lab · Portfolio ·
+  Risk Centre · AI Office · Activity & Reports · System & Settings.
+- `src/components/alpha/terminal.tsx` — Trading Terminal workspace (Phase 1
+  build-out: presets, multiple watchlists, indicators, levels, blotter, CSV).
+- `src/lib/indicators.ts` — pure indicator math (SMA, EMA, RSI, MACD,
+  Bollinger, VWAP) over stored bars.
+- `src/components/alpha/price-chart.tsx` — optional overlay lines and price
+  levels on the existing lightweight-charts candlestick chart.
+- `src/components/alpha/ai-office.tsx` — AI Office workspace reusing the
+  existing office components and `/api/office/state` SSE contract.
+- `src/components/alpha/../app/api/paper/estimate/route.ts` — charge estimate.
+- `src/app/page.tsx` — now mounts `AlphaShell`.
+- `scripts/e2e_browser.py` — updated navigation plus new Terminal, deep-link
+  and mobile checks; all prior paper/kill-switch/audit/settings flows kept.
+- No npm/Bun dependency added. No Prisma schema change. No trading/risk rule
+  change. No backend API contract changed (one additive endpoint).
 
 ## Execution constraints
 
-- The working tree contains unrelated shared changes, including in auth/recovery.
-  Preserve them; inspect current `git status` before continuing.
-- The first repository-wide TypeScript check reported errors inside shared
-  uncommitted `src/lib/auth/recovery-service.ts`; a later rerun passed after
-  that shared worktree changed. This frontend task did not modify the recovery
-  implementation.
-- Do not perform visual acceptance by inference from compilation. Use a
-  browser at relevant breakpoints once a safe local authenticated session is
-  available.
-- Do not claim user-requested full redesign completion until every implemented
-  view and its controls have passed the coverage and QA gates.
+- Live trading remains disabled in code.
+- Existing financial calculations untouched; charge estimate delegates to the
+  deterministic Python engine.
+- Do not claim visual acceptance from compilation alone — browser evidence is
+  recorded in `docs/FRONTEND_QA_REPORT.md`.

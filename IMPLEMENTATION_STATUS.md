@@ -109,3 +109,23 @@ Conditions: genuine verified data, independent Nautilus comparison, real paper-t
 Remaining (not implemented): scheduled backup integration into scheduler, Telegram health alert wiring, structured logging with correlation IDs, automated dependency scanning, advanced cost forecasting, browser E2E against Operations Center.
 
 See `docs/phase-8/PHASE_8_REMAINING_WORK.md` for the full list.
+
+## Alpha OS Unified Product Shell + Trading Terminal (2026-12-25, Phase 1 build-out 2026-12-26)
+
+**Status: IMPLEMENTED / TESTED / BROWSER-VERIFIED (see docs/FRONTEND_QA_REPORT.md).**
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Unified shell (9 workspaces: Overview, Trading Terminal, Markets & Research, Quant Lab, Portfolio, Risk Centre, AI Office, Activity & Reports, System & Settings; global header, sidebar, command palette, hash deep links) | IMPLEMENTED / VERIFIED | `src/components/alpha/shell.tsx`; `src/app/page.tsx` |
+| Trading Terminal workspace (multiple watchlists, 1D/5M chart, SMA/BB/VWAP overlays, RSI/MACD values, horizontal levels, presets + persistence, order ticket with confirmation step, risk check, unified blotter, CSV export, resizable/collapsible panels, keyboard shortcuts) | IMPLEMENTED / VERIFIED (limits listed in docs/design/ALPHA_OS_PRODUCT_UX_SPEC.md) | `src/components/alpha/terminal.tsx`, `src/lib/indicators.ts`, `src/components/alpha/price-chart.tsx` |
+| Trendlines, multi-chart split, replay, option-chain orders | NOT DONE (Phase 1 limits) | No drawing layer beyond horizontal levels; paper API has no options entry |
+| Pre-trade charge estimate API | IMPLEMENTED / TESTED | `src/app/api/paper/estimate/route.ts` → engine `paper.charges` |
+| AI Office workspace (office scene, activity, noticeboard, telegram, CEO chat) | IMPLEMENTED / VERIFIED | `src/components/alpha/ai-office.tsx` |
+| All 53 legacy views reachable in new IA | IMPLEMENTED / VERIFIED | `docs/design/ALPHA_OS_INFORMATION_ARCHITECTURE.md` |
+| Design documentation (5 documents) | IMPLEMENTED | `docs/design/` |
+| Browser E2E update (terminal journey, deep link, mobile 390px) | IMPLEMENTED / VERIFIED | `scripts/e2e_browser.py` |
+| TypeScript / ESLint / production build | PASS | 0 errors, 6 pre-existing warnings, build exit 0 |
+
+No dependency, Prisma schema, financial calculation, risk rule or API
+contract changed (one additive endpoint: `/api/paper/estimate`). Live trading
+remains disabled in code.

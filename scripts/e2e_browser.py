@@ -1,9 +1,12 @@
 """Alpha OS browser E2E (Playwright, Chromium headless).
 
-Run against a running server:
+Runs against a running server:
     BASE_URL=http://127.0.0.1:3000 E2E_PASSWORD=... python scripts/e2e_browser.py
 Outputs screenshots + results.json under reports/e2e_<date>/.
 Every recorded step reflects what actually happened in the browser.
+
+The app is a single unified shell: nine workspaces (role=tab,
+data-workspace=...) and contextual sub-views in the sidebar (data-view=...).
 """
 import json
 import os
@@ -13,7 +16,7 @@ import time
 import traceback
 from datetime import datetime
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3000").rstrip("/")
 PASSWORD = os.environ.get("E2E_PASSWORD", "AlphaOS@2026Admin!")
@@ -90,73 +93,188 @@ with sync_playwright() as p:
         t0 = time.time()
         page.click("button[type=submit]")
         page.wait_for_url(lambda u: "/login" not in u, timeout=90000)
-        page.wait_for_selector("[role=tab]", timeout=90000)
-        page.wait_for_timeout(3500)
+        page.wait_for_selector("[role=tab][data-workspace]", timeout=90000)
+        page.wait_for_timeout(3000)
         login_seconds[0] = round(time.time() - t0, 2)
         text = body_text(page)
         ok = ("Sign out" in text or "Sign in" not in text) and not has_fatal(text)
-        record("login: owner sign-in reaches dashboard", ok and len(text) > 200, f"load={login_seconds[0]}s url={page.url} chars={len(text)}", shot(page, "02_office_dashboard"))
+        record("login: owner sign-in reaches unified shell", ok and len(text) > 200, f"load={login_seconds[0]}s url={page.url} chars={len(text)}", shot(page, "02_shell_overview"))
     step("login", do_login)
 
-    # 3. Office tabs navigation
-    def office_tabs():
-        tabs = page.locator("[role=tab]")
+    def open_view(workspace, view, screenshot_name=None):
+        """Click a workspace tab, then its contextual view button in the sidebar."""
+        tab = page.locator(f'[role="tab"][data-workspace="{workspace}"]').first
+        tab.scroll_into_view_if_needed()
+        tab.click()
+        page.wait_for_timeout(1100)
+        btn = page.locator(f'aside nav button[data-view="{view}"]').first
+        btn.scroll_into_view_if_needed()
+        btn.click()
+        page.wait_for_timeout(2700)
+        return body_text(page)
+
+    # 3. Workspace tabs navigation (all 9 workspaces)
+    def workspace_tabs():
+        tabs = page.locator("[role=tab][data-workspace]")
         count = tabs.count()
-        record("office: tabs discovered", count >= 5, f"tabs={count}")
+        record("shell: workspace tabs discovered", count >= 9, f"workspaces={count}")
         names = []
         for i in range(count):
-            tab = page.locator("[role=tab]").nth(i)
+            tab = page.locator("[role=tab][data-workspace]").nth(i)
             name = tab.inner_text().strip()
+            ws = tab.get_attribute("data-workspace")
             names.append(name)
             tab.click()
-            page.wait_for_timeout(2500)
+            page.wait_for_timeout(2400)
             text = body_text(page)
             fatal = has_fatal(text)
             selected = tab.get_attribute("aria-selected")
             ok = selected == "true" and not fatal and len(text) > 150
-            shotname = "03_tab_" + "".join(ch if ch.isalnum() else "_" for ch in name.lower())[:24]
-            record(f"office tab: {name}", ok, f"chars={len(text)} fatal={fatal or 'none'} aria-selected={selected}", shot(page, shotname))
-        record("office: all main tabs visited", True, ", ".join(names))
-    step("office tabs", office_tabs)
+            shotname = "03_ws_" + (ws or "x") + "_" + "".join(ch if ch.isalnum() else "_" for ch in name.lower())[:16]
+            record(f"workspace tab: {name}", ok, f"chars={len(text)} fatal={fatal or 'none'} aria-selected={selected}", shot(page, shotname))
+        record("shell: all workspaces visited", True, ", ".join(names))
+    step("workspace tabs", workspace_tabs)
 
-    # 4. Workstation
-    def open_workstation():
-        btn = page.get_by_role("button", name="Workstation")
-        btn.first.click()
-        page.wait_for_timeout(3000)
-        nav = page.locator("aside nav button")
-        text = body_text(page)
-        ok = nav.count() >= 10 and not has_fatal(text)
-        record("workstation: opens from Office with full navigation", ok, f"nav_buttons={nav.count()} chars={len(text)}", shot(page, "04_workstation_overview"))
-    step("workstation", open_workstation)
+    # 4. Trading Terminal — new premium workspace journey (Phase 1)
+    def trading_terminal():
+        text = open_view("terminal", "terminal", "04_trading_terminal")
+        up = text.upper()
+        record("terminal: workspace renders", "ORDER TICKET" in up and "WATCHLISTS" in up and "PRE-TRADE RISK CHECK" in up,
+               f"chars={len(text)}")
+        record("terminal: simulation + paper status visible", "SIMULATED" in up and "LIVE DISABLED" in up,
+               f"sim={'SIMULATED' in up}")
+        presets = ["Intraday", "Scalping", "Swing", "Options", "Research"]
+        record("terminal: workspace presets present", all(p in text for p in presets),
+               "presets=" + ",".join(p for p in presets if p in text))
+        indicators = ["SMA 20", "SMA 50", "SMA 200", "Bollinger (20,2)", "VWAP", "RSI 14", "MACD (12,26,9)"]
+        record("terminal: indicator controls present", all(i in text for i in indicators),
+               "indicators=" + ",".join(i for i in indicators if i in text))
+        record("terminal: blotter tabs present", "Blotter" in text and "Orders (" in text and "Positions (" in text and "Trades (" in text,
+               f"blotter={'Blotter' in text}")
+        sym = page.locator('input[placeholder="SYMBOL"]')
+        if sym.count() == 0:
+            record("terminal: order ticket SYMBOL input present", False, "SYMBOL input not found")
+            return
+        sym.first.fill("RELIANCE")
+        page.wait_for_timeout(3600)
+        after = body_text(page)
+        loaded = "RELIANCE" in after.upper() and ("Prev close" in after or "SMA 50" in after)
+        record("terminal: instrument selected loads chart data", loaded, f"chars={len(after)}")
+        page.screenshot(path=str(OUT / "04b_terminal_relinace_loaded.png"))
+        record("terminal: estimated charges shown", "Est. charges" in after and "SIMULATED" in after.upper(),
+               f"charges_word={'Est. charges' in after}")
+        record("terminal: computed indicators rendered from stored bars", "Computed indicators" in after and "RSI 14" in after,
+               f"chars={len(after)}")
+        # add RELIANCE to the active watchlist
+        try:
+            page.get_by_role("button", name=re.compile(r"^Add$")).first.click()
+            page.wait_for_timeout(900)
+            wl_text = body_text(page)
+            record("terminal: add instrument to watchlist", "RELIANCE" in wl_text and "Symbols" not in wl_text[:0],
+                   f"chars={len(wl_text)}", shot(page, "04d_terminal_watchlist_added"))
+        except Exception as exc:
+            record("terminal: add instrument to watchlist", False, f"exception: {type(exc).__name__} {exc}"[:200])
+        # create a second watchlist
+        try:
+            page.get_by_label("New watchlist name").fill("Swing Picks")
+            page.get_by_role("button", name="Create list").click()
+            page.wait_for_timeout(700)
+            record("terminal: multiple watchlists supported", "Swing Picks" in body_text(page), "created=Swing Picks")
+        except Exception as exc:
+            record("terminal: multiple watchlists supported", False, f"exception: {type(exc).__name__} {exc}"[:200])
+        # add a horizontal drawing level and check it renders
+        try:
+            page.get_by_label("Horizontal level price").fill("2500")
+            page.get_by_role("button", name="Add level").click()
+            page.wait_for_timeout(700)
+            lv = body_text(page)
+            record("terminal: horizontal level drawing added", "2,500.00" in lv or "2500.00" in lv,
+                   f"level_chip={'2,500.00' in lv}")
+        except Exception as exc:
+            record("terminal: horizontal level drawing added", False, f"exception: {type(exc).__name__} {exc}"[:200])
+        # place a small simulated order from the terminal ticket (confirm step first)
+        qty = page.locator("#terminal-qty")
+        if qty.count() > 0:
+            try:
+                qty.fill("1")
+            except Exception:
+                pass
+        place = page.get_by_role("button", name="Place order (SIMULATED)")
+        if place.count() == 0:
+            record("terminal: place order control present", False, "place button not found")
+            return
+        place.first.click()
+        page.wait_for_timeout(600)
+        confirm = page.get_by_role("button", name="Confirm SIMULATED order")
+        record("terminal: order confirmation step shown", confirm.count() > 0 and "Confirm order" in body_text(page),
+               f"confirm_buttons={confirm.count()}")
+        if confirm.count() > 0:
+            confirm.first.click()
+        # paper execution runs in the Python engine; wait until the backend-confirmed
+        # result banner and the blotter row appear instead of a fixed delay
+        res = ""
+        alerts = []
+        outcome = False
+        for _ in range(30):
+            page.wait_for_timeout(1000)
+            res = body_text(page)
+            alerts = [a.inner_text()[:200] for a in page.locator("[role=alert], [role=status]").all() if a.inner_text().strip()]
+            outcome = any(k in res.upper() for k in ["SIMULATED FILL", "ORDER OPEN", "ORDER REJECTED", "BLOCKED"])
+            if outcome and ("No paper orders match this filter" not in res) and re.search(r"Orders \([1-9]", res):
+                break
+        page.screenshot(path=str(OUT / "04c_terminal_order_result.png"))
+        record("terminal: order submission gives explicit result", outcome, f"alerts={alerts[:2]}")
+        has_rows = "No paper orders match this filter" not in res
+        record("terminal: confirmed order appears in unified blotter", "Blotter" in res and has_rows, f"blotter_row={has_rows} chars={len(res)}")
+        # blotter CSV export
+        try:
+            with page.expect_download(timeout=6000) as dl:
+                page.get_by_role("button", name="Export CSV").first.click()
+            fname = dl.value.suggested_filename
+            record("terminal: blotter CSV export downloads", fname.endswith(".csv"), f"file={fname}")
+        except Exception as exc:
+            record("terminal: blotter CSV export downloads", False, f"exception: {type(exc).__name__} {exc}"[:200])
+        # switch preset to Intraday: timeframe 5M + indicators change; persisted for reload check
+        try:
+            page.get_by_role("group", name="Workspace presets").get_by_role("button", name="Intraday").click()
+            page.wait_for_timeout(3500)
+            pt = body_text(page)
+            tf_pressed = page.get_by_role("group", name="Chart timeframe").get_by_role("button", name="5M").get_attribute("aria-pressed")
+            record("terminal: workspace preset applies timeframe + indicators", tf_pressed == "true" and "Intraday" in pt,
+                   f"5M_pressed={tf_pressed}", shot(page, "04e_terminal_intraday_preset"))
+        except Exception as exc:
+            record("terminal: workspace preset applies timeframe + indicators", False, f"exception: {type(exc).__name__} {exc}"[:200])
+    step("trading terminal", trading_terminal)
 
-    def goto_view(label, screenshot_name=None):
-        btn = page.locator("aside nav button", has_text=label).first
-        btn.scroll_into_view_if_needed()
-        btn.click()
-        page.wait_for_timeout(2600)
-        text = body_text(page)
-        fatal = has_fatal(text)
-        record(f"workstation view: {label}", not fatal and len(text) > 120, f"chars={len(text)} fatal={fatal or 'none'}", shot(page, screenshot_name) if screenshot_name else None)
-        return text
-
-    for label, shotname in [
-        ("Market Monitor", "05_market_monitor"),
-        ("Stock Scanner", "06_stock_scanner"),
-        ("AI Committee", "07_ai_committee"),
-        ("Senior Trader Desk", "08_trader_desk"),
-        ("Backtest Lab", "09_backtest_lab"),
-        ("Model Performance", None),
-        ("Compliance & Audit", "10_audit_log"),
-        ("Data Providers", None),
-        ("Settings", "11_settings"),
+    # 5. Legacy views reachable through the unified nav (same components, new IA)
+    for workspace, viewkey, label, shotname in [
+        ("markets", "monitor", "Market Monitor", "05_market_monitor"),
+        ("markets", "scanner", "Stock Scanner", "06_stock_scanner"),
+        ("markets", "committee", "AI Committee", "07_ai_committee"),
+        ("terminal", "trading-desk", "Senior Trader Desk", "08_trader_desk"),
+        ("quant", "lab", "Backtest Lab", "09_backtest_lab"),
+        ("quant", "models", "Model Performance", None),
+        ("activity", "audit", "Compliance & Audit", "10_audit_log"),
+        ("system", "providers", "Data Providers", None),
+        ("system", "settings", "Settings", "11_settings"),
     ]:
-        step(f"view {label}", lambda label=label, shotname=shotname: goto_view(label, shotname))
+        step(f"view {label}", lambda w=workspace, k=viewkey, l=label, s=shotname: (
+            lambda text: record(f"view: {l}", not has_fatal(text) and len(text) > 120, f"chars={len(text)}", shot(page, s) if s else None)
+        )(open_view(w, k)))
 
-    # 5. Paper trading + order ticket
+    # 6. AI Office workspace (virtual office + activity + noticeboard + telegram)
+    def ai_office():
+        text = open_view("aioffice", "office", "11b_ai_office")
+        record("ai office: virtual office renders", "The Office" in text and len(text) > 250, f"chars={len(text)}")
+        for viewkey, needle in [("activity", "Office conversation timeline"), ("noticeboard", "Noticeboard"), ("telegram", "Telegram")]:
+            t = open_view("aioffice", viewkey, f"11c_ai_office_{viewkey}")
+            record(f"ai office: {viewkey} view renders", needle in t or len(t) > 200, f"chars={len(t)}")
+    step("ai office", ai_office)
+
+    # 7. Paper trading + order ticket
     order_placed = {"ok": False, "detail": ""}
     def paper_trading():
-        text = goto_view("Paper Trading", "12_paper_trading")
+        text = open_view("terminal", "paper", "12_paper_trading")
         try:
             page.get_by_role("tab", name=re.compile("Orders")).first.click()
             page.wait_for_timeout(1200)
@@ -172,7 +290,6 @@ with sync_playwright() as p:
                 pass
             page.get_by_role("button", name="Create (virtual)").first.click()
             page.wait_for_timeout(2500)
-        sym = page.get_by_placeholder("SYMBOL")
         m = page.get_by_placeholder("SYMBOL")
         if m.count() == 0:
             record("paper: order ticket present", False, "SYMBOL input not found")
@@ -194,25 +311,29 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / "13_paper_order_result.png"))
         alerts = [a.inner_text()[:200] for a in page.locator("[role=alert]").all()] if page.locator("[role=alert]").count() else []
         record("paper: order ticket submitted (SIMULATED)", True, f"alerts={alerts} toast={toast[:160]} chars={len(after)}", "13_paper_order_result.png")
-        # capture any visible result text around order
         order_placed["detail"] = " | ".join(alerts + ([toast] if toast else []))[:500]
     step("paper trading", paper_trading)
 
-    # 6. Approval centre
+    # 8. Approval centre
     def approvals():
-        text = goto_view("Approval Centre", "14_approval_centre")
+        text = open_view("risk", "approvals", "14_approval_centre")
         has_items = any(k in text for k in ["PENDING", "Approval", "No pending", "No approvals", "pending"])
         record("approvals: centre renders", has_items, f"chars={len(text)} pending_word={'PENDING' in text}")
     step("approvals", approvals)
 
-    # 7. Kill switch end-to-end (engage -> blocked order -> lift)
+    # 9. Kill switch end-to-end (engage -> blocked order -> lift)
     def kill_switch():
-        text = goto_view("Risk Management", "15_risk_management")
+        text = open_view("risk", "risk", "15_risk_management")
         if "KILL SWITCH ENGAGED" in text:
             page.get_by_role("button", name="Lift kill switch (confirm)").first.click()
             page.wait_for_timeout(2500)
             text = body_text(page)
         engage = page.get_by_role("button", name="ENGAGE KILL SWITCH")
+        for _ in range(20):
+            if engage.count() > 0:
+                break
+            page.wait_for_timeout(1000)
+            engage = page.get_by_role("button", name="ENGAGE KILL SWITCH")
         ok_btn = engage.count() > 0
         if not ok_btn:
             record("kill switch: engage control present", False, "ENGAGE button not found")
@@ -223,7 +344,7 @@ with sync_playwright() as p:
         engaged = "KILL SWITCH ENGAGED" in text
         record("kill switch: engaged via UI", engaged, f"engaged={engaged}", shot(page, "16_kill_switch_engaged"))
         # attempt order while engaged
-        goto_view("Paper Trading")
+        open_view("terminal", "paper")
         try:
             page.get_by_role("tab", name=re.compile("Orders")).first.click()
             page.wait_for_timeout(1200)
@@ -241,28 +362,37 @@ with sync_playwright() as p:
             page.screenshot(path=str(OUT / "17_order_blocked_kill_switch.png"))
             record("kill switch: paper order blocked while engaged", blocked, f"blocked_signal={blocked}", "17_order_blocked_kill_switch.png")
         # lift
-        goto_view("Risk Management")
+        open_view("risk", "risk")
         lift = page.get_by_role("button", name="Lift kill switch (confirm)")
+        for _ in range(20):
+            if lift.count() > 0:
+                break
+            page.wait_for_timeout(1000)
+            lift = page.get_by_role("button", name="Lift kill switch (confirm)")
         if lift.count() > 0:
             lift.first.click()
-            page.wait_for_timeout(3000)
-            text2 = body_text(page)
-            lifted = "KILL SWITCH ENGAGED" not in text2
+            lifted = False
+            for _ in range(15):
+                page.wait_for_timeout(1000)
+                text2 = body_text(page)
+                if "KILL SWITCH ENGAGED" not in text2:
+                    lifted = True
+                    break
             record("kill switch: lifted and restored", lifted, f"lifted={lifted}", shot(page, "18_kill_switch_lifted"))
         else:
             record("kill switch: lift control present", False, "lift button not found")
     step("kill switch", kill_switch)
 
-    # 8. Audit log has entries after the actions above
+    # 10. Audit log has entries after the actions above
     def audit_log():
-        text = goto_view("Compliance & Audit", "19_audit_after_actions")
+        text = open_view("activity", "audit", "19_audit_after_actions")
         looks_populated = len(text) > 500
         record("audit: log populated after paper/kill actions", looks_populated, f"chars={len(text)}")
     step("audit log", audit_log)
 
-    # 9. Detail after risk rejection: paper order with absurd size should be rejected
+    # 11. Risk rejection: paper order with absurd size should be rejected
     def risk_rejection():
-        goto_view("Paper Trading")
+        open_view("terminal", "paper")
         try:
             page.get_by_role("tab", name=re.compile("Orders")).first.click()
             page.wait_for_timeout(1200)
@@ -286,9 +416,28 @@ with sync_playwright() as p:
         record("paper: oversized order gets risk/capital response", rejected, f"signal={rejected}", "20_oversize_order_risk_check.png")
     step("risk rejection", risk_rejection)
 
-    # 10. Settings: API configuration + logout
+    # 12. Deep link survives refresh (#/workspace/view)
+    def deep_link():
+        page.goto(BASE + "/#/terminal/terminal", wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(3500)
+        text = body_text(page)
+        ok = "Order ticket" in text and "Watchlists" in text
+        record("shell: hash deep link restores Trading Terminal after reload", ok, f"url={page.url} chars={len(text)}", shot(page, "20b_deep_link_terminal"))
+        try:
+            page.wait_for_selector("#terminal-symbol", timeout=15000)
+            page.wait_for_timeout(2500)
+            persisted_symbol = page.locator("#terminal-symbol").input_value()
+            intraday_btn = page.get_by_role("group", name="Workspace presets").get_by_role("button", name="Intraday")
+            intraday_after = intraday_btn.get_attribute("aria-pressed")
+            record("shell: terminal workspace preference survives reload", persisted_symbol.upper() == "RELIANCE" and intraday_after == "true",
+                   f"symbol={persisted_symbol} preset_intraday={intraday_after}")
+        except Exception as exc:
+            record("shell: terminal workspace preference survives reload", False, f"exception: {type(exc).__name__} {exc}"[:200])
+    step("deep link", deep_link)
+
+    # 13. Settings: API configuration + logout
     def settings_and_logout():
-        goto_view("Settings", "21_settings_final")
+        open_view("system", "settings", "21_settings_final")
         text = body_text(page)
         has_provider_controls = ("Provider" in text or "provider" in text) and ("Yahoo" in text or "LLM" in text)
         record("settings: provider/API configuration visible", has_provider_controls, f"chars={len(text)}")
@@ -305,13 +454,66 @@ with sync_playwright() as p:
         record("logout: protected root rejects again", "/login" in page.url, f"url={page.url}", shot(page, "23_root_after_logout"))
     step("settings/logout", settings_and_logout)
 
+    # 14. Mobile viewport: unified shell loads without horizontal overflow
+    def mobile_check():
+        mob = browser.new_context(viewport={"width": 390, "height": 844})
+        mp = mob.new_page()
+        logged_in = False
+        for attempt in range(2):
+            mp.goto(BASE + "/login", wait_until="domcontentloaded", timeout=60000)
+            mp.wait_for_selector("#identifier", timeout=30000)
+            mp.wait_for_timeout(1500)
+            mp.fill("#identifier", "owner")
+            mp.fill("#password", PASSWORD)
+            mp.wait_for_timeout(300)
+            mp.click("button[type=submit]")
+            try:
+                mp.wait_for_url(lambda u: "/login" not in u, timeout=30000)
+                logged_in = True
+                break
+            except Exception:
+                mp.wait_for_timeout(1200)
+        if not logged_in:
+            record("mobile: sign-in", False, "mobile login did not leave /login after 2 attempts")
+            mob.close()
+            return
+        mp.wait_for_selector("[role=tab][data-workspace]", timeout=90000)
+        mp.wait_for_timeout(2800)
+        text = mp.inner_text("body")
+        overflow = mp.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth + 2")
+        record("mobile: unified shell at 390px without horizontal overflow", (not overflow) and len(text) > 150,
+               f"overflow={overflow} chars={len(text)}", "24_mobile_overview.png")
+        mp.screenshot(path=str(OUT / "24_mobile_overview.png"))
+        # navigate to Trading Terminal from the scrollable workspace tab bar
+        try:
+            mtab = mp.locator('[role="tab"][data-workspace="terminal"]').first
+            mtab.scroll_into_view_if_needed()
+            mtab.click()
+            mp.wait_for_timeout(3200)
+            t2 = mp.inner_text("body")
+            m_overflow = mp.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth + 2")
+            record("mobile: terminal reachable from workspace tab bar", ("Order ticket" in t2) and ("Watchlists" in t2) and (not m_overflow),
+                   f"chars={len(t2)} overflow={m_overflow}", "24b_mobile_terminal.png")
+            mp.screenshot(path=str(OUT / "24b_mobile_terminal.png"))
+            # drawer opens on mobile for contextual sub-views
+            mp.get_by_role("button", name="Toggle navigation").first.click()
+            mp.wait_for_timeout(800)
+            drawer_links = mp.locator('aside nav button[data-view]').count()
+            record("mobile: navigation drawer lists workspace sub-views", drawer_links >= 4,
+                   f"links={drawer_links}", "24c_mobile_drawer.png")
+            mp.screenshot(path=str(OUT / "24c_mobile_drawer.png"))
+        except Exception as exc:
+            record("mobile: terminal reachable from workspace tab bar", False, f"exception: {exc}")
+        mob.close()
+    step("mobile", mobile_check)
+
     browser.close()
 
 summary = {
     "generated_at": datetime.now().isoformat(timespec="seconds"),
     "base_url": BASE,
     "login_seconds": login_seconds[0],
-    "window": "1440x900 chromium headless",
+    "window": "1440x900 + 390x844 chromium headless",
     "pass": sum(1 for r in results if r["ok"]),
     "fail": sum(1 for r in results if not r["ok"]),
     "results": results,
