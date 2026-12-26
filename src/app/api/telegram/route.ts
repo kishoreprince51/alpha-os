@@ -74,7 +74,9 @@ export async function POST(req: Request) {
     }
 
     if (action === "disconnect") {
-      await db.telegramConfig.update({ where: { id: "singleton" }, data: { enabled: false } });
+      // Revoke the stored credential on disconnect; reconnect requires a fresh token.
+      await db.telegramConfig.update({ where: { id: "singleton" }, data: { enabled: false, pollEnabled: false, botToken: null, botUsername: null } });
+      await audit("USER", "TELEGRAM_DISCONNECT", "TelegramConfig", "singleton", "Disconnected Telegram bot and cleared stored token", {});
       return ok({ status: await telegramStatus() });
     }
 

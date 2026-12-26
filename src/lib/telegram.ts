@@ -9,6 +9,8 @@
  */
 import { db } from "@/lib/db";
 import { emit } from "@/lib/office/bus";
+import { SecretBoxError } from "@/lib/crypto/field-cipher";
+import { readTelegramToken, sealTelegramToken, telegramTokenHint, telegramTokenProtection } from "@/lib/telegram-token";
 
 const API = (process.env.TELEGRAM_API_BASE || "https://api.telegram.org").replace(/\/+$/, ""); // env override enables isolated E2E tests
 
@@ -18,6 +20,7 @@ export type TelegramStatus = {
   botUsername: string | null;
   chatId: string | null;
   tokenHint: string | null; // e.g. "…7f2a"
+  tokenProtection: "NONE" | "ENCRYPTED" | "LEGACY_PLAINTEXT" | "KEY_UNAVAILABLE";
   quietStartH: number;
   quietEndH: number;
   minGapMin: number;
@@ -38,7 +41,8 @@ export async function telegramStatus(): Promise<TelegramStatus> {
     enabled: c.enabled && !!c.botToken && !!c.chatId,
     botUsername: c.botUsername,
     chatId: c.chatId,
-    tokenHint: c.botToken ? `…${c.botToken.slice(-4)}` : null,
+    tokenHint: telegramTokenHint(c.botToken),
+    tokenProtection: telegramTokenProtection(c.botToken),
     quietStartH: c.quietStartH,
     quietEndH: c.quietEndH,
     minGapMin: c.minGapMin,
@@ -61,6 +65,8 @@ async function tg(method: string, token: string, body: object): Promise<any> {
 
 /** Validate a token+chat pair by calling getMe + sendMessage dry-run style. */
 export async function telegramConnect(botToken: string, chatId: string) {
+  // Fail closed before any network call when the encryption key is missing.
+  const sealedToken = sealTelegramToken(botToken);
   const me = await tg("getMe", botToken, {});
   // verify the chat id actually accepts this bot with a real (quiet) probe
   await tg("sendMessage", botToken, {
@@ -70,7 +76,7 @@ export async function telegramConnect(botToken: string, chatId: string) {
   const username: string = me.result?.username ?? "";
   await db.telegramConfig.update({
     where: { id: "singleton" },
-    data: { botToken, chatId, botUsername: username, enabled: true },
+    data: { botToken: sealedToken, chatId, botUsername: username, enabled: true },
   });
   return { username };
 }
@@ -122,6 +128,18 @@ export async function sendTelegram(kind: string, text: string): Promise<{
     await log("NOT_CONFIGURED");
     return { status: "NOT_CONFIGURED" };
   }
+  let token: string | null;
+  try {
+    token = readTelegramToken(c.botToken).token;
+  } catch (e) {
+    const code = e instanceof SecretBoxError ? e.code : "TELEGRAM_TOKEN_UNAVAILABLE";
+    await log("FAILED", code);
+    return { status: "FAILED", error: code };
+  }
+  if (!token) {
+    await log("NOT_CONFIGURED");
+    return { status: "NOT_CONFIGURED" };
+  }
   if (inQuietHours(c.quietStartH, c.quietEndH)) {
     await log("SKIPPED_QUIET");
     return { status: "SKIPPED_QUIET" };
@@ -135,7 +153,7 @@ export async function sendTelegram(kind: string, text: string): Promise<{
     return { status: "THROTTLED" };
   }
   try {
-    await tg("sendMessage", c.botToken, { chat_id: c.chatId, text });
+    await tg("sendMessage", token, { chat_id: c.chatId, text });
     await log("SENT");
     return { status: "SENT" };
   } catch (e: any) {
@@ -168,6 +186,13 @@ export async function sendTelegramJson(kind: string, text: string, extra: object
     return { status, error, messageId };
   };
   if (!c.botToken || !c.chatId || !c.enabled) return log("NOT_CONFIGURED");
+  let token: string | null;
+  try {
+    token = readTelegramToken(c.botToken).token;
+  } catch (e) {
+    return log("FAILED", e instanceof SecretBoxError ? e.code : "TELEGRAM_TOKEN_UNAVAILABLE");
+  }
+  if (!token) return log("NOT_CONFIGURED");
   // approvals are important: quiet-hours and throttle do not block them
   const isApproval = kind === "APPROVAL";
   if (!isApproval && inQuietHours(c.quietStartH, c.quietEndH)) return log("SKIPPED_QUIET");
@@ -179,7 +204,7 @@ export async function sendTelegramJson(kind: string, text: string, extra: object
     if (last) return log("THROTTLED");
   }
   try {
-    const json = await tg("sendMessage", c.botToken, { chat_id: c.chatId, text, ...extra });
+    const json = await tg("sendMessage", token, { chat_id: c.chatId, text, ...extra });
     return await log("SENT", undefined, json?.result?.message_id);
   } catch (e: any) {
     return log("FAILED", String(e.message ?? e));
@@ -191,7 +216,14 @@ export async function sendTelegramJson(kind: string, text: string, extra: object
 export async function tgApi(method: string, body: object): Promise<any> {
   const c = await cfg();
   if (!c.botToken) throw new Error("TELEGRAM_NOT_CONFIGURED");
-  return tg(method, c.botToken, body);
+  let token: string | null;
+  try {
+    token = readTelegramToken(c.botToken).token;
+  } catch (e) {
+    throw new Error(e instanceof SecretBoxError ? e.code : "TELEGRAM_TOKEN_UNAVAILABLE");
+  }
+  if (!token) throw new Error("TELEGRAM_NOT_CONFIGURED");
+  return tg(method, token, body);
 }
 
 /** Configure the two-way channel: owner user id + poll switch. */

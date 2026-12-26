@@ -56,17 +56,28 @@ export async function listAccounts() {
 export async function createAccount(name: string, initialCapital: number, note?: string) {
   if (!name?.trim()) throw new Error("ACCOUNT_NAME_REQUIRED");
   if (!(initialCapital > 0) || !Number.isFinite(initialCapital)) throw new Error("INVALID_CAPITAL");
-  if (initialCapital > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED");
-  const acc = await db.paperAccount.create({
-    data: { name: name.trim().slice(0, 80), initialCapital: Math.round(initialCapital * 100) / 100, note: note?.slice(0, 300) },
+  if (initialCapital > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
+  const { withAccountLock, ensurePaperCapitalAccount } = await import("@/lib/capital");
+  // Same owner-wide lock as allocateCapital: cumulative capital across all
+  // paper accounts (including the new account) must not exceed ₹1,000. The
+  // check runs before any row is created, so a rejection leaves no partial state.
+  return withAccountLock("OWNER_CAPITAL", async () => {
+    const capRows = await db.capitalAccount.findMany({ select: { assignedCapital: true } });
+    const usedPaise = capRows.reduce((sum, c) => sum + Math.round(Number(c.assignedCapital) * 100), 0);
+    const newPaise = Math.round(initialCapital * 100);
+    if (usedPaise + newPaise > 100000) {
+      throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
+    }
+    const acc = await db.paperAccount.create({
+      data: { name: name.trim().slice(0, 80), initialCapital: Math.round(initialCapital * 100) / 100, note: note?.slice(0, 300) },
+    });
+    await audit("USER", "PAPER_ACCOUNT_CREATED", "PaperAccount", acc.id,
+      `Paper account "${acc.name}" created with virtual capital ₹${acc.initialCapital} (SIMULATED — no real money)`,
+      { initialCapital: acc.initialCapital });
+    // CAPITAL CONSTITUTION: every paper account gets its own capital ledger.
+    await ensurePaperCapitalAccount(acc);
+    return acc;
   });
-  await audit("USER", "PAPER_ACCOUNT_CREATED", "PaperAccount", acc.id,
-    `Paper account "${acc.name}" created with virtual capital ₹${acc.initialCapital} (SIMULATED — no real money)`,
-    { initialCapital: acc.initialCapital });
-  // CAPITAL CONSTITUTION: every paper account gets its own capital ledger.
-  const { ensurePaperCapitalAccount } = await import("@/lib/capital");
-  await ensurePaperCapitalAccount(acc);
-  return acc;
 }
 
 export async function activateAccount(id: string) {
@@ -83,7 +94,7 @@ export async function activateAccount(id: string) {
  * trading budget and the paper account capital can never diverge. */
 export async function setInitialCapital(id: string, amount: number) {
   if (!(amount > 0) || !Number.isFinite(amount)) throw new Error("INVALID_CAPITAL");
-  if (amount > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED");
+  if (amount > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
   const acc = await db.paperAccount.findUnique({ where: { id } });
   if (!acc) throw new Error("ACCOUNT_NOT_FOUND");
   const before = acc.initialCapital;

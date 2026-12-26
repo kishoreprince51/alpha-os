@@ -87,6 +87,28 @@ def test_no_fake_signal_output():
         assert forbidden not in r, forbidden
 
 
+def test_prefix_invariance_no_future_leakage():
+    bars = _bars(80)
+    from alpha import smc
+    full_r = smc.detect_smc(bars)
+    # Swings confirmed in a prefix must be a subset of the full run's swings.
+    for k in (30, 45, 60, 75):
+        pref_r = smc.detect_smc(bars[:k])
+        pref_ts = {s["ts"] for s in pref_r["swings"]}
+        full_ts = {s["ts"] for s in full_r["swings"]}
+        assert pref_ts.issubset(full_ts), (k, pref_ts - full_ts)
+        # No swing in the prefix result may have confirmed_index >= k
+        for s in pref_r["swings"]:
+            assert s.get("confirmed_index", 0) < k, (s["ts"], s.get("confirmed_index"))
+        # BOS events in prefix must subset of full by ts
+        pref_bos = {b["ts"] for b in pref_r["bos"]}
+        full_bos = {b["ts"] for b in full_r["bos"]}
+        assert pref_bos.issubset(full_bos), (k, pref_bos - full_bos)
+        # All BOS ts in prefix must be < k bars (index bound by prefix length)
+        for b in pref_r["bos"]:
+            assert b["index"] < k
+
+
 def test_lookahead_stability():
     """Adding future candles must not change previously published signals."""
     bars = _bars(120)

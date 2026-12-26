@@ -366,7 +366,7 @@ model PortfolioSnapshot {
 
 model RiskConfig {
   id                        String   @id @default("default")
-  capital                   Float    @default(1000) // ₹1,000 virtual (hard max per user)
+  capital                   Float    @default(1000) // ₹1,000 virtual (CAPITAL CONSTITUTION max)
   maxRiskPerTradePct        Float    @default(0.5)
   dailyLossLimitPct         Float    @default(1.5)
   weeklyDdLimitPct          Float    @default(6)
@@ -2157,6 +2157,17 @@ model KnowledgeDocument {
   metadataJson     String   @default("{}")
   sourceId         String?
   source           KnowledgeSource? @relation(fields: [sourceId], references: [id])
+  // Vector/RAG v2 metadata (additive, defaults keep legacy rows valid).
+  department       String   @default("GENERAL")
+  accessScope      String   @default("OFFICE") // OWNER | DEPARTMENT | OFFICE
+  ownerKey         String   @default("OWNER")
+  sourceFile       String?
+  mimeType         String?
+  pageCount        Int      @default(0)
+  indexStatus      String   @default("INDEXED") // PENDING | INDEXING | INDEXED | PARTIAL | FAILED | INDEX_ERROR
+  embeddingVersion String   @default("")
+  embeddingDim     Int      @default(0)
+  keywordIndexed   Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   chunks           KnowledgeChunkK[]
@@ -2165,22 +2176,30 @@ model KnowledgeDocument {
   @@index([validationStatus])
   @@index([sourceUrl])
   @@index([trustLevel])
+  @@index([department])
+  @@index([accessScope])
 }
 
 model KnowledgeChunkK {
-  id            String   @id @default(cuid())
-  documentId    String
-  collection    String
-  chunkNo       Int      @default(0)
-  content       String
-  contentHash   String   @default("")
-  embeddingJson String   @default("") // JSON array of numbers, or ""
-  metadataJson  String   @default("{}")
-  createdAt     DateTime @default(now())
-  document      KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  id             String   @id @default(cuid())
+  documentId     String
+  collection     String
+  chunkNo        Int      @default(0)
+  content        String
+  contentHash    String   @default("")
+  embeddingJson  String   @default("") // JSON array of numbers, or ""
+  metadataJson   String   @default("{}")
+  pageNo         Int?
+  section        String?
+  tokenCount     Int      @default(0)
+  embeddingModel String   @default("")
+  embeddingDim   Int      @default(0)
+  createdAt      DateTime @default(now())
+  document       KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@index([documentId])
   @@index([collection])
+  @@index([pageNo])
 }
 
 model KnowledgeIngestionJob {
@@ -2195,12 +2214,18 @@ model KnowledgeIngestionJob {
   failed        Int      @default(0)
   error         String?
   detailJson    String   @default("{}")
+  documentId    String?
+  uploadId      String?
+  sourceFile    String?
+  progress      Int      @default(0)
+  attempts      Int      @default(0)
   startedAt     DateTime @default(now())
   finishedAt    DateTime?
 
   @@index([status])
   @@index([collection])
   @@index([startedAt])
+  @@index([documentId])
 }
 
 model KnowledgeRetrievalLog {
@@ -2208,13 +2233,59 @@ model KnowledgeRetrievalLog {
   agentRole       String
   query           String
   collectionsJson String   @default("[]")
+  filtersJson     String   @default("{}")
+  citationsJson   String   @default("[]")
   resultCount     Int      @default(0)
   topScore        Float    @default(0)
   mode            String   @default("hybrid")
+  topK            Int      @default(0)
+  latencyMs       Int      @default(0)
+  warningsJson    String   @default("[]")
   createdAt       DateTime @default(now())
 
   @@index([agentRole])
   @@index([createdAt])
+}
+
+// ─────────────────────────── Vector storage (provider-independent) ───────────────────────────
+// The primary local backend persists vector records in SQLite (VectorRecord).
+// A Qdrant adapter implements the same interface when ALPHA_VECTOR_PROVIDER=qdrant.
+// Collections carry embedding-model/version and index-version metadata so a model
+// change can trigger explicit re-embedding. Transactional trading data never enters.
+
+model VectorCollection {
+  id               String    @id @default(cuid())
+  name             String    @unique
+  provider         String    @default("sqlite") // sqlite | qdrant
+  dimensions       Int
+  distance         String    @default("cosine")
+  embeddingModel   String    @default("")
+  embeddingVersion String    @default("")
+  indexVersion     Int       @default(1)
+  pointCount       Int       @default(0)
+  status           String    @default("ONLINE") // ONLINE | DEGRADED | OFFLINE | INDEX_ERROR | UNKNOWN
+  lastHealthAt     DateTime?
+  lastError        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model VectorRecord {
+  id               String   @id @default(cuid())
+  collection       String
+  namespace        String   @default("alpha_knowledge")
+  chunkId          String   @unique
+  documentId       String
+  vectorJson       String
+  dimensions       Int
+  embeddingModel   String
+  embeddingVersion String   @default("")
+  metadataJson     String   @default("{}")
+  createdAt        DateTime @default(now())
+
+  @@index([collection])
+  @@index([namespace])
+  @@index([documentId])
 }
 
 // ─────────────────────────── Knowledge Books (initial trading book catalog) ───────────────────────────

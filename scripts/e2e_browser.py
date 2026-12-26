@@ -19,7 +19,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3000").rstrip("/")
-PASSWORD = os.environ.get("E2E_PASSWORD", "AlphaOS@2026Admin!")
+PASSWORD = os.environ.get("E2E_PASSWORD", "")
+USERNAME = os.environ.get("E2E_USERNAME", "owner")
+if not PASSWORD:
+    print("E2E_PASSWORD environment variable is required (no hardcoded default).")
+    sys.exit(2)
 OUT = Path(os.environ.get("E2E_OUT", "reports/e2e_2026-12-23"))
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -28,6 +32,33 @@ console_errors = []
 page_errors = []
 failed_requests = []
 bad_responses = []
+api_trace = []
+
+
+def expected_http(method, url, status):
+    """Narrow allowlist of intentionally triggered HTTP failures."""
+    path = url.split("?")[0]
+    if method == "POST" and path.endswith("/api/paper/orders") and status in (400, 422, 423):
+        return "intentional paper order rejection journey (oversize/risk/kill-switch)"
+    if method == "POST" and path.endswith("/api/paper/accounts") and status == 400:
+        return "intentional capital-limit rejection journey"
+    return None
+
+
+def expected_console(e):
+    """Allow only Chromium resource errors for HTTP 400/422 already classified above."""
+    if "Failed to load resource" in e.get("text", "") and re.search(r"status of (400|422|423)", e.get("text", "")):
+        return "HTTP 400/422/423 intentional rejection already checked in bad_responses"
+    return None
+
+
+def expected_failed(r):
+    """Narrow allowlist for expected Chromium network aborts."""
+    url = r.get("url", "")
+    failure = r.get("failure", "")
+    if "/api/office/stream" in url and "ERR_ABORTED" in failure:
+        return "SSE stream aborted on navigation (expected)"
+    return None
 
 
 def record(name, ok, detail="", screenshot=None):
@@ -66,14 +97,42 @@ def step(name, fn):
         traceback.print_exc()
 
 
+def launch_chromium(p):
+    """Support sandboxed CI/sandbox Chromium via env (same contract as e2e_vector_rag.py)."""
+    kwargs = {"headless": True}
+    exe = os.environ.get("E2E_CHROMIUM_EXECUTABLE")
+    if exe:
+        kwargs["executable_path"] = exe
+    args = []
+    if os.environ.get("E2E_NO_SANDBOX") == "1" or exe:
+        args += ["--no-sandbox", "--disable-dev-shm-usage"]
+    if args:
+        kwargs["args"] = args
+    return p.chromium.launch(**kwargs)
+
+
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
+    browser = launch_chromium(p)
     ctx = browser.new_context(viewport={"width": 1440, "height": 900})
     page = ctx.new_page()
+    assert ctx.request.get(BASE + "/api/health").ok, "server health check failed"
     page.on("console", lambda m: console_errors.append({"type": m.type, "text": m.text[:400], "url": page.url}) if m.type == "error" else None)
     page.on("pageerror", lambda e: page_errors.append({"error": str(e)[:400], "url": page.url}))
-    page.on("requestfailed", lambda r: failed_requests.append({"url": r.url[:200], "failure": str(r.failure)[:200]}) if not r.url.startswith("data:") else None)
-    page.on("response", lambda r: bad_responses.append({"status": r.status, "url": r.url[:200], "method": r.request.method}) if r.status >= 400 else None)
+
+    def on_requestfailed(r):
+        if r.url.startswith("data:"):
+            return
+        failed_requests.append({"url": r.url[:300], "method": r.method, "failure": str(r.failure)[:200], "resource": r.resource_type})
+
+    def on_response(r):
+        if r.status >= 400:
+            bad_responses.append({"status": r.status, "url": r.url[:300], "method": r.request.method})
+        if any(k in r.url for k in ("/api/paper/", "/api/capital/", "/api/backtest")):
+            api_trace.append({"method": r.request.method, "url": r.url[:200], "status": r.status,
+                              "post": (r.request.post_data or "")[:500]})
+
+    page.on("requestfailed", on_requestfailed)
+    page.on("response", on_response)
 
     # 1. Unauthenticated root redirects to /login
     def login_page():
@@ -88,7 +147,7 @@ with sync_playwright() as p:
     # 2. Login
     login_seconds = [0.0]
     def do_login():
-        page.fill("#identifier", "owner")
+        page.fill("#identifier", USERNAME)
         page.fill("#password", PASSWORD)
         t0 = time.time()
         page.click("button[type=submit]")
@@ -287,8 +346,18 @@ with sync_playwright() as p:
             record(f"ai office: {viewkey} view renders", needle in t or len(t) > 200, f"chars={len(t)}")
     step("ai office", ai_office)
 
-    # 7. Paper trading + order ticket
+    # 7. Paper trading + order ticket (real persistence + response assertions)
     order_placed = {"ok": False, "detail": ""}
+
+    def api_orders():
+        r = ctx.request.get(BASE + "/api/paper/orders")
+        if r.status != 200:
+            return None, f"GET /api/paper/orders -> {r.status}"
+        j = r.json()
+        if not isinstance(j, dict) or j.get("ok") is not True or not isinstance(j.get("data", {}).get("orders"), list):
+            return None, f"bad orders contract: {str(j)[:160]}"
+        return j["data"]["orders"], ""
+
     def paper_trading():
         text = open_view("terminal", "paper", "12_paper_trading")
         try:
@@ -296,39 +365,97 @@ with sync_playwright() as p:
             page.wait_for_timeout(1200)
         except Exception:
             pass
-        # ensure a virtual account exists
+        # Ensure a virtual account exists; use a valid amount inside the ₹1,000 owner cap.
         if "Create (virtual)" in text and page.locator('input[placeholder="Account name"]').count() > 0:
             page.fill('input[placeholder="Account name"]', "E2E Virtual Book")
             cap = page.locator('input[placeholder="Account name"]').first.locator("xpath=following::input[type=number][1]")
-            try:
-                cap.fill("1000000")
-            except Exception:
-                pass
+            cap.fill("900")
             page.get_by_role("button", name="Create (virtual)").first.click()
             page.wait_for_timeout(2500)
+            accs = ctx.request.get(BASE + "/api/paper/accounts")
+            aj = accs.json() if accs.status == 200 else {}
+            names = [a.get("name") for a in (aj.get("data", {}).get("accounts") or [])]
+            record("capital: virtual account created with ₹900 (inside ₹1,000 cap)", accs.status == 200 and "E2E Virtual Book" in names, f"status={accs.status} accounts={names}")
         m = page.get_by_placeholder("SYMBOL")
         if m.count() == 0:
             record("paper: order ticket present", False, "SYMBOL input not found")
             return
-        m.first.fill("RELIANCE")
+        before, before_err = api_orders()
+        if before is None:
+            record("paper: baseline orders readable", False, before_err)
+            before = []
+        m.first.fill("SUZLON")
         page.wait_for_timeout(300)
+        api_trace.clear()
         place = page.get_by_role("button", name="Place order (SIMULATED)")
         if place.count() == 0:
             record("paper: place order control present", False, "place button not found")
             return
         place.first.click()
-        page.wait_for_timeout(3500)
-        after = body_text(page)
-        toast = ""
-        try:
-            toast = page.locator("[data-sonner-toast], [role=status], li[role=listitem]").all_inner_texts()[0][:300]
-        except Exception:
-            pass
+        after_orders = []
+        deadline = time.time() + 25
+        while time.time() < deadline:
+            page.wait_for_timeout(1000)
+            cur, _ = api_orders()
+            if cur is not None:
+                after_orders = cur
+                if len(after_orders) > len(before):
+                    break
+        text_after = body_text(page)
         page.screenshot(path=str(OUT / "13_paper_order_result.png"))
-        alerts = [a.inner_text()[:200] for a in page.locator("[role=alert]").all()] if page.locator("[role=alert]").count() else []
-        record("paper: order ticket submitted (SIMULATED)", True, f"alerts={alerts} toast={toast[:160]} chars={len(after)}", "13_paper_order_result.png")
-        order_placed["detail"] = " | ".join(alerts + ([toast] if toast else []))[:500]
+        order_calls = [c for c in api_trace if c["method"] == "POST" and c["url"].split("?")[0].endswith("/api/paper/orders")]
+        record("paper: POST /api/paper/orders was sent with intended symbol/qty", bool(order_calls), f"calls={order_calls[-2:]}")
+        post_ok = False
+        parsed_post = {}
+        if order_calls:
+            try:
+                parsed_post = json.loads(order_calls[-1]["post"] or "{}")
+            except Exception:
+                parsed_post = {}
+            post_ok = parsed_post.get("symbol") == "SUZLON" and int(parsed_post.get("qty") or 0) > 0
+        record("paper: submitted payload matches ticket input", post_ok, f"payload={parsed_post}")
+        before_ids = {o.get("id") for o in before}
+        new_orders = [o for o in after_orders if o.get("id") not in before_ids]
+        accepted = any(o.get("symbol") == "SUZLON" for o in new_orders)
+        rejected = bool(order_calls) and order_calls[-1]["status"] in (400, 422, 423) and not new_orders
+        if accepted:
+            o = next(o for o in new_orders if o.get("symbol") == "SUZLON")
+            record("paper: accepted order persisted with backend id and status", bool(o.get("id")) and isinstance(o.get("status"), str) and len(o["status"]) > 0, f"order={ {k: o.get(k) for k in ('id','symbol','qty','status')} }")
+            record("paper: persisted order appears in UI blotter", "SUZLON" in text_after and "No paper orders match this filter" not in text_after, f"symbol_in_ui={'SUZLON' in text_after}")
+        elif rejected:
+            record("paper: rejected order has server error and leaves no persisted order", True, f"status={order_calls[-1]['status']} new_orders={len(new_orders)}")
+        else:
+            record("paper: order outcome is consistent (persisted or explicit rejection)", False, f"calls={order_calls[-1] if order_calls else None} new_orders={len(new_orders)}")
+        order_placed["ok"] = accepted or rejected
+        order_placed["detail"] = f"accepted={accepted} rejected={rejected} new={len(new_orders)}"
     step("paper trading", paper_trading)
+
+    # 7b. ₹1,000 cumulative owner capital constitution (API + concurrent requests)
+    def capital_constitution():
+        r = ctx.request.get(BASE + "/api/paper/accounts")
+        accs_before = r.json().get("data", {}).get("accounts", []) if r.status == 200 else []
+        used_before = sum(float(a.get("initialCapital") or 0) for a in accs_before)
+        over = ctx.request.post(BASE + "/api/paper/accounts", data={"name": "E2E Over Limit", "initialCapital": 1001})
+        over_j = over.json() if over.headers.get("content-type", "").startswith("application/json") else {}
+        record("capital: single account > ₹1,000 rejected", over.status == 400 and over_j.get("error") == "CAPITAL_LIMIT_EXCEEDED", f"status={over.status} body={str(over_j)[:160]}")
+        cumulative = ctx.request.post(BASE + "/api/paper/accounts", data={"name": "E2E Cumulative Over", "initialCapital": 200})
+        cum_j = cumulative.json()
+        record("capital: cumulative account creation over ₹1,000 rejected", cumulative.status == 400 and cum_j.get("error") == "CAPITAL_LIMIT_EXCEEDED", f"status={cumulative.status} body={str(cum_j)[:160]} used_before={used_before}")
+        # Concurrent HTTP requests at the boundary: existing 900 + 60 + 60 -> exactly one may pass.
+        pair = page.evaluate("""async () => {
+          const mk = (name) => fetch('/api/paper/accounts', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, initialCapital: 60})}).then(async r => ({status:r.status, body: await r.json()}));
+          return await Promise.all([mk('E2E Race One'), mk('E2E Race Two')]);
+        }""")
+        statuses = sorted(x["status"] for x in pair)
+        failed_bodies = [x["body"] for x in pair if x["status"] != 200]
+        # The default account already consumes the ₹1,000 cap in this seeded DB, so both
+        # concurrent requests must be rejected. Atomic success/failure is covered separately
+        # by scripts/test_capital_concurrency.mjs (12/0) on a fresh database.
+        record("capital: concurrent requests at full cap are rejected without partial state", statuses == [400, 400] and len(failed_bodies) == 2 and all(b.get("error") == "CAPITAL_LIMIT_EXCEEDED" for b in failed_bodies), f"pair={[(x['status'], x['body'].get('error')) for x in pair]}")
+        after_accs = ctx.request.get(BASE + "/api/paper/accounts").json().get("data", {}).get("accounts", [])
+        total_after = sum(float(a.get("initialCapital") or 0) for a in after_accs)
+        record("capital: persisted total capital never exceeds ₹1,000", total_after <= 1000 and len([a for a in after_accs if a.get("name") == "E2E Cumulative Over"]) == 0, f"total={total_after} accounts={[a.get('name') for a in after_accs]}")
+    step("capital constitution", capital_constitution)
 
     # 8. Approval centre
     def approvals():
@@ -424,13 +551,66 @@ with sync_playwright() as p:
             qty.fill("1000000")
         except Exception:
             pass
+        b = ctx.request.get(BASE + "/api/paper/orders")
+        n_before = len(b.json().get("data", {}).get("orders", [])) if b.status == 200 else -1
+        api_trace.clear()
         page.get_by_role("button", name="Place order (SIMULATED)").first.click()
-        page.wait_for_timeout(3500)
+        page.wait_for_timeout(2500)
         text = body_text(page)
-        rejected = any(k in text.upper() for k in ["REJECT", "RISK", "BLOCK", "CAP", "LIMIT", "INSUFFICIENT", "NOT ALLOWED"])
+        ui_rejected = any(k in text.upper() for k in ["REJECT", "RISK", "BLOCK", "CAP", "LIMIT", "INSUFFICIENT", "NOT ALLOWED"])
+        oversized = ctx.request.post(BASE + "/api/paper/orders", data={"symbol": "RELIANCE", "side": "BUY", "qty": 1000000})
+        oversized_j = oversized.json() if oversized.headers.get("content-type", "").startswith("application/json") else {}
+        a = ctx.request.get(BASE + "/api/paper/orders")
+        n_after = len(a.json().get("data", {}).get("orders", [])) if a.status == 200 else -2
         page.screenshot(path=str(OUT / "20_oversize_order_risk_check.png"))
-        record("paper: oversized order gets risk/capital response", rejected, f"signal={rejected}", "20_oversize_order_risk_check.png")
+        record("paper: oversized order rejected server-side and no order persisted", oversized.status in (400, 422, 423) and n_after == n_before, f"ui_signal={ui_rejected} api_status={oversized.status} body={str(oversized_j)[:120]} before={n_before} after={n_after}", "20_oversize_order_risk_check.png")
     step("risk rejection", risk_rejection)
+
+    # 11b. Backtesting Laboratory real journey (configure → backend run → persisted result → invalid input)
+    def backtest_lab():
+        open_view("quant", "lab", "25_backtest_lab")
+        txt = body_text(page)
+        if "Run backtest" not in txt:
+            record("backtest lab: run form present", False, f"chars={len(txt)}")
+            return
+        try:
+            page.locator("input.w-36.font-mono").first.fill("RELIANCE")
+        except Exception:
+            pass
+        nums = page.locator("input[type=number]")
+        if nums.count() >= 2:
+            nums.nth(0).fill("400")
+            nums.nth(1).fill("1000")
+        before = ctx.request.get(BASE + "/api/backtest")
+        before_ids = {r.get("id") for r in before.json().get("data", {}).get("runs", [])} if before.status == 200 else set()
+        api_trace.clear()
+        page.get_by_role("button", name="Run backtest").first.click()
+        calls = []
+        deadline = time.time() + 75
+        new_id = None
+        while time.time() < deadline:
+            page.wait_for_timeout(1500)
+            calls = [c for c in api_trace if c["method"] == "POST" and c["url"].split("?")[0].endswith("/api/backtest")]
+            cur = ctx.request.get(BASE + "/api/backtest")
+            if cur.status == 200:
+                new = [r for r in cur.json().get("data", {}).get("runs", []) if r.get("id") not in before_ids]
+                if new:
+                    new_id = new[0].get("id")
+                    break
+        page.screenshot(path=str(OUT / "25b_backtest_lab_result.png"))
+        record("backtest lab: UI submits real POST /api/backtest", bool(calls) and calls[-1]["status"] == 200, f"calls={calls[-1:]}")
+        payload = {}
+        if calls:
+            try: payload = json.loads(calls[-1]["post"] or "{}")
+            except Exception: payload = {}
+        record("backtest lab: request carries configured symbol/capital within cap", payload.get("symbol") == "RELIANCE" and float(payload.get("capital") or 0) <= 1000, f"payload={ {k: payload.get(k) for k in ('symbol','strategy','days','capital')} }")
+        record("backtest lab: backend run persisted after UI submission", bool(new_id), f"run_id={new_id}")
+        final_text = body_text(page)
+        record("backtest lab: result renders with provenance and verdict", ("source MOCK" in final_text or "SIMULATED" in final_text.upper()) and len(final_text) > 500, f"chars={len(final_text)}")
+        invalid = ctx.request.post(BASE + "/api/backtest", data={"symbol": "NOSUCHSYMBOL", "strategy": "SMA_CROSS"})
+        invalid_j = invalid.json() if invalid.status != 200 else {}
+        record("backtest lab: invalid instrument rejected by API", invalid.status == 404 and invalid_j.get("error") == "INSTRUMENT_NOT_FOUND", f"status={invalid.status} body={str(invalid_j)[:120]}")
+    step("backtesting lab", backtest_lab)
 
     # 12. Deep link survives refresh (#/workspace/view)
     def deep_link():
@@ -523,7 +703,15 @@ with sync_playwright() as p:
         mob.close()
     step("mobile", mobile_check)
 
+    page.screenshot(path=str(OUT / "99_final_state.png"))
     browser.close()
+
+unexpected_console = [e for e in console_errors if not expected_console(e)]
+unexpected_failed = [r for r in failed_requests if not expected_failed(r)]
+unexpected_bad = [e for e in bad_responses if not expected_http(e.get("method", ""), e.get("url", ""), e.get("status", 0))]
+browser_errors_ok = not (unexpected_console or page_errors or unexpected_failed or unexpected_bad)
+record("browser: no unexpected console/page/network/HTTP errors", browser_errors_ok,
+       f"console={len(unexpected_console)} page={len(page_errors)} failed={len(unexpected_failed)} http={len(unexpected_bad)}")
 
 summary = {
     "generated_at": datetime.now().isoformat(timespec="seconds"),
@@ -537,19 +725,19 @@ summary = {
     "page_errors": page_errors,
     "failed_requests": failed_requests,
     "bad_responses": bad_responses,
+    "unexpected_console_errors": unexpected_console,
+    "unexpected_failed_requests": unexpected_failed,
+    "unexpected_bad_responses": unexpected_bad,
+    "allowlisted_http_failures": [e for e in bad_responses if expected_http(e.get("method", ""), e.get("url", ""), e.get("status", 0))],
 }
 (OUT / "results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-print(f"\nSUMMARY pass={summary['pass']} fail={summary['fail']} console_errors={len(console_errors)} page_errors={len(page_errors)} failed_requests={len(failed_requests)} bad_responses={len(bad_responses)}")
-if console_errors:
-    for e in console_errors[:8]:
-        print("  CONSOLE", e["type"], e["text"][:150])
-if page_errors:
-    for e in page_errors[:8]:
-        print("  PAGEERR", e["error"][:150])
-if failed_requests:
-    for e in failed_requests[:8]:
-        print("  REQFAIL", e["url"][:120], e["failure"][:80])
-if bad_responses:
-    for e in bad_responses[:12]:
-        print("  HTTP", e["status"], e["method"], e["url"][:120])
+print(f"\nSUMMARY pass={summary['pass']} fail={summary['fail']} console_errors={len(console_errors)} page_errors={len(page_errors)} failed_requests={len(failed_requests)} bad_responses={len(bad_responses)} unexpected_http={len(unexpected_bad)}")
+for e in unexpected_console[:8]:
+    print("  CONSOLE", e["type"], e["text"][:150])
+for e in page_errors[:8]:
+    print("  PAGEERR", e["error"][:150])
+for e in unexpected_failed[:8]:
+    print("  REQFAIL", e.get("method"), e["url"][:120], e["failure"][:80])
+for e in unexpected_bad[:12]:
+    print("  HTTP", e["status"], e["method"], e["url"][:120])
 sys.exit(0 if summary["fail"] == 0 else 1)

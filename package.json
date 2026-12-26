@@ -25,6 +25,8 @@
     "test:office-v4": "rm -f db/test-v4.db && DATABASE_URL=file:../db/test-v4.db bun run scripts/db_migrate.ts --db file:../db/test-v4.db && DATABASE_URL=file:../db/test-v4.db LLM_PROVIDER=none bun --conditions=react-server scripts/test_office_v4.mjs",
     "test:office-v4:e2e": "bun run scripts/test_office_v4_e2e.mjs",
     "test:knowledge": "rm -f db/test-knowledge.db db/test-knowledge.db-wal db/test-knowledge.db-shm db/test-knowledge.db-journal && DATABASE_URL=file:../db/test-knowledge.db bun run scripts/db_migrate.ts --db file:../db/test-knowledge.db && DATABASE_URL=file:../db/test-knowledge.db LLM_PROVIDER=none bun --conditions=react-server scripts/test_knowledge.mjs",
+    "test:rag": "rm -f db/test-rag.db db/test-rag.db-wal db/test-rag.db-shm db/test-rag.db-journal && DATABASE_URL=file:../db/test-rag.db bun run scripts/db_migrate.ts --db file:../db/test-rag.db && DATABASE_URL=file:../db/test-rag.db LLM_PROVIDER=none bun --conditions=react-server scripts/test_vector_rag.mjs",
+    "bench:rag": "DATABASE_URL=file:../db/test-bench-rag.db bun run scripts/benchmark_vector_rag.mjs",
     "test:learning": "rm -f db/test-learning.db db/test-learning.db-wal db/test-learning.db-shm db/test-learning.db-journal && DATABASE_URL=file:../db/test-learning.db bun run scripts/db_migrate.ts --db file:../db/test-learning.db && DATABASE_URL=file:../db/test-learning.db ENGINE_PYTHON=python LLM_PROVIDER=none bun --conditions=react-server scripts/test_learning.mjs",
     "test:learning:engine": "cd engine && python -m pytest tests/test_learning.py -q",
     "test:engine": "cd engine && python3 -m pytest tests/ -q",

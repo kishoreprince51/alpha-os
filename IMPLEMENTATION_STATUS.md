@@ -130,6 +130,33 @@ No dependency, Prisma schema, financial calculation, risk rule or API
 contract changed (one additive endpoint: `/api/paper/estimate`). Live trading
 remains disabled in code.
 
+## Vector Database & Semantic Knowledge Retrieval (2026-12-26)
+
+**Status: IMPLEMENTED / TESTED / BROWSER-VERIFIED (local Chromium; Windows runtime verification blocked — no Windows host).**
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Vector backend (SQLite primary, optional Qdrant adapter, no silent fallback) | IMPLEMENTED / TESTED | `src/lib/knowledge/vectorstore.ts`; Prisma `VectorCollection`, `VectorRecord`; sqlite + mock-qdrant + offline tests |
+| Local embeddings (`local-hash-v1` default; Ollama/OpenAI-compatible providers) | IMPLEMENTED / TESTED | `src/lib/knowledge/embeddings.ts`; dimension validation, strict failures, stale-model re-index tests |
+| Ingestion pipeline (PDF/DOCX/XLSX/CSV/HTML/MD/TXT, jobs, dedupe, provenance, originals) | IMPLEMENTED / TESTED | `extract.ts`, `ingestion.ts`, `/api/knowledge/upload`; 112-assertion RAG suite |
+| Hybrid retrieval (semantic + FTS5 BM25, filters, ACL, thresholds, dedup, rerank, citations) | IMPLEMENTED / TESTED | `retrieval.ts`, `keyword.ts`, `context.ts`, `agents.ts` |
+| CEO + agent integration | CEO DONE / department agents PARTIAL | `src/lib/office/ceo.ts`, `/api/knowledge/agent`, `src/lib/communication/index.ts`; live CEO fallback cites indexed doc; live chat loops of every department agent not yet wired |
+| Frontend (Knowledge Center → Vector RAG) | IMPLEMENTED / BROWSER-VERIFIED | `src/components/knowledge/knowledge-center.tsx`; 26/26 Playwright checks + 4/4 restart checks (`reports/e2e_rag/`) |
+| Security (owner guard, ACL, prompt-injection filtering, upload validation, audit logs) | IMPLEMENTED / TESTED | `permissions.ts`, `context.ts`, `extract.ts`; permission isolation and injection tests |
+| Reliability (recovery, backup/restore, delete consistency, restart) | IMPLEMENTED / TESTED | `backup.ts`, `recoverInterruptedJobs`, `scripts/rag_persist_check.mjs`, E2E restart run |
+| Docs | IMPLEMENTED | `docs/knowledge/` (architecture, API, schema, Windows/local setup, backup, security, provenance, E2E evidence, report) |
+| Browser E2E | VERIFIED LOCALLY + WIRED IN CI | `scripts/e2e_vector_rag.py` (26 pass / 0 fail), `scripts/e2e_vector_rag_restart.py` (4 pass / 0 fail); `.github/workflows/ci.yml` browser-e2e steps |
+| Windows verification | BLOCKED | No Windows host; static compatibility reviewed; `docs/knowledge/WINDOWS_LOCAL_SETUP.md` |
+| Performance benchmark | IMPLEMENTED / MEASURED (Linux) | `reports/rag_benchmark.json` — 48 docs in 1858 ms; hybrid avg 15.5 ms, p95 35.5 ms; RSS 255→297 MB |
+| TypeScript / ESLint / build / RAG tests | PASS | `bunx tsc --noEmit` 0; `bun run lint` 0 errors; `bun run build` 0; `bun run test:rag` 112 passed, 0 failed |
+
+Live trading remains disabled (`LIVE_TRADING_ENABLED=false`, `ENABLE_LIVE_ORDER_EXECUTION=false`). Structured trading data stays in relational storage.
+
+## Audit baseline and field encryption (2026-12-26)
+
+- Baseline audit report: `docs/audit/BASELINE_AUDIT_2026-12-26.md` (Phase 0-1, remote `release/github-publication` merged, verified finding register). Verdict: **NOT RELEASE READY**.
+- Telegram bot tokens (`TelegramConfig`, `CompanionBotConfig`) are now stored with AES-256-GCM field encryption, versioned ciphertext, key ring and rotation script. Disconnect clears the stored token. Guide: `docs/security/FIELD_ENCRYPTION.md`.
+- Verified: `scripts/test_field_cipher.mjs` 32/0, rotation script on isolated DB, tsc, lint, build. Full encryption-at-rest, backups, tournament, market-data, SCA, deployment and browser E2E phases remain open (see report).
 ## Alpha OS Native Replay, Vectorized Research & Vector DB (2026-12-26)
 
 **Status: IMPLEMENTED / TESTED.**
@@ -156,3 +183,16 @@ Remaining (not implemented in this session):
 - Comprehensive documentation: PARTIAL (engine docs added; API docs and architecture updates pending)
 
 Honest assessment: The core engine implementations (replay, vectorized, vector DB, QDP pipeline) are complete and tested. Frontend wiring, full E2E coverage, and comprehensive documentation remain as follow-up work.
+
+## Audit Remediation Program — Batch 1 (2026-12-26)
+
+- Baseline finding register: `docs/audit/BATCH1_FINDINGS_2026-12-26.md`. Target remote `a623219` merged.
+- `scripts/e2e_engine_smoke.mjs` false positive fixed: real owner login and cookie, exact status/envelope checks, 401/422/400 negatives, vectorized risk cross-check, replay matching fill, vector DB ingest/search/delete persistence, QDP honest status, persisted backtest run, optional engine-down fail-closed mode. CI browser job now runs the smoke test.
+- Verified: 28/28 authenticated smoke checks; 8/8 engine-down checks; `bun run build` exit 0.
+- Batches 2–7 (backtesting workflow, tournament, frontend engine UI, security, quant completion, market data, SCA/CI, deployment, full release verification) are NOT started. Verdict remains NOT RELEASE READY.
+
+## Additional Audit Remediation — Batch 1 (2026-12-26)
+
+- `scripts/e2e_engine_smoke.mjs`: removed hardcoded password (E2E_PASSWORD required), added session confirmation, tampered-cookie rejection, logout revocation, malformed JSON 400, DB-failure and engine-down fail-closed modes. Reports: `reports/ADDITIONAL_REMEDIATION_REPORT.md`, `reports/END_TO_END_VERIFICATION_REPORT.md`, `reports/REMAINING_WORK_REGISTER.md`.
+- Verified: main smoke 33/0; engine-down 8/0; DB-failure 8/0; production build exit 0.
+- Batches 2–7 remain open. Live trading stays disabled. Verdict: NOT RELEASE READY.

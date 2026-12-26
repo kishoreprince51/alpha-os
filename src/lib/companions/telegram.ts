@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { companionReply, companionNotify } from "@/lib/companions";
+import { readTelegramToken } from "@/lib/telegram-token";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -25,7 +26,9 @@ export function startCompanionPoller() {
         const configs = await db.companionBotConfig.findMany({ where: { enabled: true } });
         for (const cfg of configs) {
           try {
-            const updates = await tgApi(cfg.botToken, "getUpdates", {
+            const token = readTelegramToken(cfg.botToken, "companion.botToken").token;
+            if (!token) continue;
+            const updates = await tgApi(token, "getUpdates", {
               offset: (cfg.lastUpdateId ?? 0) + 1,
               timeout: 5,
               allowed_updates: ["message"],
@@ -40,12 +43,12 @@ export function startCompanionPoller() {
               const agent = (cfg.agent === "OLLIE" ? "OLLIE" : "FYNN") as "FYNN" | "OLLIE";
               try {
                 const result = await companionReply(agent, msg.text, "TELEGRAM");
-                await tgApi(cfg.botToken, "sendMessage", {
+                await tgApi(token, "sendMessage", {
                   chat_id: msg.chat.id,
                   text: result.reply,
                 });
               } catch (e) {
-                await tgApi(cfg.botToken, "sendMessage", {
+                await tgApi(token, "sendMessage", {
                   chat_id: msg.chat.id,
                   text: `I could not process that right now: ${String((e as Error)?.message ?? e).slice(0, 200)}`,
                 }).catch(() => {});

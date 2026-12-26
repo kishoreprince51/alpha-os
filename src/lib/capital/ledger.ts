@@ -24,13 +24,11 @@ export type { Dec } from "./decimal";
 import {
   evaluateOrderMath, serializeComputation, type CapitalOrderRequest, type CapitalComputation,
 } from "./compute";
-import { checkOwnerConstitution } from "./owner-constitution";
+import { checkOwnerConstitution, MAX_VIRTUAL_CAPITAL_INR } from "./owner-constitution";
+export { MAX_VIRTUAL_CAPITAL_INR };
 
 export type CapitalScope = "PAPER" | "LIVE";
 export type DbClient = Prisma.TransactionClient | typeof db;
-
-/** Hard maximum virtual capital allocation per user (₹1,000). Enforced server-side. */
-export const MAX_VIRTUAL_CAPITAL_INR = 1000;
 const LIVE_VERIFY_MAX_AGE_MS = 24 * 3600 * 1000;
 const OWNER_ACTORS = new Set(["BOSS", "OWNER", "USER"]);
 
@@ -103,7 +101,8 @@ export async function ensurePaperCapitalAccount(
 ): Promise<CapitalAccount> {
   const existing = await q.capitalAccount.findUnique({ where: { paperAccountId: pa.id } });
   if (existing) return existing;
-  const assigned = pa.initialCapital > 0 ? floor2(dec(Math.min(pa.initialCapital, MAX_VIRTUAL_CAPITAL_INR))) : ZERO;
+  const cappedInitial = Math.min(pa.initialCapital, 1000);
+  const assigned = cappedInitial > 0 ? floor2(dec(cappedInitial)) : ZERO;
   let cap: CapitalAccount;
   try {
     cap = await q.capitalAccount.create({
@@ -183,7 +182,9 @@ export async function computeState(
   priceMap?: Map<string, number | null>,
 ): Promise<CapitalState> {
   const scope: CapitalScope = account.scope === "LIVE" ? "LIVE" : "PAPER";
-  const assigned = minD(dec(account.assignedCapital), dec(MAX_VIRTUAL_CAPITAL_INR));
+  // Capital Constitution: never report more than the configured hard cap,
+  // even for legacy/over-limit accounts.
+  const assigned = minD(dec(account.assignedCapital), dec(1000));
   const reservations = await q.capitalReservation.findMany({
     where: { capitalAccountId: account.id, status: "ACTIVE" },
   });
@@ -730,8 +731,10 @@ export async function allocateCapital(input: AllocateInput) {
     return { ok: false as const, code: "CAPITAL_ACCOUNT_UNAVAILABLE", detail: (e as Error).message };
   }
   // Owner-level capital constitution: cumulative virtual capital across ALL
-  // paper accounts must stay within ₹1,000. This blocks the multiple-account
-  // bypass. Check BEFORE acquiring the lock so we can return early.
+  // paper accounts must stay within ₹1,000. The owner-wide lock serializes the
+  // check and the write across accounts so concurrent requests on different
+  // accounts cannot both pass the owner check (single-writer SQLite app).
+  return withAccountLock("OWNER_CAPITAL", async () => {
   if (action === "SET" || action === "INCREASE") {
     const ownerId = "OWNER";
     const excludeId = account.paperAccountId ?? undefined;
@@ -762,11 +765,11 @@ export async function allocateCapital(input: AllocateInput) {
     if (next < 0n) {
       return { ok: false as const, code: "INVALID_AMOUNT", detail: `decrease of ${inr(raw)} exceeds assigned capital ${inr(current)}` };
     }
+    if (next > dec(1000)) {
+      return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `allocation ${inr(next)} exceeds maximum virtual capital of ₹1,000 per user` };
+    }
     if (action === "DECREASE" && input.confirm !== true) {
       return { ok: false as const, code: "CONFIRMATION_REQUIRED", detail: "Decreasing the allocation requires explicit confirmation (confirm: true)" };
-    }
-    if (next > dec(MAX_VIRTUAL_CAPITAL_INR)) {
-      return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `virtual capital allocation cannot exceed ₹${MAX_VIRTUAL_CAPITAL_INR} per user` };
     }
     if (next < state.committed) {
       return {
@@ -797,6 +800,7 @@ export async function allocateCapital(input: AllocateInput) {
       `Boss ${action}: assigned capital ${inr(current)} → ${inr(next)} (${fresh.scope})`,
       { action, previousAssigned: fmt4(current), newAssigned: fmt4(next), reason: input.reason ?? null }).catch(() => {});
     return { ok: true as const, previousAssigned: current, newAssigned: next, state: updated.after, account: updated.acc };
+  });
   });
 }
 

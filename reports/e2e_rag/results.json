@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-12-26T20:11:24",
+  "base_url": "http://127.0.0.1:3000",
+  "pass": 26,
+  "fail": 0,
+  "results": [
+    {
+      "name": "login: owner reaches shell",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/"
+    },
+    {
+      "name": "knowledge center opens",
+      "ok": true,
+      "detail": "chars=2308"
+    },
+    {
+      "name": "health dashboard renders",
+      "ok": true,
+      "detail": "chars=2308"
+    },
+    {
+      "name": "vector backend shows SQLITE ONLINE",
+      "ok": true,
+      "detail": "backend SQLITE and status ONLINE shown in Vector Health"
+    },
+    {
+      "name": "embedding provider shows local model",
+      "ok": true,
+      "detail": "local-hash-v1 present"
+    },
+    {
+      "name": "health API confirms ONLINE + sqlite backend",
+      "ok": true,
+      "detail": "{\"provider\": \"sqlite\", \"enabled\": true, \"url\": \"local-sqlite\", \"collection\": \"alpha_knowledge\", \"state\": \"ONLINE\", \"message\": \"SQLite vector store ready; collection will be created on first ingest.\", \"dimensions\": null, "
+    },
+    {
+      "name": "upload: document extracted and indexed",
+      "ok": true,
+      "detail": "upload result shown"
+    },
+    {
+      "name": "upload: extraction reports format + pages",
+      "ok": true,
+      "detail": "format markdown / pages 1"
+    },
+    {
+      "name": "upload: indexing reports chunks/vectors",
+      "ok": true,
+      "detail": "chunks and vectors shown"
+    },
+    {
+      "name": "indexing: persisted document INDEXED",
+      "ok": true,
+      "detail": "status=INDEXED keyword=True model=local-hash-v1 dim=384"
+    },
+    {
+      "name": "indexing: local embedding model metadata stored",
+      "ok": true,
+      "detail": "local-hash-v1/384"
+    },
+    {
+      "name": "indexing: chunks persisted with page + hash provenance",
+      "ok": true,
+      "detail": "chunks=1 page=1"
+    },
+    {
+      "name": "indexing: source file + department + access scope stored",
+      "ok": true,
+      "detail": "drawdown-guard-policy.md/RISK_MGMT/OFFICE"
+    },
+    {
+      "name": "search: different-wording query finds document",
+      "ok": true,
+      "detail": "query=How should the desk act after big losses?"
+    },
+    {
+      "name": "search: citation includes document, page and chunk",
+      "ok": true,
+      "detail": "citation present"
+    },
+    {
+      "name": "search: hybrid meta shows semantic + keyword used",
+      "ok": true,
+      "detail": "meta shown"
+    },
+    {
+      "name": "source: preview opens returned document",
+      "ok": true,
+      "detail": "buttons=1"
+    },
+    {
+      "name": "source: preview shows page/chunk provenance + hash",
+      "ok": true,
+      "detail": "chunk#0/page 1/hash"
+    },
+    {
+      "name": "CEO: question answered with HTTP 200",
+      "ok": true,
+      "detail": "status=200 mode=FALLBACK"
+    },
+    {
+      "name": "CEO: answer uses retrieved knowledge base evidence",
+      "ok": true,
+      "detail": "answer=I could not reach my language model, so this is the deterministic record summary \u2014 not an AI answer. Reason: the LLM provider is set to 'none' (disabled by the operator). We have no completed meetings on record yet. Rele citations=[]"
+    },
+    {
+      "name": "CEO: retrieval audit log records CEO query + citations",
+      "ok": true,
+      "detail": "logs=2 ceo=True"
+    },
+    {
+      "name": "security: collection permission blocks INDICATOR_AGENT",
+      "ok": true,
+      "detail": "status=200 results=0 warnings=[]"
+    },
+    {
+      "name": "security: owner-only document ingested",
+      "ok": true,
+      "detail": "status=STORED id=cmy4uugwe00e4t7bs3sxkzfkb"
+    },
+    {
+      "name": "security: trading agent cannot read OWNER-scope document",
+      "ok": true,
+      "detail": "results=1 warnings=[]"
+    },
+    {
+      "name": "security: owner view can retrieve OWNER-scope document",
+      "ok": true,
+      "detail": "results=2"
+    },
+    {
+      "name": "security: unauthenticated knowledge API rejected",
+      "ok": true,
+      "detail": "status=401"
+    }
+  ],
+  "console_errors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "http://127.0.0.1:3000/"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "http://127.0.0.1:3000/#/aioffice/knowledge"
+    }
+  ],
+  "page_errors": []
+}

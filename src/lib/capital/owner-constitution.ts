@@ -1,13 +1,14 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { MAX_VIRTUAL_CAPITAL_INR, type Dec, dec, fmt4, ZERO, addD } from "./ledger";
+import { type Dec, dec, fmt4, ZERO, add as addD } from "./decimal";
 import { inr } from "./decimal";
 
 /** Owner-level constitutional limit: cumulative virtual capital across all
  * paper accounts belonging to the same owner must never exceed ₹1,000.
  * Since Alpha OS is single-owner, this aggregates across ALL paper accounts. */
 
+export const MAX_VIRTUAL_CAPITAL_INR = 1000;
 export const OWNER_TOTAL_CAPITAL_LIMIT_INR = MAX_VIRTUAL_CAPITAL_INR;
 
 export interface OwnerAccountSnapshot {

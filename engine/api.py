@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from alpha import fno, indicators, mockgen, paper, quant, regime, scanner  # noqa
+from alpha import fno, indicators, mockgen, paper, quant, regime, scanner, smc  # noqa
 from alpha import events as ev
 from alpha import forensic as fore
 from alpha import kronos as kronos_mod
@@ -87,6 +87,12 @@ async def run(command: str, request: Request):
                                            source=str(p.get("source", "MOCK"))))
         if command == "mock.generate":
             return ok(mockgen.generate_all(int(p.get("days", 500))))
+        if command == "smc.detect":
+            if not bars:
+                return err("BAD_INPUT", "smc.detect requires non-empty 'bars'")
+            evs = smc.detect_all(bars, instrument=p.get("instrument", ""), exchange=p.get("exchange", ""),
+                                  timeframe=p.get("timeframe", "1d"), source=p.get("source", ""))
+            return ok({"events": smc.to_dict_list(evs), "count": len(evs)})
         return err("UNKNOWN_COMMAND", command)
     except Exception as e:
         code = getattr(e, "code", type(e).__name__)
