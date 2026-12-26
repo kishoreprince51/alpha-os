@@ -97,11 +97,13 @@ def detect_smc(bars, timeframe="1d", instrument="UNKNOWN", source="UNKNOWN"):
     last_sh = swing_highs[-1] if swing_highs else None
     last_sl = swing_lows[-1] if swing_lows else None
 
-    # BOS detection
+    # BOS detection (causal: swing is only confirmed SWING_WINDOW bars later,
+    # so scan for the break from the confirmation bar onward)
     bos = []
     for sh in (swing_highs[:-1] if len(swing_highs) > 1 else []):
         level = sh["price"]
-        for i in range(sh["index"] + 1, len(bars)):
+        start = sh["index"] + SWING_WINDOW
+        for i in range(start, len(bars)):
             c = _f(bars[i]["c"])
             if c is not None and c > level:
                 bos.append({"index": i, "ts": str(bars[i]["ts"]), "direction": "bullish",
@@ -110,7 +112,8 @@ def detect_smc(bars, timeframe="1d", instrument="UNKNOWN", source="UNKNOWN"):
                 break
     for sl in (swing_lows[:-1] if len(swing_lows) > 1 else []):
         level = sl["price"]
-        for i in range(sl["index"] + 1, len(bars)):
+        start = sl["index"] + SWING_WINDOW
+        for i in range(start, len(bars)):
             c = _f(bars[i]["c"])
             if c is not None and c < level:
                 bos.append({"index": i, "ts": str(bars[i]["ts"]), "direction": "bearish",
@@ -223,11 +226,12 @@ def detect_smc(bars, timeframe="1d", instrument="UNKNOWN", source="UNKNOWN"):
                              "filled": filled, "confidence": 0.7,
                              "source": source, "timeframe": timeframe, "instrument": instrument})
 
-    # Liquidity sweeps
+    # Liquidity sweeps (causal: only after swing confirmation)
     sweeps = []
     for sh in swing_highs:
         level = sh["price"]
-        for i in range(sh["index"] + 1, min(sh["index"] + 6, len(bars))):
+        start = sh["index"] + SWING_WINDOW
+        for i in range(start, min(start + 6, len(bars))):
             h = _f(bars[i]["h"]); c = _f(bars[i]["c"])
             if h is not None and c is not None and h > level and c < level:
                 sweeps.append({"type": "high_sweep", "index": i, "ts": str(bars[i]["ts"]),
@@ -236,7 +240,8 @@ def detect_smc(bars, timeframe="1d", instrument="UNKNOWN", source="UNKNOWN"):
                 break
     for sl in swing_lows:
         level = sl["price"]
-        for i in range(sl["index"] + 1, min(sl["index"] + 6, len(bars))):
+        start = sl["index"] + SWING_WINDOW
+        for i in range(start, min(start + 6, len(bars))):
             l = _f(bars[i]["l"]); c = _f(bars[i]["c"])
             if l is not None and c is not None and l < level and c > level:
                 sweeps.append({"type": "low_sweep", "index": i, "ts": str(bars[i]["ts"]),
@@ -287,7 +292,9 @@ def detect_smc(bars, timeframe="1d", instrument="UNKNOWN", source="UNKNOWN"):
     swings_out = []
     for s in swing_highs + swing_lows:
         swings_out.append({**s, "source": source, "timeframe": timeframe,
-                           "instrument": instrument, "confidence": 0.6})
+                           "instrument": instrument, "confidence": 0.6,
+                           "confirmed_index": s["index"] + SWING_WINDOW,
+                           "confirmed_ts": str(bars[min(s["index"] + SWING_WINDOW, len(bars)-1)]["ts"])})
 
     return {
         "timeframe": timeframe,

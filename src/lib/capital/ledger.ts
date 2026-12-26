@@ -177,7 +177,9 @@ export async function computeState(
   priceMap?: Map<string, number | null>,
 ): Promise<CapitalState> {
   const scope: CapitalScope = account.scope === "LIVE" ? "LIVE" : "PAPER";
-  const assigned = dec(account.assignedCapital);
+  // Capital Constitution: never report more than the configured hard cap,
+  // even for legacy/over-limit accounts.
+  const assigned = minD(dec(account.assignedCapital), dec(1000));
   const reservations = await q.capitalReservation.findMany({
     where: { capitalAccountId: account.id, status: "ACTIVE" },
   });
