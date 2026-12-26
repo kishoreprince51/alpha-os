@@ -107,7 +107,7 @@ Not performed — no Windows environment available. Tauri scaffold exists (src-t
 
 ## Exact final commit SHA
 
-c5d856951d30713c17230bfcfdb36ee7b2806f2d (before push; will update after push)
+Recorded after push (see final message).
 
 ## Whether GitHub push actually succeeded
 
