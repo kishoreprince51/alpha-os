@@ -28,8 +28,8 @@ section("Collections & status");
   const cols = await kis.kisCollections();
   check("15 collections defined", cols.length === 15, `got ${cols.length}`);
   const status = await kis.kisStatus();
-  check("status reports embedding disabled", status.embedding.state === "DISABLED" || status.embedding.enabled === false, JSON.stringify(status.embedding));
-  check("status reports vector disabled", status.vector.state === "DISABLED" || status.vector.enabled === false, JSON.stringify(status.vector));
+  check("status reports local embedding provider ONLINE", status.embedding.state === "ONLINE" && status.embedding.provider === "local", JSON.stringify(status.embedding));
+  check("status reports sqlite vector backend ONLINE by default", status.vector.state === "ONLINE" && status.vector.provider === "sqlite", JSON.stringify(status.vector));
 }
 
 section("Permissions");

@@ -196,6 +196,21 @@ jobs:
             -d "{\"setupToken\":\"$OWNER_SETUP_TOKEN\",\"ownerName\":\"CI Owner\",\"username\":\"owner\",\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\",\"recoveryMethod\":\"EMAIL\"}"
       - name: Run browser E2E
         run: python scripts/e2e_browser.py
+      - name: Run Vector RAG browser E2E (upload, retrieval, citations, CEO agent, permissions)
+        run: python scripts/e2e_vector_rag.py
+      - name: Restart production server (persistence check)
+        run: |
+          pkill -f "scripts/start-server.mjs" || true
+          pkill -f "next-server" || true
+          sleep 3
+          nohup bun run start > ci-e2e-server-restart.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf "$BASE_URL/api/health" > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -sf "$BASE_URL/api/health" > /dev/null
+      - name: Run Vector RAG restart persistence E2E
+        run: python scripts/e2e_vector_rag_restart.py
       - name: Upload E2E screenshots and results
         if: always()
         uses: actions/upload-artifact@v4

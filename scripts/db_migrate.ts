@@ -83,6 +83,8 @@ const BACKUP_DIR = path.join(PROJECT_ROOT, "db", "backups");
 const FTS_TABLES = [
   "knowledge_fts", "knowledge_fts_config", "knowledge_fts_content",
   "knowledge_fts_data", "knowledge_fts_docsize", "knowledge_fts_idx",
+  "knowledge_chunks_fts", "knowledge_chunks_fts_config", "knowledge_chunks_fts_content",
+  "knowledge_chunks_fts_data", "knowledge_chunks_fts_docsize", "knowledge_chunks_fts_idx",
   "trade_experience_fts", "trade_experience_fts_config", "trade_experience_fts_content",
   "trade_experience_fts_data", "trade_experience_fts_docsize", "trade_experience_fts_idx",
 ];
