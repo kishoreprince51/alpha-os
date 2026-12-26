@@ -139,6 +139,14 @@ jobs:
           DATABASE_URL=file:../db/ci-auth.db TEST_DATABASE_URL=file:../db/ci-auth.db bun run scripts/test_auth.mjs
       - name: Security regression tests (hardened routes)
         run: bun run scripts/test_public_routes.mjs
+      - name: Capital-limit and Part 4 security tests (isolated DBs)
+        run: |
+          rm -f db/ci-capital.db db/ci-capital.db-wal db/ci-capital.db-shm db/ci-capital.db-journal
+          bun run scripts/db_migrate.ts --db file:../db/ci-capital.db
+          DATABASE_URL=file:../db/ci-capital.db bun --conditions=react-server scripts/test_capital_limit.mjs
+          rm -f db/ci-security.db db/ci-security.db-wal db/ci-security.db-shm db/ci-security.db-journal
+          bun run scripts/db_migrate.ts --db file:../db/ci-security.db
+          DATABASE_URL=file:../db/ci-security.db bun --conditions=react-server scripts/test_security_part4.mjs
       - name: API integration tests
         run: bun run scripts/api_test.mjs
       - name: Show server log on failure
