@@ -25,8 +25,8 @@ export async function PUT(req: Request) {
     const patch: Record<string, unknown> = {};
     if (body.capital != null) {
       const c = Number(body.capital);
-      if (!Number.isFinite(c) || c < 10_000 || c > 100_000_000) {
-        return fail("BAD_REQUEST", "capital must be between ₹10,000 and ₹10,00,00,000");
+      if (!Number.isFinite(c) || c < 1 || c > 1000) {
+        return fail("BAD_REQUEST", "capital must be between ₹1 and ₹1,000 (CAPITAL CONSTITUTION maximum)");
       }
       patch.capital = c;
     }

@@ -24,9 +24,6 @@ import {
 
 export type CapitalScope = "PAPER" | "LIVE";
 export type DbClient = Prisma.TransactionClient | typeof db;
-
-/** Hard maximum virtual capital allocation per user (₹1,000). Enforced server-side. */
-export const MAX_VIRTUAL_CAPITAL_INR = 1000;
 const LIVE_VERIFY_MAX_AGE_MS = 24 * 3600 * 1000;
 const OWNER_ACTORS = new Set(["BOSS", "OWNER", "USER"]);
 
@@ -99,7 +96,8 @@ export async function ensurePaperCapitalAccount(
 ): Promise<CapitalAccount> {
   const existing = await q.capitalAccount.findUnique({ where: { paperAccountId: pa.id } });
   if (existing) return existing;
-  const assigned = pa.initialCapital > 0 ? floor2(dec(Math.min(pa.initialCapital, MAX_VIRTUAL_CAPITAL_INR))) : ZERO;
+  const cappedInitial = Math.min(pa.initialCapital, 1000);
+  const assigned = cappedInitial > 0 ? floor2(dec(cappedInitial)) : ZERO;
   let cap: CapitalAccount;
   try {
     cap = await q.capitalAccount.create({
@@ -179,7 +177,7 @@ export async function computeState(
   priceMap?: Map<string, number | null>,
 ): Promise<CapitalState> {
   const scope: CapitalScope = account.scope === "LIVE" ? "LIVE" : "PAPER";
-  const assigned = minD(dec(account.assignedCapital), dec(MAX_VIRTUAL_CAPITAL_INR));
+  const assigned = dec(account.assignedCapital);
   const reservations = await q.capitalReservation.findMany({
     where: { capitalAccountId: account.id, status: "ACTIVE" },
   });
@@ -712,8 +710,7 @@ export async function allocateCapital(input: AllocateInput) {
     return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount must be a positive number" };
   }
   if (raw <= 0n) return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount must be greater than zero" };
-  if (raw > dec(MAX_VIRTUAL_CAPITAL_INR)) return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `virtual capital allocation cannot exceed ₹${MAX_VIRTUAL_CAPITAL_INR} per user` };
-  if (raw > dec(1_000_000_000_000)) return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount is too large" };
+  if (raw > dec(1000)) return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: "maximum virtual capital per user is ₹1,000" };
   if (raw % 100n !== 0n) return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount may have at most 2 decimal places (paise)" };
   const action = input.action;
   if (!["SET", "INCREASE", "DECREASE"].includes(action)) {
@@ -738,11 +735,11 @@ export async function allocateCapital(input: AllocateInput) {
     if (next < 0n) {
       return { ok: false as const, code: "INVALID_AMOUNT", detail: `decrease of ${inr(raw)} exceeds assigned capital ${inr(current)}` };
     }
+    if (next > dec(1000)) {
+      return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `allocation ${inr(next)} exceeds maximum virtual capital of ₹1,000 per user` };
+    }
     if (action === "DECREASE" && input.confirm !== true) {
       return { ok: false as const, code: "CONFIRMATION_REQUIRED", detail: "Decreasing the allocation requires explicit confirmation (confirm: true)" };
-    }
-    if (next > dec(MAX_VIRTUAL_CAPITAL_INR)) {
-      return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `virtual capital allocation cannot exceed ₹${MAX_VIRTUAL_CAPITAL_INR} per user` };
     }
     if (next < state.committed) {
       return {

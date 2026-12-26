@@ -36,7 +36,8 @@ export async function POST(req: Request) {
     if (!res.ok) {
       const status = res.code === "UNAUTHORIZED_ACTOR" ? 403
         : res.code === "ALLOCATION_BELOW_COMMITTED" ? 409
-        : res.code === "CONFIRMATION_REQUIRED" ? 428 : 422;
+        : res.code === "CONFIRMATION_REQUIRED" ? 428
+        : res.code === "CAPITAL_LIMIT_EXCEEDED" ? 422 : 422;
       return fail(res.code, res.detail, status);
     }
     const overview = await getCapitalOverview();
