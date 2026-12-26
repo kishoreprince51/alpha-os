@@ -107,3 +107,15 @@ def test_prefix_invariance_no_future_leakage():
         # All BOS ts in prefix must be < k bars (index bound by prefix length)
         for b in pref_r["bos"]:
             assert b["index"] < k
+
+
+def test_lookahead_stability():
+    """Adding future candles must not change previously published signals."""
+    bars = _bars(120)
+    r_short = smc.detect_smc(bars[:60])
+    r_long = smc.detect_smc(bars[:90])
+    for key in ("swings", "bos", "choch", "order_blocks", "fvg", "liquidity_sweeps", "equal_levels"):
+        short_ids = {s.get("ts", s.get("start_ts", "")) for s in r_short[key]}
+        long_filtered = [s for s in r_long[key]
+                         if s.get("ts", s.get("start_ts", "")) in short_ids]
+        assert r_short[key] == long_filtered, f"{key} changed when future bars were added"

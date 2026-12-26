@@ -1,3 +1,5 @@
+import { PaperBrokerAdapter } from "./paper-adapter";
+
 /**
  * Common Broker Adapter Interface
  *
@@ -182,8 +184,8 @@ export function getBrokerCapability(brokerId: string): { brokerId: string; statu
  */
 export function createBrokerAdapter(brokerId: string): BrokerAdapter | null {
   if (brokerId === "paper") {
-    // Paper trading uses the separate paper-orders simulation module.
-    return null;
+    // Paper broker is always available
+    return new PaperBrokerAdapter();
   }
 
   // Live brokers require explicit authorization

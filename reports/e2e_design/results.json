@@ -1,0 +1,407 @@
+{
+  "generated_at": "2026-12-26T15:45:32",
+  "base_url": "http://127.0.0.1:3000",
+  "login_seconds": 4.13,
+  "window": "1440x900 + 390x844 chromium headless",
+  "pass": 57,
+  "fail": 0,
+  "results": [
+    {
+      "name": "login: root redirects to /login",
+      "ok": true,
+      "detail": "url=http://127.0.0.1:3000/login?next=%2F t=2.42s",
+      "screenshot": "01_login.png"
+    },
+    {
+      "name": "login: owner sign-in reaches unified shell",
+      "ok": true,
+      "detail": "load=4.13s url=http://127.0.0.1:3000/ chars=863",
+      "screenshot": "02_shell_overview.png"
+    },
+    {
+      "name": "shell: workspace tabs discovered",
+      "ok": true,
+      "detail": "workspaces=9",
+      "screenshot": null
+    },
+    {
+      "name": "workspace tab: Overview",
+      "ok": true,
+      "detail": "chars=863 fatal=none aria-selected=true",
+      "screenshot": "03_ws_overview_overview.png"
+    },
+    {
+      "name": "workspace tab: Trading Terminal",
+      "ok": true,
+      "detail": "chars=3160 fatal=none aria-selected=true",
+      "screenshot": "03_ws_terminal_trading_terminal.png"
+    },
+    {
+      "name": "workspace tab: Markets & Research",
+      "ok": true,
+      "detail": "chars=6832 fatal=none aria-selected=true",
+      "screenshot": "03_ws_markets_markets___resear.png"
+    },
+    {
+      "name": "workspace tab: Quant Lab",
+      "ok": true,
+      "detail": "chars=1998 fatal=none aria-selected=true",
+      "screenshot": "03_ws_quant_quant_lab.png"
+    },
+    {
+      "name": "workspace tab: Portfolio",
+      "ok": true,
+      "detail": "chars=5062 fatal=none aria-selected=true",
+      "screenshot": "03_ws_portfolio_portfolio.png"
+    },
+    {
+      "name": "workspace tab: Risk Centre",
+      "ok": true,
+      "detail": "chars=2664 fatal=none aria-selected=true",
+      "screenshot": "03_ws_risk_risk_centre.png"
+    },
+    {
+      "name": "workspace tab: AI Office",
+      "ok": true,
+      "detail": "chars=2016 fatal=none aria-selected=true",
+      "screenshot": "03_ws_aioffice_ai_office.png"
+    },
+    {
+      "name": "workspace tab: Activity & Reports",
+      "ok": true,
+      "detail": "chars=2241 fatal=none aria-selected=true",
+      "screenshot": "03_ws_activity_activity___repor.png"
+    },
+    {
+      "name": "workspace tab: System & Settings",
+      "ok": true,
+      "detail": "chars=941 fatal=none aria-selected=true",
+      "screenshot": "03_ws_system_system___setting.png"
+    },
+    {
+      "name": "shell: all workspaces visited",
+      "ok": true,
+      "detail": "Overview, Trading Terminal, Markets & Research, Quant Lab, Portfolio, Risk Centre, AI Office, Activity & Reports, System & Settings",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: workspace renders",
+      "ok": true,
+      "detail": "chars=3178",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: simulation + paper status visible",
+      "ok": true,
+      "detail": "sim=True",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: workspace presets present",
+      "ok": true,
+      "detail": "presets=Intraday,Scalping,Swing,Options,Research",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: indicator controls present",
+      "ok": true,
+      "detail": "indicators=SMA 20,SMA 50,SMA 200,Bollinger (20,2),VWAP,RSI 14,MACD (12,26,9)",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: blotter tabs present",
+      "ok": true,
+      "detail": "blotter=True",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: instrument selected loads chart data",
+      "ok": true,
+      "detail": "chars=3089",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: estimated charges shown",
+      "ok": true,
+      "detail": "charges_word=True",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: computed indicators rendered from stored bars",
+      "ok": true,
+      "detail": "chars=3089",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: add instrument to watchlist",
+      "ok": true,
+      "detail": "chars=3900",
+      "screenshot": "04d_terminal_watchlist_added.png"
+    },
+    {
+      "name": "terminal: multiple watchlists supported",
+      "ok": true,
+      "detail": "created=Swing Picks",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: horizontal level drawing added",
+      "ok": true,
+      "detail": "level_chip=True",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: order confirmation step shown",
+      "ok": true,
+      "detail": "confirm_buttons=1",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: order submission gives explicit result",
+      "ok": true,
+      "detail": "alerts=['SIMULATED fill\\nBUY 1 \u00d7 SUZLON @ \u20b950.03 \u00b7 slippage \u20b90.03 \u00b7 charges \u20b90.02']",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: confirmed order appears in unified blotter",
+      "ok": true,
+      "detail": "blotter_row=True chars=4071",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: blotter CSV export downloads",
+      "ok": true,
+      "detail": "file=alpha-os-orders.csv",
+      "screenshot": null
+    },
+    {
+      "name": "terminal: workspace preset applies timeframe + indicators",
+      "ok": true,
+      "detail": "5M_pressed=true",
+      "screenshot": "04e_terminal_intraday_preset.png"
+    },
+    {
+      "name": "view: Market Monitor",
+      "ok": true,
+      "detail": "chars=2824",
+      "screenshot": "05_market_monitor.png"
+    },
+    {
+      "name": "view: Stock Scanner",
+      "ok": true,
+      "detail": "chars=3511",
+      "screenshot": "06_stock_scanner.png"
+    },
+    {
+      "name": "view: AI Committee",
+      "ok": true,
+      "detail": "chars=1706",
+      "screenshot": "07_ai_committee.png"
+    },
+    {
+      "name": "view: Senior Trader Desk",
+      "ok": true,
+      "detail": "chars=1452",
+      "screenshot": "08_trader_desk.png"
+    },
+    {
+      "name": "view: Backtest Lab",
+      "ok": true,
+      "detail": "chars=2016",
+      "screenshot": "09_backtest_lab.png"
+    },
+    {
+      "name": "view: Model Performance",
+      "ok": true,
+      "detail": "chars=1387",
+      "screenshot": null
+    },
+    {
+      "name": "view: Compliance & Audit",
+      "ok": true,
+      "detail": "chars=5020",
+      "screenshot": "10_audit_log.png"
+    },
+    {
+      "name": "view: Data Providers",
+      "ok": true,
+      "detail": "chars=941",
+      "screenshot": null
+    },
+    {
+      "name": "view: Settings",
+      "ok": true,
+      "detail": "chars=4804",
+      "screenshot": "11_settings.png"
+    },
+    {
+      "name": "ai office: virtual office renders",
+      "ok": true,
+      "detail": "chars=2016",
+      "screenshot": null
+    },
+    {
+      "name": "ai office: activity view renders",
+      "ok": true,
+      "detail": "chars=3195",
+      "screenshot": null
+    },
+    {
+      "name": "ai office: noticeboard view renders",
+      "ok": true,
+      "detail": "chars=2710",
+      "screenshot": null
+    },
+    {
+      "name": "ai office: telegram view renders",
+      "ok": true,
+      "detail": "chars=3615",
+      "screenshot": null
+    },
+    {
+      "name": "paper: order ticket submitted (SIMULATED)",
+      "ok": true,
+      "detail": "alerts=[''] toast= chars=2787",
+      "screenshot": "13_paper_order_result.png"
+    },
+    {
+      "name": "approvals: centre renders",
+      "ok": true,
+      "detail": "chars=1220 pending_word=False",
+      "screenshot": null
+    },
+    {
+      "name": "kill switch: engaged via UI",
+      "ok": true,
+      "detail": "engaged=True",
+      "screenshot": "16_kill_switch_engaged.png"
+    },
+    {
+      "name": "kill switch: paper order blocked while engaged",
+      "ok": true,
+      "detail": "blocked_signal=True",
+      "screenshot": "17_order_blocked_kill_switch.png"
+    },
+    {
+      "name": "kill switch: lifted and restored",
+      "ok": true,
+      "detail": "lifted=True",
+      "screenshot": "18_kill_switch_lifted.png"
+    },
+    {
+      "name": "audit: log populated after paper/kill actions",
+      "ok": true,
+      "detail": "chars=5926",
+      "screenshot": null
+    },
+    {
+      "name": "paper: oversized order gets risk/capital response",
+      "ok": true,
+      "detail": "signal=True",
+      "screenshot": "20_oversize_order_risk_check.png"
+    },
+    {
+      "name": "shell: hash deep link restores Trading Terminal after reload",
+      "ok": true,
+      "detail": "url=http://127.0.0.1:3000/#/terminal/terminal chars=3849",
+      "screenshot": "20b_deep_link_terminal.png"
+    },
+    {
+      "name": "shell: terminal workspace preference survives reload",
+      "ok": true,
+      "detail": "symbol=RELIANCE preset_intraday=true",
+      "screenshot": null
+    },
+    {
+      "name": "settings: provider/API configuration visible",
+      "ok": true,
+      "detail": "chars=4805",
+      "screenshot": null
+    },
+    {
+      "name": "logout: returns to /login",
+      "ok": true,
+      "detail": "url=http://127.0.0.1:3000/login",
+      "screenshot": "22_after_logout.png"
+    },
+    {
+      "name": "logout: protected root rejects again",
+      "ok": true,
+      "detail": "url=http://127.0.0.1:3000/login?next=%2F",
+      "screenshot": "23_root_after_logout.png"
+    },
+    {
+      "name": "mobile: unified shell at 390px without horizontal overflow",
+      "ok": true,
+      "detail": "overflow=False chars=771",
+      "screenshot": "24_mobile_overview.png"
+    },
+    {
+      "name": "mobile: terminal reachable from workspace tab bar",
+      "ok": true,
+      "detail": "chars=3164 overflow=False",
+      "screenshot": "24b_mobile_terminal.png"
+    },
+    {
+      "name": "mobile: navigation drawer lists workspace sub-views",
+      "ok": true,
+      "detail": "links=4",
+      "screenshot": "24c_mobile_drawer.png"
+    }
+  ],
+  "console_errors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 423 (Locked)",
+      "url": "http://127.0.0.1:3000/#/terminal/paper"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+      "url": "http://127.0.0.1:3000/#/terminal/terminal"
+    }
+  ],
+  "page_errors": [],
+  "failed_requests": [
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/office/stream",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "bad_responses": [
+    {
+      "status": 423,
+      "url": "http://127.0.0.1:3000/api/paper/orders",
+      "method": "POST"
+    },
+    {
+      "status": 422,
+      "url": "http://127.0.0.1:3000/api/paper/orders",
+      "method": "POST"
+    }
+  ]
+}
