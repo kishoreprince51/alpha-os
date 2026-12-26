@@ -96,7 +96,7 @@ Structured trading data (orders, positions, candles, transactions) stays in its 
 
 ## 7. Frontend (Phase 7)
 
-`src/components/knowledge/knowledge-center.tsx` (Knowledge Center, workspace AI Office → Knowledge Center):
+`src/components/knowledge/knowledge-center.tsx` (Knowledge Center, workspace AI Office → Knowledge Center). Verified in a real Chromium browser via `scripts/e2e_vector_rag.py` (26/26 checks) and `scripts/e2e_vector_rag_restart.py` (4/4 checks) — see [E2E_EVIDENCE.md](E2E_EVIDENCE.md). Browser testing also found and fixed an API-response unwrapping bug in the source preview/backup/list loaders and a missing ACL field pass-through in `/api/knowledge/ingest`. Sections:
 
 - **Vector Health**: overall state, backend/provider, collection, dimensions, vector count, index version, embedding model/version/dimension/fingerprint, FTS5 sync status, DB size, backup/restore controls, "Re-index stale models".
 - **Collections**: per-collection document/chunk/vector counts.
@@ -150,4 +150,6 @@ No external service runs for default operation; the SQLite backend avoids Docker
 - Qdrant adapter was tested only for failure/unreachable behaviour here (no Qdrant binary in this environment); it shares the same interface and HTTP contract.
 - SQLite vector search loads collection vectors into memory (fine for thousands of chunks; Qdrant recommended for large corpora).
 - Single-owner application: user-level permissions are owner vs agent ACL + department/owner scope; there are no separate human user accounts.
-- Browser E2E scripts are written and wired into CI but could not run in this environment (missing Chromium system libraries, no root).
+- Browser E2E passed locally (26/26 main journeys + 4/4 restart persistence; see [E2E_EVIDENCE.md](E2E_EVIDENCE.md)) and is wired into CI. Windows runtime verification is still blocked (no Windows host in this environment).
+- Live LLM generation with retrieved context was not exercised (`LLM_PROVIDER=none`); the deterministic CEO fallback verified the citations and retrieved evidence reached the answer.
+- Live Ollama and Qdrant services were not available in this environment; those providers are covered by contract tests and mock servers.

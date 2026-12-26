@@ -27,8 +27,21 @@ def record(name, ok, detail=""):
     print(f"  {'PASS' if ok else 'FAIL'}  {name}  {str(detail)[:200]}")
 
 
+def launch(p):
+    kwargs = {"headless": True}
+    exe = os.environ.get("E2E_CHROMIUM_EXECUTABLE")
+    if exe:
+        kwargs["executable_path"] = exe
+    args = []
+    if os.environ.get("E2E_NO_SANDBOX") == "1" or exe:
+        args += ["--no-sandbox", "--disable-dev-shm-usage"]
+    if args:
+        kwargs["args"] = args
+    return p.chromium.launch(**kwargs)
+
+
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
+    browser = launch(p)
     ctx = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = ctx.new_page()
     page.goto(BASE + "/login", wait_until="domcontentloaded", timeout=60000)
@@ -52,7 +65,7 @@ with sync_playwright() as p:
         return { status: r.status, body: await r.json() };
     }""", query)
     sres = ((search["body"].get("data") or {}).get("results") or [])
-    hit = next((x for x in sres if "drawdown-guard-policy" in (x.get("title") or "")), None)
+    hit = next((x for x in sres if "drawdown-guard-policy" in (x.get("title") or "") or x.get("sourceFile") == filename), None)
     record("restart: persisted document found by new browser session", search["status"] == 200 and hit is not None,
            f"results={[x.get('title') for x in sres][:4]}")
     record("restart: citation/provenance intact after restart", bool(hit) and hit.get("pageNo") == 1 and "chunk#" in (hit.get("citation") or "") and hit.get("sourceFile") == filename,
@@ -64,10 +77,10 @@ with sync_playwright() as p:
     page.locator('aside nav button[data-view="knowledge"]').first.scroll_into_view_if_needed()
     page.locator('aside nav button[data-view="knowledge"]').first.click()
     page.wait_for_timeout(2000)
-    page.locator('button:has-text("Search")').first.click()
+    page.get_by_role("button", name="Search", exact=True).first.click()
     page.wait_for_timeout(800)
     page.fill('input[placeholder="Ask a natural-language question…"]', query)
-    page.locator('button:has-text("Search")').last.click()
+    page.get_by_role("button", name="Search", exact=True).last.click()
     found_ui = False
     for _ in range(25):
         page.wait_for_timeout(800)

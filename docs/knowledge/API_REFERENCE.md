@@ -13,7 +13,7 @@ All endpoints require an authenticated owner session (`ownerGuard()` returns 401
 | POST | `/api/knowledge/documents` | Actions: `delete` {id}; `reindex` {id}; `reindex_all` {onlyStaleModel?, collection?, limit?}; `retry_job` {jobId}; default = ingest text document |
 | POST | `/api/knowledge/search` | Body: `{q, mode: "hybrid"\|"keyword"\|"semantic", topK, collections?, agentRole?, department?, minScore?, similarityThreshold?, rerank?, filters?, versionAware?}`. Owner call (no agentRole) uses OWNER principal; agentRole uses AGENT permissions. Returns `{results, count, meta, warnings}` |
 | POST | `/api/knowledge/search` action=evaluate | Retrieval metrics |
-| POST | `/api/knowledge/ingest` | Ingest single text document or batch `{documents: [...]}` (now supports `department`, `accessScope`, `ownerKey`) |
+| POST | `/api/knowledge/ingest` | Ingest single text document or batch `{documents: [...]}`. Accepts and forwards `department`, `accessScope`, `ownerKey`, `sourceFile`, `mimeType` |
 | GET | `/api/knowledge/jobs?limit=&failed=1` | Ingestion jobs |
 | GET | `/api/knowledge/retrieval-activity?limit=` | Retrieval audit log (citationsJson, filtersJson, warningsJson, latencyMs, topK) |
 | GET | `/api/knowledge/storage` | Storage usage (documents, chunks, vectors, bytes, DB file size, keyword index) |

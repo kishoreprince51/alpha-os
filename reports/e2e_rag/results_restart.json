@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-26T20:11:39",
+  "pass": 4,
+  "fail": 0,
+  "results": [
+    {
+      "name": "restart: health ONLINE after server restart",
+      "ok": true,
+      "detail": "state=ONLINE backend=sqlite vectors=2"
+    },
+    {
+      "name": "restart: persisted document found by new browser session",
+      "ok": true,
+      "detail": "results=['Drawdown Guard Policy']"
+    },
+    {
+      "name": "restart: citation/provenance intact after restart",
+      "ok": true,
+      "detail": "citation=Drawdown Guard Policy (RISK_PORTFOLIO) v1.0.0 p.1 chunk#0 [UNVERIFIED] \u2014 drawdown-guard-policy.md"
+    },
+    {
+      "name": "restart: UI search returns persisted document",
+      "ok": true,
+      "detail": "query=How should the desk act after big losses?"
+    }
+  ]
+}

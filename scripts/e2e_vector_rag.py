@@ -72,8 +72,21 @@ def body(page):
         return ""
 
 
+def launch(p):
+    kwargs = {"headless": True}
+    exe = os.environ.get("E2E_CHROMIUM_EXECUTABLE")
+    if exe:
+        kwargs["executable_path"] = exe
+    args = []
+    if os.environ.get("E2E_NO_SANDBOX") == "1" or exe:
+        args += ["--no-sandbox", "--disable-dev-shm-usage"]
+    if args:
+        kwargs["args"] = args
+    return p.chromium.launch(**kwargs)
+
+
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
+    browser = launch(p)
     ctx = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = ctx.new_page()
     page.on("console", lambda m: console_errors.append({"text": m.text[:300], "url": page.url}) if m.type == "error" else None)
@@ -106,11 +119,15 @@ with sync_playwright() as p:
 
     # ── Vector health (truthful statuses) ──
     def health_check():
-        page.wait_for_timeout(1500)
-        text = body(page)
+        text = ""
+        for _ in range(25):
+            page.wait_for_timeout(800)
+            text = body(page)
+            if "SQLITE" in text.upper() and "local-hash-v1" in text:
+                break
         shot(page, "01_health")
-        record("vector backend shows SQLITE ONLINE", "SQLITE" in text.upper() and "ONLINE" in text.upper(), text[:0] or "backend shown")
-        record("embedding provider shows local model", "local-hash-v1" in text and "LOCAL" in text.upper(), "local-hash-v1 present" if "local-hash-v1" in text else text[:200])
+        record("vector backend shows SQLITE ONLINE", "SQLITE" in text.upper() and "ONLINE" in text.upper(), "backend SQLITE and status ONLINE shown in Vector Health")
+        record("embedding provider shows local model", "local-hash-v1" in text and "LOCAL" in text.upper(), "local-hash-v1 present" if "local-hash-v1" in text else text[:300])
         h = page.evaluate("async () => { const r = await fetch('/api/knowledge/health'); return { status: r.status, body: await r.json() }; }")
         ok = h["status"] == 200 and h["body"].get("ok") is True and h["body"]["data"].get("backend") == "sqlite" and h["body"]["data"].get("state") == "ONLINE"
         record("health API confirms ONLINE + sqlite backend", ok, json.dumps(h["body"].get("data", {}).get("vector", {}))[:220])
@@ -147,7 +164,7 @@ with sync_playwright() as p:
         data = page.evaluate("""async (name) => {
             const r = await fetch('/api/knowledge/documents?limit=100');
             const j = await r.json();
-            return (j.data?.documents || []).find(d => (d.title || '').includes('drawdown-guard-policy')) || null;
+            return (j.data?.documents || []).find(d => d.sourceFile === name || (d.title || '').includes('drawdown-guard-policy')) || null;
         }""", FILENAME)
         if data:
             doc_id[0] = data["id"]
@@ -172,10 +189,10 @@ with sync_playwright() as p:
 
     # ── Semantic/hybrid search with different wording ──
     def search_journey():
-        page.locator('button:has-text("Search")').first.click()  # tab
+        page.get_by_role("button", name="Search", exact=True).first.click()  # tab (not header command palette)
         page.wait_for_timeout(800)
         page.fill('input[placeholder="Ask a natural-language question…"]', QUERY)
-        page.locator('button:has-text("Search")').last.click()
+        page.get_by_role("button", name="Search", exact=True).last.click()
         found = False
         for _ in range(30):
             page.wait_for_timeout(800)
@@ -193,10 +210,14 @@ with sync_playwright() as p:
         # ── Open source document + provenance preview ──
         opened = False
         buttons = page.locator('button:has-text("Open source")')
-        for i in range(min(buttons.count(), 8)):
+        total_buttons = buttons.count()
+        for i in range(min(total_buttons, 8)):
             try:
                 buttons.nth(i).click()
-                page.wait_for_timeout(1000)
+                for _ in range(15):
+                    page.wait_for_timeout(300)
+                    if "Source preview" in body(page):
+                        break
                 t = body(page)
                 if "Source preview" in t and "drawdown-guard-policy" in t:
                     opened = True
@@ -205,7 +226,7 @@ with sync_playwright() as p:
                 continue
         preview_text = body(page)
         shot(page, "04_source_preview")
-        record("source: preview opens returned document", opened and "Source preview" in preview_text, f"buttons={buttons.count()}")
+        record("source: preview opens returned document", opened and "Source preview" in preview_text, f"buttons={total_buttons}")
         record("source: preview shows page/chunk provenance + hash", "chunk#0" in preview_text and "page 1" in preview_text and "hash" in preview_text,
                "chunk#0/page 1/hash" if "chunk#0" in preview_text else preview_text[:200])
         close = page.locator('button:has-text("Close")')

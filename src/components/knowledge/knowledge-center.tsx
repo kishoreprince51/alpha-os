@@ -100,27 +100,27 @@ export function KnowledgeCenter() {
     try { const s = await api("/api/knowledge/storage"); setStorage(s?.data ?? s); } catch { /* ignore */ }
   }, []);
   const loadPerms = React.useCallback(async () => {
-    try { const p = await api("/api/knowledge/permissions"); setPerms(Array.isArray(p?.data) ? p.data : (p?.data?.rows ?? [])); } catch { /* ignore */ }
+    try { const p: any = await api("/api/knowledge/permissions"); setPerms(Array.isArray(p) ? p : (Array.isArray(p?.data) ? p.data : (p?.rows ?? []))); } catch { /* ignore */ }
   }, []);
   const loadBooks = React.useCallback(async () => {
-    try { const b = await api("/api/knowledge/books"); setBooks(b?.data?.books ?? []); setBookStats(b?.data?.stats ?? null); } catch { /* ignore */ }
+    try { const b: any = await api("/api/knowledge/books"); setBooks(b?.books ?? b?.data?.books ?? []); setBookStats(b?.stats ?? b?.data?.stats ?? null); } catch { /* ignore */ }
   }, []);
   const loadComm = React.useCallback(async () => {
-    try { const a = await api("/api/communication/activity?limit=50"); setCommActivity(a?.data?.rows ?? []); const s = await api("/api/communication/stats"); setCommStats(s?.data ?? null); } catch { /* ignore */ }
+    try { const a: any = await api("/api/communication/activity?limit=50"); setCommActivity(a?.rows ?? a?.data?.rows ?? []); const s: any = await api("/api/communication/stats"); setCommStats(s?.data ?? s); } catch { /* ignore */ }
   }, []);
   const loadTrading = React.useCallback(async () => {
     try {
-      const g = await api("/api/knowledge/gaps"); setGaps(g?.data?.rows ?? []);
-      const e = await api("/api/knowledge/experiments"); setExperiments(e?.data?.rows ?? []);
-      const f = await api("/api/knowledge/findings"); setFindings(f?.data?.rows ?? []);
-      const s = await api("/api/knowledge/trading-stats"); setTradingStats(s?.data ?? null);
+      const g: any = await api("/api/knowledge/gaps"); setGaps(g?.rows ?? g?.data?.rows ?? []);
+      const e: any = await api("/api/knowledge/experiments"); setExperiments(e?.rows ?? e?.data?.rows ?? []);
+      const f: any = await api("/api/knowledge/findings"); setFindings(f?.rows ?? f?.data?.rows ?? []);
+      const s: any = await api("/api/knowledge/trading-stats"); setTradingStats(s?.data ?? s);
     } catch { /* ignore */ }
   }, []);
   const loadUploads = React.useCallback(async () => {
-    try { const u = await api("/api/knowledge/upload"); setUploads(u?.data?.rows ?? []); } catch { /* ignore */ }
+    try { const u: any = await api("/api/knowledge/upload"); setUploads(u?.rows ?? u?.data?.rows ?? []); } catch { /* ignore */ }
   }, []);
   const loadBackups = React.useCallback(async () => {
-    try { const b = await api("/api/knowledge/backup"); setBackups(b?.data?.backups ?? []); } catch { /* ignore */ }
+    try { const b: any = await api("/api/knowledge/backup"); setBackups(b?.backups ?? b?.data?.backups ?? []); } catch { /* ignore */ }
   }, []);
 
   React.useEffect(() => {
@@ -161,8 +161,9 @@ export function KnowledgeCenter() {
 
   const viewDocument = async (id: string) => {
     try {
-      const res = await api(`/api/knowledge/documents?id=${encodeURIComponent(id)}`);
-      setDocDetail(res?.data?.document ?? null);
+      const res: any = await api(`/api/knowledge/documents?id=${encodeURIComponent(id)}`);
+      setDocDetail(res?.document ?? res?.data?.document ?? null);
+      setTab("documents");
     } catch (e: any) { setMessage(`Could not load document: ${String(e?.message ?? e)}`); }
   };
 
@@ -220,8 +221,8 @@ export function KnowledgeCenter() {
   const runBackup = async () => {
     setBusyAction("backup");
     try {
-      const res = await api("/api/knowledge/backup", { method: "POST", body: JSON.stringify({ action: "backup" }) });
-      setMessage(res?.ok ? `Backup created: ${res?.data?.filePath ?? "ok"} (${res?.data?.documents ?? 0} docs, ${res?.data?.vectors ?? 0} vectors)` : `Backup failed: ${res?.error ?? res?.data?.error}`);
+      const res: any = await api("/api/knowledge/backup", { method: "POST", body: JSON.stringify({ action: "backup" }) });
+      setMessage(res?.ok === false ? `Backup failed: ${res?.error ?? "failed"}` : `Backup created: ${res?.filePath ?? res?.data?.filePath ?? "ok"} (${res?.documents ?? res?.data?.documents ?? 0} docs, ${res?.vectors ?? res?.data?.vectors ?? 0} vectors)`);
       await loadBackups();
     } catch (e: any) { setMessage(`Backup failed: ${String(e?.message ?? e)}`); }
     setBusyAction(null);
@@ -230,8 +231,8 @@ export function KnowledgeCenter() {
   const runRestore = async (filePath: string) => {
     setBusyAction("restore");
     try {
-      const res = await api("/api/knowledge/backup", { method: "POST", body: JSON.stringify({ action: "restore", filePath }) });
-      setMessage(res?.ok ? `Restored ${res?.data?.documents ?? 0} documents, ${res?.data?.vectors ?? 0} vectors` : `Restore failed: ${res?.error ?? res?.data?.error}`);
+      const res: any = await api("/api/knowledge/backup", { method: "POST", body: JSON.stringify({ action: "restore", filePath }) });
+      setMessage(res?.ok === false ? `Restore failed: ${res?.error ?? "failed"}` : `Restored ${res?.documents ?? res?.data?.documents ?? 0} documents, ${res?.vectors ?? res?.data?.vectors ?? 0} vectors`);
       await load();
     } catch (e: any) { setMessage(`Restore failed: ${String(e?.message ?? e)}`); }
     setBusyAction(null);
@@ -240,8 +241,8 @@ export function KnowledgeCenter() {
   const retryJob = async (jobId: string) => {
     setBusyAction(`retry-${jobId}`);
     try {
-      const res = await api("/api/knowledge/documents", { method: "POST", body: JSON.stringify({ action: "retry_job", jobId }) });
-      setMessage(res?.ok ? "Job retried" : `Retry failed: ${res?.error ?? res?.data?.error ?? "failed"}`);
+      const res: any = await api("/api/knowledge/documents", { method: "POST", body: JSON.stringify({ action: "retry_job", jobId }) });
+      setMessage(res?.ok === false ? `Retry failed: ${res?.error ?? "failed"}` : "Job retried");
       await Promise.all([loadJobs(), loadDocuments(), load()]);
     } catch (e: any) { setMessage(`Retry failed: ${String(e?.message ?? e)}`); }
     setBusyAction(null);

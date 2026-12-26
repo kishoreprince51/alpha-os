@@ -129,3 +129,25 @@ See `docs/phase-8/PHASE_8_REMAINING_WORK.md` for the full list.
 No dependency, Prisma schema, financial calculation, risk rule or API
 contract changed (one additive endpoint: `/api/paper/estimate`). Live trading
 remains disabled in code.
+
+## Vector Database & Semantic Knowledge Retrieval (2026-12-26)
+
+**Status: IMPLEMENTED / TESTED / BROWSER-VERIFIED (local Chromium; Windows runtime verification blocked — no Windows host).**
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Vector backend (SQLite primary, optional Qdrant adapter, no silent fallback) | IMPLEMENTED / TESTED | `src/lib/knowledge/vectorstore.ts`; Prisma `VectorCollection`, `VectorRecord`; sqlite + mock-qdrant + offline tests |
+| Local embeddings (`local-hash-v1` default; Ollama/OpenAI-compatible providers) | IMPLEMENTED / TESTED | `src/lib/knowledge/embeddings.ts`; dimension validation, strict failures, stale-model re-index tests |
+| Ingestion pipeline (PDF/DOCX/XLSX/CSV/HTML/MD/TXT, jobs, dedupe, provenance, originals) | IMPLEMENTED / TESTED | `extract.ts`, `ingestion.ts`, `/api/knowledge/upload`; 112-assertion RAG suite |
+| Hybrid retrieval (semantic + FTS5 BM25, filters, ACL, thresholds, dedup, rerank, citations) | IMPLEMENTED / TESTED | `retrieval.ts`, `keyword.ts`, `context.ts`, `agents.ts` |
+| CEO + agent integration | CEO DONE / department agents PARTIAL | `src/lib/office/ceo.ts`, `/api/knowledge/agent`, `src/lib/communication/index.ts`; live CEO fallback cites indexed doc; live chat loops of every department agent not yet wired |
+| Frontend (Knowledge Center → Vector RAG) | IMPLEMENTED / BROWSER-VERIFIED | `src/components/knowledge/knowledge-center.tsx`; 26/26 Playwright checks + 4/4 restart checks (`reports/e2e_rag/`) |
+| Security (owner guard, ACL, prompt-injection filtering, upload validation, audit logs) | IMPLEMENTED / TESTED | `permissions.ts`, `context.ts`, `extract.ts`; permission isolation and injection tests |
+| Reliability (recovery, backup/restore, delete consistency, restart) | IMPLEMENTED / TESTED | `backup.ts`, `recoverInterruptedJobs`, `scripts/rag_persist_check.mjs`, E2E restart run |
+| Docs | IMPLEMENTED | `docs/knowledge/` (architecture, API, schema, Windows/local setup, backup, security, provenance, E2E evidence, report) |
+| Browser E2E | VERIFIED LOCALLY + WIRED IN CI | `scripts/e2e_vector_rag.py` (26 pass / 0 fail), `scripts/e2e_vector_rag_restart.py` (4 pass / 0 fail); `.github/workflows/ci.yml` browser-e2e steps |
+| Windows verification | BLOCKED | No Windows host; static compatibility reviewed; `docs/knowledge/WINDOWS_LOCAL_SETUP.md` |
+| Performance benchmark | IMPLEMENTED / MEASURED (Linux) | `reports/rag_benchmark.json` — 48 docs in 1858 ms; hybrid avg 15.5 ms, p95 35.5 ms; RSS 255→297 MB |
+| TypeScript / ESLint / build / RAG tests | PASS | `bunx tsc --noEmit` 0; `bun run lint` 0 errors; `bun run build` 0; `bun run test:rag` 112 passed, 0 failed |
+
+Live trading remains disabled (`LIVE_TRADING_ENABLED=false`, `ENABLE_LIVE_ORDER_EXECUTION=false`). Structured trading data stays in relational storage.

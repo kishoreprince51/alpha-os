@@ -25,6 +25,11 @@ export async function POST(req: Request) {
         validationStatus: d.validationStatus,
         trustLevel: d.trustLevel,
         verified: d.verified === true,
+        department: d.department != null ? String(d.department) : undefined,
+        accessScope: d.accessScope != null ? String(d.accessScope) : undefined,
+        ownerKey: d.ownerKey != null ? String(d.ownerKey) : undefined,
+        sourceFile: d.sourceFile != null ? String(d.sourceFile) : null,
+        mimeType: d.mimeType != null ? String(d.mimeType) : null,
         metadata: d.metadata && typeof d.metadata === "object" ? d.metadata : {},
       }));
       const res = await ingestBatch(inputs);
@@ -44,6 +49,11 @@ export async function POST(req: Request) {
       validationStatus: body.validationStatus,
       trustLevel: body.trustLevel,
       verified: body.verified === true,
+      department: body.department != null ? String(body.department) : undefined,
+      accessScope: body.accessScope != null ? String(body.accessScope) : undefined,
+      ownerKey: body.ownerKey != null ? String(body.ownerKey) : undefined,
+      sourceFile: body.sourceFile != null ? String(body.sourceFile) : null,
+      mimeType: body.mimeType != null ? String(body.mimeType) : null,
       metadata: body.metadata && typeof body.metadata === "object" ? body.metadata : {},
     });
     return NextResponse.json({ ok: res.ok, data: res });
