@@ -18,9 +18,13 @@ import { getActiveAccount } from "@/lib/paper-accounts";
 import {
   dec, add, sub, mul, divCeil, ceil2, floor2, minD, maxD, absD, fmt4, fmt2, toNum, inr, ZERO, type Dec,
 } from "./decimal";
+export { dec, fmt4, ZERO, add as addD } from "./decimal";
+export type { Dec } from "./decimal";
+
 import {
   evaluateOrderMath, serializeComputation, type CapitalOrderRequest, type CapitalComputation,
 } from "./compute";
+import { checkOwnerConstitution } from "./owner-constitution";
 
 export type CapitalScope = "PAPER" | "LIVE";
 export type DbClient = Prisma.TransactionClient | typeof db;
@@ -712,7 +716,7 @@ export async function allocateCapital(input: AllocateInput) {
     return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount must be a positive number" };
   }
   if (raw <= 0n) return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount must be greater than zero" };
-  if (raw > dec(MAX_VIRTUAL_CAPITAL_INR)) return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `virtual capital allocation cannot exceed ₹${MAX_VIRTUAL_CAPITAL_INR} per user` };
+      if (raw > dec(MAX_VIRTUAL_CAPITAL_INR)) return { ok: false as const, code: "CAPITAL_LIMIT_EXCEEDED", detail: `virtual capital allocation cannot exceed ₹${MAX_VIRTUAL_CAPITAL_INR} per user` };
   if (raw > dec(1_000_000_000_000)) return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount is too large" };
   if (raw % 100n !== 0n) return { ok: false as const, code: "INVALID_AMOUNT", detail: "amount may have at most 2 decimal places (paise)" };
   const action = input.action;
@@ -724,6 +728,26 @@ export async function allocateCapital(input: AllocateInput) {
     account = await resolveCapitalAccount({ scope: input.scope ?? "PAPER", paperAccountId: input.paperAccountId });
   } catch (e) {
     return { ok: false as const, code: "CAPITAL_ACCOUNT_UNAVAILABLE", detail: (e as Error).message };
+  }
+  // Owner-level capital constitution: cumulative virtual capital across ALL
+  // paper accounts must stay within ₹1,000. This blocks the multiple-account
+  // bypass. Check BEFORE acquiring the lock so we can return early.
+  if (action === "SET" || action === "INCREASE") {
+    const ownerId = "OWNER";
+    const excludeId = account.paperAccountId ?? undefined;
+    let proposedAdditional: Dec;
+    if (action === "SET") {
+      proposedAdditional = raw;
+    } else {
+      const beforeState = await computeState(db, account, await buildPriceMap(account));
+      proposedAdditional = beforeState.assigned + raw;
+    }
+    if (proposedAdditional > 0n) {
+      const ownerViolation = await checkOwnerConstitution(ownerId, proposedAdditional, db, excludeId);
+      if (ownerViolation) {
+        return { ok: false as const, code: ownerViolation.code, detail: ownerViolation.detail };
+      }
+    }
   }
   return withAccountLock(account.id, async () => {
     const fresh = await db.capitalAccount.findUnique({ where: { id: account.id } });

@@ -1,3 +1,5 @@
+import { PaperBrokerAdapter } from "./paper-adapter";
+
 /**
  * Common Broker Adapter Interface
  *
@@ -144,7 +146,7 @@ export interface BrokerAdapter {
 export function createBrokerAdapter(brokerId: string): BrokerAdapter | null {
   if (brokerId === "paper") {
     // Paper broker is always available
-    return null; // Paper broker is handled by src/lib/paper-orders.ts
+    return new PaperBrokerAdapter();
   }
 
   // Live brokers require explicit authorization

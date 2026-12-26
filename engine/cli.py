@@ -27,6 +27,10 @@ from alpha import factors as factors_mod  # noqa: E402
 from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
                    paper, quant, regime, scanner, scanner_rules, smc)
 from alpha import events as ev  # noqa: E402
+from alpha.replay import (events as rpevents, orderbook as rpob, matching as rpmatch,
+                          queue as rpqueue, latency as rplat, slippage as rpslip,
+                          analytics as rpanalytics, ingestion as rpingest,
+                          checkpoint as rpcheckpoint)  # noqa: E402
 from alpha import forensic as fore  # noqa: E402
 from alpha import kronos as kronos_mod  # noqa: E402
 from alpha import risk as riskmod  # noqa: E402
@@ -463,6 +467,118 @@ def cmd_learning_rollback_target(p):
     return lregistry.rollback_target(p.get("versions") or [])
 
 
+# ── replay engine commands ─────────────────────────────────────────────────
+
+def cmd_replay_validate_dataset(p):
+    from alpha.replay.ingestion import validate_dataset
+    return validate_dataset(p.get("dataset") or {})
+
+def cmd_replay_ingest(p):
+    from alpha.replay.ingestion import ingest_events
+    return ingest_events(p.get("records") or [], p.get("source", "UNKNOWN"),
+                        p.get("source_tz", "UTC"))
+
+def cmd_replay_detect_fidelity(p):
+    from alpha.replay.ingestion import detect_fidelity_from_records
+    return {"fidelity": detect_fidelity_from_records(p.get("records") or [])}
+
+def cmd_replay_orderbook_snapshot(p):
+    from alpha.replay.orderbook import OrderBook
+    ob = OrderBook(p.get("symbol", ""), p.get("fidelity", "UNKNOWN"))
+    ob.apply_snapshot(p.get("snapshot") or {}, int(p.get("sequence", 0)),
+                     p.get("timestamp", ""))
+    return ob.to_snapshot()
+
+def cmd_replay_orderbook_delta(p):
+    from alpha.replay.orderbook import OrderBook
+    ob = OrderBook(p.get("symbol", ""), p.get("fidelity", "UNKNOWN"))
+    # rebuild from base snapshot if provided
+    if p.get("base_snapshot"):
+        ob.apply_snapshot(p["base_snapshot"], int(p.get("base_sequence", 0)),
+                         p.get("base_timestamp", ""))
+    ok = ob.apply_delta(p.get("delta") or {}, int(p.get("sequence", 0)),
+                       p.get("timestamp", ""))
+    return {"applied": ok, **ob.to_snapshot()}
+
+def cmd_replay_match(p):
+    from alpha.replay.matching import MatchingEngine, SimulatedOrder
+    from alpha.replay.orderbook import OrderBook
+    ob = OrderBook(p.get("symbol", ""), p.get("fidelity", "UNKNOWN"))
+    if p.get("snapshot"):
+        ob.apply_snapshot(p["snapshot"], int(p.get("sequence", 0)), p.get("timestamp", ""))
+    engine = MatchingEngine(p.get("config") or {})
+    order = SimulatedOrder(
+        order_id=p.get("order_id", "ord-1"),
+        symbol=p.get("symbol", ""),
+        side=p.get("side", "BUY"),
+        order_type=p.get("order_type", "MARKET"),
+        quantity=float(p.get("quantity", 0)),
+        price=p.get("price"),
+        stop_price=p.get("stop_price"),
+        time_in_force=p.get("time_in_force", "GTC"),
+    )
+    result = engine.submit(order, ob, p.get("timestamp", ""))
+    return {"order": result.to_dict(), "book": ob.to_snapshot(),
+            "summary": engine.summary()}
+
+def cmd_replay_queue_estimate(p):
+    from alpha.replay.queue import QueueModel
+    from alpha.replay.orderbook import OrderBook
+    ob = OrderBook(p.get("symbol", ""), p.get("fidelity", "UNKNOWN"))
+    if p.get("snapshot"):
+        ob.apply_snapshot(p["snapshot"], int(p.get("sequence", 0)), p.get("timestamp", ""))
+    qm = QueueModel(p.get("fidelity", "UNKNOWN"))
+    est = qm.estimate(p.get("order_id", "ord-1"), float(p.get("price", 0)),
+                      p.get("side", "BUY"), float(p.get("quantity", 0)), ob)
+    return est.to_dict()
+
+def cmd_replay_latency(p):
+    from alpha.replay.latency import LatencyModel
+    lm = LatencyModel(p.get("config") or {}, int(p.get("seed", 42)))
+    if p.get("stress"):
+        return lm.stress_test(int(p.get("n", 100)), p.get("scenario", "normal"))
+    rec = lm.simulate(p.get("timestamp", "2026-01-01T09:15:00+05:30"))
+    return rec.to_dict()
+
+def cmd_replay_slippage(p):
+    from alpha.replay.slippage import SlippageModel
+    sm = SlippageModel(p.get("config") or {}, int(p.get("seed", 42)))
+    return sm.compute_slippage(p.get("side", "BUY"), float(p.get("qty", 0)),
+                               float(p.get("ref_price", 0)), p.get("bar_volume"),
+                               float(p.get("latency_ms", 0)), p.get("depth"))
+
+def cmd_replay_analytics(p):
+    from alpha.replay.analytics import ExecutionAnalytics
+    ea = ExecutionAnalytics()
+    return ea.compute(p.get("orders") or [], p.get("fills") or [],
+                      p.get("latency_records") or [], p.get("equity_curve"),
+                      float(p.get("start_equity", 0)))
+
+def cmd_replay_event_process(p):
+    from alpha.replay.events import ReplaySession
+    rs = ReplaySession(p.get("session_id", "s1"), int(p.get("seed", 42)))
+    rs.load_events(p.get("events") or [])
+    rs.start()
+    # process with optional callback counting
+    count = rs.processor.process_all()
+    rs.events_processed = count
+    from alpha.replay.events import ReplayState
+    rs.state = ReplayState.COMPLETED if rs.processor.is_complete else ReplayState.RUNNING
+    rs.finished_at = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+    return rs.to_dict()
+
+def cmd_replay_checkpoint_save(p):
+    from alpha.replay.checkpoint import CheckpointManager
+    cm = CheckpointManager(p.get("storage_dir", "data/replay_checkpoints"))
+    path = cm.save(p.get("session_id", "s1"), p.get("checkpoint") or {})
+    return {"saved": path}
+
+def cmd_replay_checkpoint_load(p):
+    from alpha.replay.checkpoint import CheckpointManager
+    cm = CheckpointManager(p.get("storage_dir", "data/replay_checkpoints"))
+    cp = cm.load(p.get("session_id", "s1"), p.get("index"))
+    return {"checkpoint": cp}
+
 def cmd_health(_p):
     try:
         import numpy, pandas, sklearn  # noqa
@@ -546,6 +662,19 @@ COMMANDS = {
     "learning.challenger": cmd_learning_challenger,
     "learning.drift": cmd_learning_drift,
     "learning.rollback_target": cmd_learning_rollback_target,
+    "replay.validate_dataset": cmd_replay_validate_dataset,
+    "replay.ingest": cmd_replay_ingest,
+    "replay.detect_fidelity": cmd_replay_detect_fidelity,
+    "replay.orderbook.snapshot": cmd_replay_orderbook_snapshot,
+    "replay.orderbook.delta": cmd_replay_orderbook_delta,
+    "replay.match": cmd_replay_match,
+    "replay.queue.estimate": cmd_replay_queue_estimate,
+    "replay.latency": cmd_replay_latency,
+    "replay.slippage": cmd_replay_slippage,
+    "replay.analytics": cmd_replay_analytics,
+    "replay.event_process": cmd_replay_event_process,
+    "replay.checkpoint.save": cmd_replay_checkpoint_save,
+    "replay.checkpoint.load": cmd_replay_checkpoint_load,
 }
 
 
