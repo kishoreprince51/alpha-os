@@ -25,7 +25,7 @@ from alpha import backtest_portfolio as bpt  # noqa: E402
 from alpha import risk as risk_mod  # noqa: E402
 from alpha import factors as factors_mod  # noqa: E402
 from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
-                   paper, quant, regime, scanner, scanner_rules, smc)
+                   paper, quant, regime, scanner, scanner_rules, smc, vectorized, vectordb)
 from alpha import events as ev  # noqa: E402
 from alpha.replay import (events as rpevents, orderbook as rpob, matching as rpmatch,
                           queue as rpqueue, latency as rplat, slippage as rpslip,
@@ -589,6 +589,69 @@ def cmd_health(_p):
             "libs": extra}
 
 
+def cmd_vectorized_portfolio(p):
+    bars_list = p.get("bars_list") or []
+    return vectorized.portfolio_simulate(bars_list, p.get("weights"),
+                                         float(p.get("initial_capital", 100000)),
+                                         float(p.get("commission_pct", 0.001)))
+
+
+def cmd_vectorized_sweep(p):
+    bars = _bars(p)
+    grid = p.get("param_grid") or {"fast": [5, 10, 20], "slow": [20, 30, 50]}
+    return vectorized.parameter_sweep(bars, grid)
+
+
+def cmd_vectorized_walkforward(p):
+    bars = _bars(p)
+    grid = p.get("param_grid") or {"fast": [5, 10, 20], "slow": [20, 30, 50]}
+    return vectorized.walk_forward_optimize(bars, grid, int(p.get("n_folds", 5)))
+
+
+def cmd_vectorized_risk(p):
+    bars = _bars(p)
+    return vectorized.risk_metrics(bars)
+
+
+def cmd_vectorized_compare(p):
+    bars = _bars(p)
+    strategies = p.get("strategies") or [{"name": "sma_10_30", "params": {"fast": 10, "slow": 30}}]
+    return vectorized.compare_strategies(bars, strategies)
+
+
+def cmd_vectorized_signals(p):
+    bars = _bars(p)
+    fast = int(p.get("fast", 10))
+    slow = int(p.get("slow", 30))
+    sigs = vectorized.vectorized_sma_signals(bars, fast, slow)
+    return {"signals": [int(x) for x in sigs], "fast": fast, "slow": slow, "n": len(sigs),
+            "label": "SIMULATED"}
+
+
+def cmd_vectordb_ingest(p):
+    return vectordb.ingest_document(p.get("store_path", "data/vectordb"),
+                                    p.get("doc_id", "doc"), p.get("text", ""),
+                                    p.get("metadata"))
+
+
+def cmd_vectordb_search(p):
+    return vectordb.search_documents(p.get("store_path", "data/vectordb"),
+                                    p.get("query", ""), int(p.get("top_k", 5)),
+                                    p.get("mode", "hybrid"))
+
+
+def cmd_vectordb_delete(p):
+    return vectordb.delete_document(p.get("store_path", "data/vectordb"), p.get("doc_id", ""))
+
+
+def cmd_vectordb_list(p):
+    return vectordb.list_documents(p.get("store_path", "data/vectordb"))
+
+
+def cmd_vectordb_stats(p):
+    return vectordb.store_stats(p.get("store_path", "data/vectordb"))
+
+
 COMMANDS = {
     "health": cmd_health,
     "indicators": cmd_indicators,
@@ -675,6 +738,17 @@ COMMANDS = {
     "replay.event_process": cmd_replay_event_process,
     "replay.checkpoint.save": cmd_replay_checkpoint_save,
     "replay.checkpoint.load": cmd_replay_checkpoint_load,
+    "vectorized.portfolio": cmd_vectorized_portfolio,
+    "vectorized.sweep": cmd_vectorized_sweep,
+    "vectorized.walkforward": cmd_vectorized_walkforward,
+    "vectorized.risk": cmd_vectorized_risk,
+    "vectorized.compare": cmd_vectorized_compare,
+    "vectorized.signals": cmd_vectorized_signals,
+    "vectordb.ingest": cmd_vectordb_ingest,
+    "vectordb.search": cmd_vectordb_search,
+    "vectordb.delete": cmd_vectordb_delete,
+    "vectordb.list": cmd_vectordb_list,
+    "vectordb.stats": cmd_vectordb_stats,
 }
 
 
