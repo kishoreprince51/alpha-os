@@ -1,12 +1,29 @@
 "use client";
 
 import * as React from "react";
-import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, ColorType, type IChartApi } from "lightweight-charts";
+import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, LineSeries, LineStyle, ColorType, type IChartApi } from "lightweight-charts";
 
 export type Bar = { ts: string; o: number; h: number; l: number; c: number; v: number };
+export type ChartOverlay = { key: string; values: (number | null)[]; color: string; title?: string; width?: 1 | 2 | 3 };
+export type ChartLevel = { price: number; color?: string; title?: string };
 
-/** Candlestick chart with mandatory TradingView attribution (Apache-2.0 clause). */
-export function PriceChart({ bars, height = 320, title }: { bars: Bar[]; height?: number; title?: string }) {
+const toTime = (ts: string) => Math.floor(new Date(ts).getTime() / 1000) as any;
+
+/** Candlestick chart with mandatory TradingView attribution (Apache-2.0 clause).
+ *  Optional indicator overlays (same-price lines) and horizontal price levels. */
+export function PriceChart({
+  bars,
+  height = 320,
+  title,
+  overlays = [],
+  levels = [],
+}: {
+  bars: Bar[];
+  height?: number;
+  title?: string;
+  overlays?: ChartOverlay[];
+  levels?: ChartLevel[];
+}) {
   const ref = React.useRef<HTMLDivElement>(null);
   const chartRef = React.useRef<IChartApi | null>(null);
 
@@ -36,14 +53,48 @@ export function PriceChart({ bars, height = 320, title }: { bars: Bar[]; height?
     chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     const data = bars
       .slice()
-      .map((b) => ({ time: Math.floor(new Date(b.ts).getTime() / 1000) as any, open: b.o, high: b.h, low: b.l, close: b.c }))
+      .map((b) => ({ time: toTime(b.ts), open: b.o, high: b.h, low: b.l, close: b.c }))
       .sort((a, b) => a.time - b.time);
-    const vdata = bars.slice().map((b) => ({ time: Math.floor(new Date(b.ts).getTime() / 1000) as any, value: b.v, color: b.c >= b.o ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)" })).sort((a, b) => a.time - b.time);
+    const vdata = bars.slice().map((b) => ({ time: toTime(b.ts), value: b.v, color: b.c >= b.o ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)" })).sort((a, b) => a.time - b.time);
     candles.setData(data);
     volume.setData(vdata);
+
+    // Indicator overlays: line series aligned to bar timestamps; nulls skipped.
+    for (const overlay of overlays) {
+      if (!overlay.values || overlay.values.length === 0) continue;
+      const line = chart.addSeries(LineSeries, {
+        color: overlay.color,
+        lineWidth: overlay.width ?? 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        title: overlay.title ?? overlay.key,
+      });
+      const points: Array<{ time: any; value: number }> = [];
+      const n = Math.min(bars.length, overlay.values.length);
+      for (let i = 0; i < n; i++) {
+        const v = overlay.values[i];
+        if (v == null || !Number.isFinite(v)) continue;
+        points.push({ time: toTime(bars[i].ts), value: v });
+      }
+      if (points.length) line.setData(points.sort((a, b) => a.time - b.time));
+    }
+
+    // Horizontal levels (drawing: price line). Never fabricated prices — user adds them.
+    for (const level of levels) {
+      if (!Number.isFinite(level.price)) continue;
+      candles.createPriceLine({
+        price: level.price,
+        color: level.color ?? "#38bdf8",
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: level.title ?? "",
+      });
+    }
+
     chart.timeScale().fitContent();
     return () => { chart.remove(); chartRef.current = null; };
-  }, [bars, height]);
+  }, [bars, height, overlays, levels]);
 
   return (
     <div>
