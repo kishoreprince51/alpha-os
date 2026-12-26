@@ -24,7 +24,7 @@ from alpha import backtest_portfolio as bpt  # noqa: E402
 from alpha import risk as risk_mod  # noqa: E402
 from alpha import factors as factors_mod  # noqa: E402
 from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
-                   paper, quant, regime, scanner, scanner_rules)
+                   paper, quant, regime, scanner, scanner_rules, smc)
 from alpha import events as ev  # noqa: E402
 from alpha import forensic as fore  # noqa: E402
 from alpha import kronos as kronos_mod  # noqa: E402
@@ -177,6 +177,14 @@ def cmd_fno_oi_buildup(p):
 
 def cmd_fno_strategy_catalog(_p):
     return {"templates": STRATEGY_TEMPLATES}
+
+
+def cmd_smc_detect(p):
+    bars = _bars(p)
+    if not bars:
+        raise EngineError("BAD_INPUT", "smc.detect requires non-empty 'bars'")
+    return smc.detect_smc(bars, p.get("timeframe", "1d"),
+                          p.get("instrument", "UNKNOWN"), p.get("source", "UNKNOWN"))
 
 
 def cmd_mock_chain(p):
@@ -485,6 +493,7 @@ COMMANDS = {
     "fno.oi_buildup": cmd_fno_oi_buildup,
     "fno.strategy_catalog": cmd_fno_strategy_catalog,
     "mock.generate": cmd_mock_generate,
+    "smc.detect": cmd_smc_detect,
     "mock.chain": cmd_mock_chain,
     "yahoo.quote": cmd_yahoo_quote,
     "yahoo.bars": cmd_yahoo_bars,
