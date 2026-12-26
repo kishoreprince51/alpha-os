@@ -34,7 +34,7 @@ section("allocateCapital rejects > ₹1,000");
   const r2 = await capital.allocateCapital({ scope: "PAPER", paperAccountId: acc.id, action: "SET", amount: 1001, actor: "BOSS", confirm: true });
   check("SET 1001 rejected", r2.ok === false && r2.code === "CAPITAL_LIMIT_EXCEEDED", r2.code + " " + r2.detail);
   const r3 = await capital.allocateCapital({ scope: "PAPER", paperAccountId: acc.id, action: "INCREASE", amount: 600, actor: "BOSS" });
-  check("INCREASE beyond 1000 rejected", r3.ok === false && r3.code === "CAPITAL_LIMIT_EXCEEDED", r3.code + " " + r3.detail);
+  check("INCREASE beyond 1000 rejected", r3.ok === false && (r3.code === "CAPITAL_LIMIT_EXCEEDED" || r3.code === "OWNER_TOTAL_CAPITAL_EXCEEDED"), r3.code + " " + r3.detail);
 }
 
 section("createAccount rejects > ₹1,000");

@@ -30,7 +30,8 @@ export type CapitalScope = "PAPER" | "LIVE";
 export type DbClient = Prisma.TransactionClient | typeof db;
 
 /** Hard maximum virtual capital allocation per user (₹1,000). Enforced server-side. */
-export const MAX_VIRTUAL_CAPITAL_INR = 1000;
+import { MAX_VIRTUAL_CAPITAL_INR } from "./constants";
+export { MAX_VIRTUAL_CAPITAL_INR } from "./constants";
 const LIVE_VERIFY_MAX_AGE_MS = 24 * 3600 * 1000;
 const OWNER_ACTORS = new Set(["BOSS", "OWNER", "USER"]);
 
