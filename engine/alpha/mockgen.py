@@ -63,6 +63,7 @@ UNIVERSE = [
     ("INDUSINDBK", "IndusInd Bank", "BANK", 980, 1.25, True),
     ("PNB", "Punjab National Bank", "BANK", 105, 1.3, False),
     ("CANBK", "Canara Bank", "BANK", 105, 1.25, False),
+    ("SUZLON", "Suzlon Energy", "ENERGY", 50, 1.5, False),
     ("BPCL", "Bharat Petroleum", "ENERGY", 310, 1.1, False),
     ("HEROMOTOCO", "Hero MotoCorp", "AUTO", 4350, 1.0, False),
 ]

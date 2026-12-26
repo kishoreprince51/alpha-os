@@ -197,7 +197,7 @@ with sync_playwright() as p:
         sym = page.locator("#terminal-symbol")
         if sym.count() > 0:
             try:
-                sym.first.fill("PNB")
+                sym.first.fill("SUZLON")
                 page.wait_for_timeout(3600)
             except Exception:
                 pass
