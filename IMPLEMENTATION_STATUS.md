@@ -190,3 +190,9 @@ Honest assessment: The core engine implementations (replay, vectorized, vector D
 - `scripts/e2e_engine_smoke.mjs` false positive fixed: real owner login and cookie, exact status/envelope checks, 401/422/400 negatives, vectorized risk cross-check, replay matching fill, vector DB ingest/search/delete persistence, QDP honest status, persisted backtest run, optional engine-down fail-closed mode. CI browser job now runs the smoke test.
 - Verified: 28/28 authenticated smoke checks; 8/8 engine-down checks; `bun run build` exit 0.
 - Batches 2–7 (backtesting workflow, tournament, frontend engine UI, security, quant completion, market data, SCA/CI, deployment, full release verification) are NOT started. Verdict remains NOT RELEASE READY.
+
+## Additional Audit Remediation — Batch 1 (2026-12-26)
+
+- `scripts/e2e_engine_smoke.mjs`: removed hardcoded password (E2E_PASSWORD required), added session confirmation, tampered-cookie rejection, logout revocation, malformed JSON 400, DB-failure and engine-down fail-closed modes. Reports: `reports/ADDITIONAL_REMEDIATION_REPORT.md`, `reports/END_TO_END_VERIFICATION_REPORT.md`, `reports/REMAINING_WORK_REGISTER.md`.
+- Verified: main smoke 33/0; engine-down 8/0; DB-failure 8/0; production build exit 0.
+- Batches 2–7 remain open. Live trading stays disabled. Verdict: NOT RELEASE READY.

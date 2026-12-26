@@ -11,8 +11,11 @@
  * calculations and persisted backtest/vector records. A failed assertion
  * exits non-zero. No request is accepted merely because it is below 500.
  *
- * Optional: SMOKE_SKIP_BACKTEST=1 skips the persisted backtest run (for
- * environments without seeded historical bars).
+ * E2E_PASSWORD is required (no hardcoded default). E2E_USERNAME defaults to
+ * "owner". Optional modes:
+ *   SMOKE_SKIP_BACKTEST=1  skip the persisted backtest run
+ *   SMOKE_ENGINE_DOWN=1    expect an engine-transport failure to fail closed
+ *   SMOKE_DB_FAILURE=1     expect a database error on the backtest write to fail closed
  */
 import os from "node:os";
 import path from "node:path";
@@ -20,7 +23,7 @@ import fs from "node:fs";
 
 const BASE = (process.env.BASE_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 const USERNAME = process.env.E2E_USERNAME || "owner";
-const PASSWORD = process.env.E2E_PASSWORD || "AlphaOS@2026Admin!";
+const PASSWORD = process.env.E2E_PASSWORD || "";
 const SYMBOL = (process.env.SMOKE_SYMBOL || "RELIANCE").toUpperCase();
 const SKIP_BACKTEST = process.env.SMOKE_SKIP_BACKTEST === "1";
 
@@ -61,9 +64,10 @@ function absorbCookies(res) {
   return list;
 }
 
-async function request(method, route, body, { auth = true } = {}) {
+async function request(method, route, body, { auth = true, rawCookie = null } = {}) {
   const headers = { ...(body !== undefined ? { "Content-Type": "application/json" } : {}) };
-  if (auth && cookieJar.size) headers.Cookie = cookieHeader();
+  if (rawCookie) headers.Cookie = rawCookie;
+  else if (auth && cookieJar.size) headers.Cookie = cookieHeader();
   const res = await fetch(BASE + route, {
     method,
     headers,
@@ -113,6 +117,10 @@ function expectFail(name, r, expectedStatus, expectedError) {
 }
 
 async function main() {
+  if (!PASSWORD) {
+    console.error("E2E_PASSWORD environment variable is required; set it to the owner test password.");
+    process.exit(1);
+  }
   console.log(`Authenticated engine smoke test — ${BASE}`);
   console.log(`User: ${USERNAME} | backtest symbol: ${SKIP_BACKTEST ? "(skipped)" : SYMBOL}\n`);
 
@@ -146,6 +154,25 @@ async function main() {
     console.log(`\nRESULT: ${passed} passed, ${failures.length} failed`);
     process.exit(failures.length === 0 ? 0 : 1);
   }
+
+  // Optional mode: server pointed at a database where the BacktestRun table is
+  // missing. The API must report a server error, never fabricate a result.
+  if (process.env.SMOKE_DB_FAILURE === "1") {
+    const dbFail = await request("POST", "/api/backtest", { symbol: SYMBOL, strategy: "SMA_CROSS", days: 400 });
+    expectFail("database failure on backtest write fails closed (no fake result)", dbFail, 500, "INTERNAL_ERROR");
+    console.log(`\nRESULT: ${passed} passed, ${failures.length} failed`);
+    process.exit(failures.length === 0 ? 0 : 1);
+  }
+
+  // ── Authenticated session validation and tamper rejection ──────────────────
+  const sessionCheck = await request("GET", "/api/auth/session");
+  expectOk("authenticated GET /api/auth/session confirms the session", sessionCheck, 200,
+    (d) => d.authenticated === true || d.valid === true || "session not reported as authenticated");
+  const goodCookie = cookieHeader();
+  const tamperedCookie = goodCookie.slice(0, -1) + (goodCookie.endsWith("a") ? "b" : "a");
+  const tampered = await request("GET", "/api/backtest", undefined, { rawCookie: tamperedCookie });
+  check("tampered session cookie is rejected with 401", tampered.status === 401 && tampered.json?.ok === false,
+    `status=${tampered.status} body=${tampered.text.slice(0, 200)}`);
 
   // ── Authenticated backtest listing (auth proof + real persisted store) ─────
   const btList = await request("GET", "/api/backtest");
@@ -228,6 +255,18 @@ async function main() {
 
   const badReplayCmd = await request("POST", "/api/replay", { command: "delete_everything" });
   expectFail("unknown replay command rejected with 400 BAD_COMMAND", badReplayCmd, 400, "BAD_COMMAND");
+
+  const malformedRes = await fetch(BASE + "/api/replay", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader() },
+    body: "{not-valid-json",
+    signal: AbortSignal.timeout(30_000),
+  });
+  let malformedJson = null;
+  try { malformedJson = await malformedRes.json(); } catch { /* non-JSON body */ }
+  check("malformed JSON payload is rejected with 400, not 2xx/5xx",
+    malformedRes.status === 400 && malformedJson?.ok === false,
+    `status=${malformedRes.status} body=${JSON.stringify(malformedJson).slice(0, 200)}`);
 
   // ── Local vector database: ingest → search → list → stats → delete ─────────
   const storePath = path.join(os.tmpdir(), `alpha-os-smoke-${Date.now()}-${process.pid}`);
@@ -322,6 +361,16 @@ async function main() {
   } else {
     console.log("  SKIP backtest execution (SMOKE_SKIP_BACKTEST=1)");
   }
+
+  // ── Session revocation: logout must invalidate the existing cookie ────────
+  const oldCookie = cookieHeader();
+  const logout = await request("POST", "/api/auth/logout", {});
+  expectOk("logout revokes the current session", logout, 200,
+    (d) => d.ok === true && d.revoked === true || `unexpected logout payload ${JSON.stringify(d)}`);
+  const afterLogout = await request("GET", "/api/backtest", undefined, { rawCookie: oldCookie });
+  check("revoked session cookie is rejected with 401",
+    afterLogout.status === 401 && afterLogout.json?.ok === false && ["SESSION_EXPIRED", "UNAUTHENTICATED"].includes(afterLogout.json?.error),
+    `status=${afterLogout.status} body=${afterLogout.text.slice(0, 200)}`);
 
   console.log(`\nRESULT: ${passed} passed, ${failures.length} failed`);
   if (failures.length) {
