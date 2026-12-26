@@ -79,6 +79,8 @@ def cmd_market_intel(p):
         lookback=int(p.get("lookback", 20)), generated_at=p.get("generated_at"))
 
 
+
+
 def cmd_market_report(p):
     return market_intel.generate_report(p.get("kind", "PRE_MARKET"), p.get("intel") or {},
                                         fno=p.get("fno"), generated_at=p.get("generated_at"))

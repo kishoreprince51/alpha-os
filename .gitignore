@@ -74,6 +74,8 @@ AlphaOS-Models/
 *.bin
 *.safetensors
 models/
+!src/app/api/models/
+!src/app/api/models/**
 model-cache/
 
 # release archives and generated knowledge corpora (large, reproducible from source)

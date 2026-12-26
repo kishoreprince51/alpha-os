@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { ownerGuard } from "@/lib/auth";
 import { readJson } from "@/lib/api";
-import { kisDocuments, deleteDocument, reindexDocument, ingestDocument } from "@/lib/knowledge";
+import {
+  kisDocuments, deleteDocument, reindexDocument, reindexAllDocuments, retryIngestionJob,
+  ingestDocument, getKnowledgeDocument,
+} from "@/lib/knowledge";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +14,12 @@ export async function GET(req: Request) {
   if (denied) return denied;
   try {
     const url = new URL(req.url);
+    const id = url.searchParams.get("id");
+    if (id) {
+      const doc = await getKnowledgeDocument(id);
+      if (!doc) return NextResponse.json({ ok: false, error: "NOT_FOUND" }, { status: 404 });
+      return NextResponse.json({ ok: true, data: { document: doc } });
+    }
     const collection = url.searchParams.get("collection") ?? undefined;
     const limit = Number(url.searchParams.get("limit") ?? 100);
     const docs = await kisDocuments(collection, limit);
@@ -33,6 +42,18 @@ export async function POST(req: Request) {
       const res = await reindexDocument(String(body.id));
       return NextResponse.json({ ok: res.ok, data: res });
     }
+    if (body?.action === "reindex_all") {
+      const res = await reindexAllDocuments({
+        onlyStaleModel: body.onlyStaleModel === true,
+        collection: body.collection ? String(body.collection) : undefined,
+        limit: Number(body.limit ?? 500),
+      });
+      return NextResponse.json({ ok: true, data: res });
+    }
+    if (body?.action === "retry_job" && body?.jobId) {
+      const res = await retryIngestionJob(String(body.jobId));
+      return NextResponse.json({ ok: res.ok, data: res });
+    }
     // Default: ingest a single document.
     const res = await ingestDocument({
       collection: String(body.collection ?? ""),
@@ -48,6 +69,9 @@ export async function POST(req: Request) {
       trustLevel: body.trustLevel,
       verified: body.verified === true,
       metadata: body.metadata && typeof body.metadata === "object" ? body.metadata : {},
+      department: body.department ? String(body.department) : undefined,
+      accessScope: body.accessScope ? String(body.accessScope) : undefined,
+      ownerKey: body.ownerKey ? String(body.ownerKey) : undefined,
     });
     return NextResponse.json({ ok: res.ok, data: res });
   } catch (e) {

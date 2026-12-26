@@ -56,7 +56,7 @@ export async function listAccounts() {
 export async function createAccount(name: string, initialCapital: number, note?: string) {
   if (!name?.trim()) throw new Error("ACCOUNT_NAME_REQUIRED");
   if (!(initialCapital > 0) || !Number.isFinite(initialCapital)) throw new Error("INVALID_CAPITAL");
-  if (initialCapital > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED");
+  if (initialCapital > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
   const acc = await db.paperAccount.create({
     data: { name: name.trim().slice(0, 80), initialCapital: Math.round(initialCapital * 100) / 100, note: note?.slice(0, 300) },
   });
@@ -83,7 +83,7 @@ export async function activateAccount(id: string) {
  * trading budget and the paper account capital can never diverge. */
 export async function setInitialCapital(id: string, amount: number) {
   if (!(amount > 0) || !Number.isFinite(amount)) throw new Error("INVALID_CAPITAL");
-  if (amount > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED");
+  if (amount > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
   const acc = await db.paperAccount.findUnique({ where: { id } });
   if (!acc) throw new Error("ACCOUNT_NOT_FOUND");
   const before = acc.initialCapital;

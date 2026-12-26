@@ -31,6 +31,7 @@ export async function POST(req: Request) {
     const msg = e instanceof Error ? e.message : String(e);
     if (msg === "INVALID_CAPITAL") return fail("INVALID_CAPITAL", "initialCapital must be a positive number", 400);
     if (msg === "ACCOUNT_NAME_REQUIRED") return fail("ACCOUNT_NAME_REQUIRED", "name is required", 400);
+    if (msg === "CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000") return fail("CAPITAL_LIMIT_EXCEEDED", "maximum virtual capital per user is ₹1,000", 400);
     return handleError(e);
   }
 }
@@ -55,6 +56,7 @@ export async function PATCH(req: Request) {
     const msg = e instanceof Error ? e.message : String(e);
     if (msg === "INVALID_CAPITAL") return fail("INVALID_CAPITAL", "initialCapital must be a positive number", 400);
     if (msg === "ACCOUNT_NOT_FOUND") return fail("ACCOUNT_NOT_FOUND", "unknown account id", 404);
+    if (msg === "CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000") return fail("CAPITAL_LIMIT_EXCEEDED", "maximum virtual capital per user is ₹1,000", 400);
     if (msg === "ALLOCATION_BELOW_COMMITTED") return fail("ALLOCATION_BELOW_COMMITTED", "New capital is below committed capital (reserved + invested + charges − realized). Cancel orders or close positions first.", 409);
     if (msg === "INVALID_AMOUNT" || msg === "CONFIRMATION_REQUIRED" || msg === "UNAUTHORIZED_ACTOR") return fail(msg, "Capital allocation rejected by the Capital Enforcement Engine", 400);
     return handleError(e);
