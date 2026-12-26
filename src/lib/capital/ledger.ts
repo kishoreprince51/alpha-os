@@ -24,9 +24,8 @@ export type { Dec } from "./decimal";
 import {
   evaluateOrderMath, serializeComputation, type CapitalOrderRequest, type CapitalComputation,
 } from "./compute";
-import { checkOwnerConstitution } from "./owner-constitution";
-
-export const MAX_VIRTUAL_CAPITAL_INR = 1000;
+import { checkOwnerConstitution, MAX_VIRTUAL_CAPITAL_INR } from "./owner-constitution";
+export { MAX_VIRTUAL_CAPITAL_INR };
 
 export type CapitalScope = "PAPER" | "LIVE";
 export type DbClient = Prisma.TransactionClient | typeof db;
@@ -732,8 +731,10 @@ export async function allocateCapital(input: AllocateInput) {
     return { ok: false as const, code: "CAPITAL_ACCOUNT_UNAVAILABLE", detail: (e as Error).message };
   }
   // Owner-level capital constitution: cumulative virtual capital across ALL
-  // paper accounts must stay within ₹1,000. This blocks the multiple-account
-  // bypass. Check BEFORE acquiring the lock so we can return early.
+  // paper accounts must stay within ₹1,000. The owner-wide lock serializes the
+  // check and the write across accounts so concurrent requests on different
+  // accounts cannot both pass the owner check (single-writer SQLite app).
+  return withAccountLock("OWNER_CAPITAL", async () => {
   if (action === "SET" || action === "INCREASE") {
     const ownerId = "OWNER";
     const excludeId = account.paperAccountId ?? undefined;
@@ -799,6 +800,7 @@ export async function allocateCapital(input: AllocateInput) {
       `Boss ${action}: assigned capital ${inr(current)} → ${inr(next)} (${fresh.scope})`,
       { action, previousAssigned: fmt4(current), newAssigned: fmt4(next), reason: input.reason ?? null }).catch(() => {});
     return { ok: true as const, previousAssigned: current, newAssigned: next, state: updated.after, account: updated.acc };
+  });
   });
 }
 

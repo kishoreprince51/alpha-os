@@ -57,16 +57,27 @@ export async function createAccount(name: string, initialCapital: number, note?:
   if (!name?.trim()) throw new Error("ACCOUNT_NAME_REQUIRED");
   if (!(initialCapital > 0) || !Number.isFinite(initialCapital)) throw new Error("INVALID_CAPITAL");
   if (initialCapital > 1000) throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
-  const acc = await db.paperAccount.create({
-    data: { name: name.trim().slice(0, 80), initialCapital: Math.round(initialCapital * 100) / 100, note: note?.slice(0, 300) },
+  const { withAccountLock, ensurePaperCapitalAccount } = await import("@/lib/capital");
+  // Same owner-wide lock as allocateCapital: cumulative capital across all
+  // paper accounts (including the new account) must not exceed ₹1,000. The
+  // check runs before any row is created, so a rejection leaves no partial state.
+  return withAccountLock("OWNER_CAPITAL", async () => {
+    const capRows = await db.capitalAccount.findMany({ select: { assignedCapital: true } });
+    const usedPaise = capRows.reduce((sum, c) => sum + Math.round(Number(c.assignedCapital) * 100), 0);
+    const newPaise = Math.round(initialCapital * 100);
+    if (usedPaise + newPaise > 100000) {
+      throw new Error("CAPITAL_LIMIT_EXCEEDED: maximum virtual capital per user is ₹1,000");
+    }
+    const acc = await db.paperAccount.create({
+      data: { name: name.trim().slice(0, 80), initialCapital: Math.round(initialCapital * 100) / 100, note: note?.slice(0, 300) },
+    });
+    await audit("USER", "PAPER_ACCOUNT_CREATED", "PaperAccount", acc.id,
+      `Paper account "${acc.name}" created with virtual capital ₹${acc.initialCapital} (SIMULATED — no real money)`,
+      { initialCapital: acc.initialCapital });
+    // CAPITAL CONSTITUTION: every paper account gets its own capital ledger.
+    await ensurePaperCapitalAccount(acc);
+    return acc;
   });
-  await audit("USER", "PAPER_ACCOUNT_CREATED", "PaperAccount", acc.id,
-    `Paper account "${acc.name}" created with virtual capital ₹${acc.initialCapital} (SIMULATED — no real money)`,
-    { initialCapital: acc.initialCapital });
-  // CAPITAL CONSTITUTION: every paper account gets its own capital ledger.
-  const { ensurePaperCapitalAccount } = await import("@/lib/capital");
-  await ensurePaperCapitalAccount(acc);
-  return acc;
 }
 
 export async function activateAccount(id: string) {

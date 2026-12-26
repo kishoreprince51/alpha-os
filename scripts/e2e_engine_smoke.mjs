@@ -337,6 +337,25 @@ async function main() {
   const badQdpCmd = await request("POST", "/api/qdp", { command: "run_live" });
   expectFail("unknown qdp command rejected with 400 BAD_COMMAND", badQdpCmd, 400, "BAD_COMMAND");
 
+  // ── QuantDinger API V2 adapter: auth, compatibility, validation, errors ─────
+  const anonQda = await request("POST", "/api/qda", { command: "compat" }, { auth: false });
+  expectFail("unauthenticated /api/qda rejected", anonQda, 401, "UNAUTHENTICATED");
+  const qdaCompat = await request("POST", "/api/qda", { command: "compat" });
+  expectOk("qda.compat returns API V2 compatibility matrix", qdaCompat, 200, (d) =>
+    isObj(d) && isObj(d.supported) && isObj(d.not_supported) && Array.isArray(d.unsupported_features)
+      && typeof d.supported.initialize === "string" && typeof d.supported.order_target_percent === "string"
+      || "compatibility matrix shape mismatch");
+  const goodSrc = "def initialize(context):\n    context.set_universe(['RELIANCE'])\n\ndef handle_data(context, data):\n    order_target_percent('RELIANCE', 0.5)\n";
+  const qdaValid = await request("POST", "/api/qda", { command: "validate", source: goodSrc });
+  expectOk("qda.validate accepts a valid API V2 strategy", qdaValid, 200, (d) =>
+    d.valid === true && Array.isArray(d.errors) && d.errors.length === 0 || `validation=${JSON.stringify(d).slice(0, 200)}`);
+  const qdaInvalid = await request("POST", "/api/qda", { command: "validate", source: "print('no lifecycle functions')" });
+  expectOk("qda.validate reports missing lifecycle functions", qdaInvalid, 200, (d) =>
+    d.valid === false && Array.isArray(d.errors) && d.errors.includes("MISSING_INITIALIZE") && d.errors.includes("MISSING_HANDLE_DATA")
+      || `validation=${JSON.stringify(d).slice(0, 200)}`);
+  const badQdaCmd = await request("POST", "/api/qda", { command: "run_live" });
+  expectFail("unknown qda command rejected with 400 BAD_COMMAND", badQdaCmd, 400, "BAD_COMMAND");
+
   // ── Backtesting API: validation, real run, persisted record ────────────────
   const btBadStrategy = await request("POST", "/api/backtest", { symbol: SYMBOL, strategy: "NO_SUCH_STRATEGY" });
   expectFail("backtest rejects unknown strategy with 400 BAD_REQUEST", btBadStrategy, 400, "BAD_REQUEST");
