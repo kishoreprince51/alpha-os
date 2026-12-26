@@ -366,7 +366,7 @@ model PortfolioSnapshot {
 
 model RiskConfig {
   id                        String   @id @default("default")
-  capital                   Float    @default(1000000) // ₹10,00,000 virtual
+  capital                   Float    @default(1000) // ₹1,000 virtual (hard max per user)
   maxRiskPerTradePct        Float    @default(0.5)
   dailyLossLimitPct         Float    @default(1.5)
   weeklyDdLimitPct          Float    @default(6)
