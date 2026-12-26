@@ -193,6 +193,14 @@ with sync_playwright() as p:
         except Exception as exc:
             record("terminal: horizontal level drawing added", False, f"exception: {type(exc).__name__} {exc}"[:200])
         # place a small simulated order from the terminal ticket (confirm step first)
+        # Use a low-priced symbol so the order fits the ₹1,000 virtual capital cap.
+        sym = page.locator("#terminal-symbol")
+        if sym.count() > 0:
+            try:
+                sym.first.fill("PNB")
+                page.wait_for_timeout(3600)
+            except Exception:
+                pass
         qty = page.locator("#terminal-qty")
         if qty.count() > 0:
             try:
@@ -234,6 +242,14 @@ with sync_playwright() as p:
             record("terminal: blotter CSV export downloads", fname.endswith(".csv"), f"file={fname}")
         except Exception as exc:
             record("terminal: blotter CSV export downloads", False, f"exception: {type(exc).__name__} {exc}"[:200])
+        # restore RELIANCE as the persisted symbol for the deep-link reload check
+        try:
+            sym = page.locator("#terminal-symbol")
+            if sym.count() > 0:
+                sym.first.fill("RELIANCE")
+                page.wait_for_timeout(3600)
+        except Exception:
+            pass
         # switch preset to Intraday: timeframe 5M + indicators change; persisted for reload check
         try:
             page.get_by_role("group", name="Workspace presets").get_by_role("button", name="Intraday").click()
