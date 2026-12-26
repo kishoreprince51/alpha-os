@@ -157,3 +157,21 @@ Live trading remains disabled (`LIVE_TRADING_ENABLED=false`, `ENABLE_LIVE_ORDER_
 - Baseline audit report: `docs/audit/BASELINE_AUDIT_2026-12-26.md` (Phase 0-1, remote `release/github-publication` merged, verified finding register). Verdict: **NOT RELEASE READY**.
 - Telegram bot tokens (`TelegramConfig`, `CompanionBotConfig`) are now stored with AES-256-GCM field encryption, versioned ciphertext, key ring and rotation script. Disconnect clears the stored token. Guide: `docs/security/FIELD_ENCRYPTION.md`.
 - Verified: `scripts/test_field_cipher.mjs` 32/0, rotation script on isolated DB, tsc, lint, build. Full encryption-at-rest, backups, tournament, market-data, SCA, deployment and browser E2E phases remain open (see report).
+## Alpha OS Native Replay, Vectorized Research & Vector DB (2026-12-26)
+
+**Status: IMPLEMENTED / TESTED.**
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Native event-driven replay engine (events, orderbook L1/L2/L3, matching, queue, latency, slippage, analytics, ingestion, checkpoint) | IMPLEMENTED / TESTED | `engine/alpha/replay/` (10 modules, 1,843 lines); `engine/tests/test_replay_engine.py` (39 tests); 14 CLI commands |
+| Owner-level ₹1,000 cumulative capital constitution | IMPLEMENTED / TESTED | `src/lib/capital/owner-constitution.ts`; wired into `allocateCapital`; blocks multiple-account bypass |
+| Broker abstraction fix (paper adapter returned) | IMPLEMENTED / TESTED | `src/lib/broker/adapter.ts` — `createBrokerAdapter("paper")` now returns `PaperBrokerAdapter` |
+| SMC look-ahead stability | IMPLEMENTED / TESTED | `engine/tests/test_smc.py` — `test_lookahead_stability` proves future candles do not change prior signals |
+| Native vectorized research engine | IMPLEMENTED / TESTED | `engine/alpha/vectorized.py` — portfolio simulation, parameter sweep, walk-forward optimization, risk metrics, strategy comparison, SMA signals, RSI; 6 CLI commands |
+| Local vector database (semantic retrieval) | IMPLEMENTED / TESTED | `engine/alpha/vectordb.py` — TF-IDF embeddings, chunking, hybrid search, deduplication, deletion, persistence; 6 CLI commands |
+| TS typecheck | PASS | `bunx tsc --noEmit` exit 0 |
+| Production build | PASS | `bun run build` exit 0 |
+| ESLint | PASS | 0 errors, 7 warnings |
+| Engine tests | PASS | 663 passed |
+
+Remaining (not implemented in this session): QuantDinger full execution pipeline beyond discovery, frontend Strategy Lab wiring for replay/vectorized, Tauri frontendDist path alignment (../out vs .next/standalone), E2E test expansion, security deep-dive audit report, comprehensive documentation updates.
