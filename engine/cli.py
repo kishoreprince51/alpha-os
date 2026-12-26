@@ -77,13 +77,6 @@ def cmd_market_intel(p):
         lookback=int(p.get("lookback", 20)), generated_at=p.get("generated_at"))
 
 
-def cmd_smc_detect(p):
-    bars = _bars(p)
-    if not bars:
-        raise EngineError("BAD_INPUT", "smc.detect requires non-empty 'bars'")
-    evs = smc.detect_all(bars, instrument=p.get("instrument", ""), exchange=p.get("exchange", ""),
-                          timeframe=p.get("timeframe", "1d"), source=p.get("source", ""))
-    return {"events": smc.to_dict_list(evs), "count": len(evs)}
 
 
 def cmd_market_report(p):
@@ -186,6 +179,14 @@ def cmd_fno_oi_buildup(p):
 
 def cmd_fno_strategy_catalog(_p):
     return {"templates": STRATEGY_TEMPLATES}
+
+
+def cmd_smc_detect(p):
+    bars = _bars(p)
+    if not bars:
+        raise EngineError("BAD_INPUT", "smc.detect requires non-empty 'bars'")
+    return smc.detect_smc(bars, p.get("timeframe", "1d"),
+                          p.get("instrument", "UNKNOWN"), p.get("source", "UNKNOWN"))
 
 
 def cmd_mock_chain(p):
@@ -494,8 +495,8 @@ COMMANDS = {
     "fno.oi_buildup": cmd_fno_oi_buildup,
     "fno.strategy_catalog": cmd_fno_strategy_catalog,
     "mock.generate": cmd_mock_generate,
-    "mock.chain": cmd_mock_chain,
     "smc.detect": cmd_smc_detect,
+    "mock.chain": cmd_mock_chain,
     "yahoo.quote": cmd_yahoo_quote,
     "yahoo.bars": cmd_yahoo_bars,
     "events.proximity": cmd_events_proximity,
