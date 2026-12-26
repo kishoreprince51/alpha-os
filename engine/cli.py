@@ -25,7 +25,8 @@ from alpha import backtest_portfolio as bpt  # noqa: E402
 from alpha import risk as risk_mod  # noqa: E402
 from alpha import factors as factors_mod  # noqa: E402
 from alpha import (fno, indicators, intraday, market_intel, mockgen, orders as orders_mod,  # noqa: E402
-                   paper, quant, regime, scanner, scanner_rules, smc, vectorized, vectordb)
+                   paper, quant, quantdinger_pipeline as qdp, regime, scanner, scanner_rules, smc,
+                   vectorized, vectordb)
 from alpha import events as ev  # noqa: E402
 from alpha.replay import (events as rpevents, orderbook as rpob, matching as rpmatch,
                           queue as rpqueue, latency as rplat, slippage as rpslip,
@@ -652,6 +653,26 @@ def cmd_vectordb_stats(p):
     return vectordb.store_stats(p.get("store_path", "data/vectordb"))
 
 
+def cmd_qdp_validate(p):
+    return qdp.validate_strategy(p.get("strategy", {}))
+
+
+def cmd_qdp_compile(p):
+    return qdp.compile_strategy(p.get("strategy", {}), p.get("target_market", "NSE"))
+
+
+def cmd_qdp_pipeline_status(p):
+    return qdp.pipeline_status(p.get("strategy", {}))
+
+
+def cmd_qdp_inventory_summary(p):
+    return qdp.inventory_summary(p.get("inventory", {}))
+
+
+def cmd_qdp_risk_check(p):
+    return qdp.risk_check(p.get("order", {}), p.get("capital_state", {}))
+
+
 COMMANDS = {
     "health": cmd_health,
     "indicators": cmd_indicators,
@@ -749,6 +770,11 @@ COMMANDS = {
     "vectordb.delete": cmd_vectordb_delete,
     "vectordb.list": cmd_vectordb_list,
     "vectordb.stats": cmd_vectordb_stats,
+    "qdp.validate": cmd_qdp_validate,
+    "qdp.compile": cmd_qdp_compile,
+    "qdp.pipeline_status": cmd_qdp_pipeline_status,
+    "qdp.inventory_summary": cmd_qdp_inventory_summary,
+    "qdp.risk_check": cmd_qdp_risk_check,
 }
 
 
