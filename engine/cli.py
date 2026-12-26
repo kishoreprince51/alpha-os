@@ -9,6 +9,7 @@ This is the transport used by the Next.js server in this workspace
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import sys
 from datetime import datetime
 
@@ -30,6 +31,7 @@ from alpha import forensic as fore  # noqa: E402
 from alpha import kronos as kronos_mod  # noqa: E402
 from alpha import risk as riskmod  # noqa: E402
 from alpha import yahoo as yh  # noqa: E402
+from alpha import quantdinger_adapter as qd  # noqa: E402
 from alpha.learning import dataset as ldataset, experiments as lexperiments, models as lmodels, registry as lregistry  # noqa: E402
 from alpha.trade_decision import (assess_regime, build_context, evaluate_trade_request,  # noqa: E402
                                   manage_position_request, post_trade_review_request)
@@ -275,6 +277,26 @@ def cmd_backtest_run(p):
         raise EngineError("BAD_INPUT", "backtest.run requires non-empty 'bars' (daily 1d OHLCV)")
     return bt.run(bars, p.get("strategy", "SMA_CROSS"), p.get("params") or {}, p.get("config") or {})
 
+def cmd_quantdinger_inventory(p):
+    """Return verified QuantDinger discovery inventory (metadata only)."""
+    root = p.get("root")
+    inv = qd.inventory(Path(root)) if root else qd.inventory()
+    # Optional pagination for strategies/indicators
+    limit = int(p.get("limit", 50))
+    offset = int(p.get("offset", 0))
+    strategies = inv.get("strategies", [])[offset:offset+limit]
+    indicators = inv.get("indicators", [])[offset:offset+limit]
+    return {
+        "status": inv.get("status"),
+        "counts": inv.get("counts", {}),
+        "commit_sha": inv.get("commit_sha"),
+        "license": inv.get("license"),
+        "strategies": strategies,
+        "indicators": indicators,
+        "all_strategies_crypto": inv.get("all_strategies_crypto"),
+        "strategies_needing_india_adaptation": inv.get("strategies_needing_india_adaptation"),
+    }
+
 
 def cmd_factors_experiment(p):
     frames = p.get("frames") or {}
@@ -476,6 +498,7 @@ COMMANDS = {
     "order.trailing_update": cmd_order_trailing_update,
     "order.partial_plan": cmd_order_partial_plan,
     "backtest.run": cmd_backtest_run,
+    "quantdinger.inventory": cmd_quantdinger_inventory,
     "risk.portfolio": cmd_risk_portfolio,
     "factors.experiment": cmd_factors_experiment,
     "factor.diagnostics": cmd_factor_diagnostics,
