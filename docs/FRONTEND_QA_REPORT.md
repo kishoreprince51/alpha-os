@@ -13,6 +13,11 @@ Run date: 2026-12-26 (IST). Scope: Phase 1 unified shell + Trading Terminal.
 - Result: 57 pass / 0 fail. Console errors: 3 (expected 422/423 risk + kill-switch responses). Page errors: 0. Failed requests: 8 (office SSE aborts on navigation, expected). Bad responses: 4 (422/423 expected risk rejections).
 - Evidence: `reports/e2e_design/results.json` and screenshots `04b_terminal_relinace_loaded.png`, `04c_terminal_order_result.png`, `04e_terminal_intraday_preset.png`, `24b_mobile_terminal.png`, `24c_mobile_drawer.png`.
 
+## CI (GitHub Actions)
+- Run: 51924754259 on `release/github-publication` → success.
+- Jobs: Browser E2E, Python engine tests, Auth/API/security, TS+build, ESLint, Dependency audit — all success.
+- Remote SHA: 2a0dfc47bb6c6879f74916a542e53bc7ec48fd58 (matches local).
+
 ## Mobile
 - 390px viewport: no horizontal overflow. Terminal reachable from workspace tab bar. Navigation drawer lists sub-views. PASS.
 

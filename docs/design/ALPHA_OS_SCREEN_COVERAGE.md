@@ -61,4 +61,4 @@ Status legend: DONE · PARTIAL · NOT DONE · BLOCKED · NOT APPLICABLE.
 | ESLint (`bun run lint`) | PASS | 0 errors, 6 pre-existing warnings |
 | Production build (`bun run build`) | PASS | BUILD_ID `Z1MeSCRmREDEDDg12SQfX` |
 | Browser E2E (`scripts/e2e_browser.py`) | PASS | 57/0, desktop + 390px mobile, deep-link reload; `reports/e2e_design/results.json` |
-| Remote commit verified | pending | after commit/push |
+| Remote commit verified | PASS | release/github-publication @ 2a0dfc47bb6c6879f74916a542e53bc7ec48fd58; CI run 51924754259 success (6 jobs) |
