@@ -26,6 +26,8 @@ import {
 } from "./compute";
 import { checkOwnerConstitution } from "./owner-constitution";
 
+export const MAX_VIRTUAL_CAPITAL_INR = 1000;
+
 export type CapitalScope = "PAPER" | "LIVE";
 export type DbClient = Prisma.TransactionClient | typeof db;
 const LIVE_VERIFY_MAX_AGE_MS = 24 * 3600 * 1000;

@@ -131,6 +131,7 @@ jobs:
             -H "content-type: application/json" \
             -d "{\"setupToken\":\"$OWNER_SETUP_TOKEN\",\"ownerName\":\"CI Owner\",\"username\":\"owner\",\"password\":\"$AUTH_SESSION_PASSWORD\",\"confirmPassword\":\"$AUTH_SESSION_PASSWORD\",\"recoveryMethod\":\"EMAIL\"}"
       - name: Auth subsystem tests (isolated DB)
+        # (field encryption tests run above; rotation script is verified in docs/security/FIELD_ENCRYPTION.md)
         env:
           TEST_DATABASE_URL: file:../db/ci-auth.db
         run: |
@@ -139,6 +140,9 @@ jobs:
           DATABASE_URL=file:../db/ci-auth.db TEST_DATABASE_URL=file:../db/ci-auth.db bun run scripts/test_auth.mjs
       - name: Security regression tests (hardened routes)
         run: bun run scripts/test_public_routes.mjs
+
+      - name: Field encryption and Telegram token tests
+        run: bun run scripts/test_field_cipher.mjs
       - name: API integration tests
         run: bun run scripts/api_test.mjs
       - name: Show server log on failure

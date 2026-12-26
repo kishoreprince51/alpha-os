@@ -151,3 +151,9 @@ remains disabled in code.
 | TypeScript / ESLint / build / RAG tests | PASS | `bunx tsc --noEmit` 0; `bun run lint` 0 errors; `bun run build` 0; `bun run test:rag` 112 passed, 0 failed |
 
 Live trading remains disabled (`LIVE_TRADING_ENABLED=false`, `ENABLE_LIVE_ORDER_EXECUTION=false`). Structured trading data stays in relational storage.
+
+## Audit baseline and field encryption (2026-12-26)
+
+- Baseline audit report: `docs/audit/BASELINE_AUDIT_2026-12-26.md` (Phase 0-1, remote `release/github-publication` merged, verified finding register). Verdict: **NOT RELEASE READY**.
+- Telegram bot tokens (`TelegramConfig`, `CompanionBotConfig`) are now stored with AES-256-GCM field encryption, versioned ciphertext, key ring and rotation script. Disconnect clears the stored token. Guide: `docs/security/FIELD_ENCRYPTION.md`.
+- Verified: `scripts/test_field_cipher.mjs` 32/0, rotation script on isolated DB, tsc, lint, build. Full encryption-at-rest, backups, tournament, market-data, SCA, deployment and browser E2E phases remain open (see report).
