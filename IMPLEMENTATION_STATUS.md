@@ -129,3 +129,22 @@ See `docs/phase-8/PHASE_8_REMAINING_WORK.md` for the full list.
 No dependency, Prisma schema, financial calculation, risk rule or API
 contract changed (one additive endpoint: `/api/paper/estimate`). Live trading
 remains disabled in code.
+
+## Alpha OS Native Replay, Vectorized Research & Vector DB (2026-12-26)
+
+**Status: IMPLEMENTED / TESTED.**
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Native event-driven replay engine (events, orderbook L1/L2/L3, matching, queue, latency, slippage, analytics, ingestion, checkpoint) | IMPLEMENTED / TESTED | `engine/alpha/replay/` (10 modules, 1,843 lines); `engine/tests/test_replay_engine.py` (39 tests); 14 CLI commands |
+| Owner-level ₹1,000 cumulative capital constitution | IMPLEMENTED / TESTED | `src/lib/capital/owner-constitution.ts`; wired into `allocateCapital`; blocks multiple-account bypass |
+| Broker abstraction fix (paper adapter returned) | IMPLEMENTED / TESTED | `src/lib/broker/adapter.ts` — `createBrokerAdapter("paper")` now returns `PaperBrokerAdapter` |
+| SMC look-ahead stability | IMPLEMENTED / TESTED | `engine/tests/test_smc.py` — `test_lookahead_stability` proves future candles do not change prior signals |
+| Native vectorized research engine | IMPLEMENTED / TESTED | `engine/alpha/vectorized.py` — portfolio simulation, parameter sweep, walk-forward optimization, risk metrics, strategy comparison, SMA signals, RSI; 6 CLI commands |
+| Local vector database (semantic retrieval) | IMPLEMENTED / TESTED | `engine/alpha/vectordb.py` — TF-IDF embeddings, chunking, hybrid search, deduplication, deletion, persistence; 6 CLI commands |
+| TS typecheck | PASS | `bunx tsc --noEmit` exit 0 |
+| Production build | PASS | `bun run build` exit 0 |
+| ESLint | PASS | 0 errors, 7 warnings |
+| Engine tests | PASS | 663 passed |
+
+Remaining (not implemented in this session): QuantDinger full execution pipeline beyond discovery, frontend Strategy Lab wiring for replay/vectorized, Tauri frontendDist path alignment (../out vs .next/standalone), E2E test expansion, security deep-dive audit report, comprehensive documentation updates.
